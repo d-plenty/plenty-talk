@@ -120,6 +120,8 @@ class MainActivity : SimpleActivity() {
             recreate()
             return
         }
+        // Plenty Connect: send what changed, at most every 15 minutes
+        family.plenty.talk.TalkSync.maybeSync(this)
         updateMenuColors()
         val properPrimaryColor = getProperPrimaryColor()
         val dialpadIcon = resources.getColoredDrawableWithColor(R.drawable.ic_dialpad_vector, properPrimaryColor.getContrastColor())
