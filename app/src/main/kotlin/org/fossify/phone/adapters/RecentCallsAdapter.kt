@@ -33,6 +33,8 @@ import org.fossify.commons.extensions.formatSecondsToShortTimeString
 import org.fossify.commons.extensions.formatTime
 import org.fossify.commons.extensions.getColoredDrawableWithColor
 import org.fossify.commons.extensions.getContrastColor
+import org.fossify.commons.extensions.getBottomNavigationBackgroundColor
+import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getPopupMenuTheme
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.getTextSize
@@ -87,6 +89,21 @@ class RecentCallsAdapter(
     private var phoneNumberUtilInstance: PhoneNumberUtil = PhoneNumberUtil.getInstance()
     private var phoneNumberOfflineGeocoderInstance: PhoneNumberOfflineGeocoder = PhoneNumberOfflineGeocoder.getInstance()
     private val cachedSimColors = HashMap<Pair<Int,Int>, Int>()
+
+    /** Plenty Talk: the call whose card is open (showing Call back, Text, Details, Block), if any. */
+    private var expandedCallId: Int? = null
+
+    /** Opens the tapped call's card, or closes it if it was already open. Only one is open at a time. */
+    fun toggleExpanded(call: RecentCall) {
+        val previous = expandedCallId
+        expandedCallId = if (previous == call.id) null else call.id
+        listOfNotNull(previous, expandedCallId).distinct().forEach { id ->
+            val position = currentList.indexOfFirst { it is RecentCall && it.id == id }
+            if (position != -1) {
+                notifyItemChanged(position)
+            }
+        }
+    }
 
     init {
         initDrawables()
@@ -462,6 +479,7 @@ class RecentCallsAdapter(
 
                 val currentFontSize = fontSize
                 itemRecentsHolder.isSelected = selectedKeys.contains(call.id)
+                root.isSelected = selectedKeys.contains(call.id)
                 val matchingContact = findContactByCall(call)
                 val name = matchingContact?.getNameToDisplay() ?: call.name
                 val formatPhoneNumbers = activity.config.formatPhoneNumbers
@@ -604,7 +622,45 @@ class RecentCallsAdapter(
                 overflowMenuIcon.setOnClickListener {
                     showPopupMenu(overflowMenuAnchor, call)
                 }
+
+                bindActions(this, call, nameToShow.toString())
             }
+        }
+    }
+
+    /** Plenty Talk's call card: Call back, Text, Details, Block under the call when it's open. */
+    private fun bindActions(binding: ItemRecentCallBinding, call: RecentCall, name: String) {
+        val open = expandedCallId == call.id && !call.isUnknownNumber && !actModeCallback.isSelectable
+        binding.itemRecentsActions.beVisibleIf(open)
+        binding.root.contentDescription = null
+        if (!open) {
+            return
+        }
+
+        val card = activity.getBottomNavigationBackgroundColor()
+        val accent = activity.getProperPrimaryColor()
+        listOf(binding.itemRecentsActionCall, binding.itemRecentsActionText, binding.itemRecentsActionDetails, binding.itemRecentsActionBlock)
+            .forEach {
+                it.backgroundTintList = android.content.res.ColorStateList.valueOf(card)
+                it.setTextColor(textColor)
+            }
+        binding.itemRecentsActionCall.backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+        binding.itemRecentsActionCall.setTextColor(accent.getContrastColor())
+        binding.itemRecentsActionBlock.setTextColor(missedCallColor)
+        binding.itemRecentsActionBlock.beVisibleIf(isNougatPlus())
+
+        binding.itemRecentsActionCall.setOnClickListener {
+            activity.startCallWithConfirmationCheck(call.phoneNumber, name)
+        }
+        binding.itemRecentsActionText.setOnClickListener {
+            activity.launchSendSMSIntent(call.phoneNumber)
+        }
+        binding.itemRecentsActionDetails.setOnClickListener {
+            ShowGroupedCallsDialog(activity, call.groupedCalls ?: listOf(call))
+        }
+        binding.itemRecentsActionBlock.setOnClickListener {
+            selectedKeys.add(call.id)
+            askConfirmBlock()
         }
     }
 

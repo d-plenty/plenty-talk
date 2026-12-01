@@ -88,7 +88,7 @@ fun Context.launchAccountsConfiguration() {
 }
 
 fun Activity.startAddContactIntent(phoneNumber: String) {
-    Intent().apply {
+    Intent(this, org.fossify.contacts.activities.InsertOrEditContactActivity::class.java).apply {
         action = Intent.ACTION_INSERT_OR_EDIT
         type = "vnd.android.cursor.item/contact"
         putExtra(KEY_PHONE, phoneNumber)

@@ -164,8 +164,8 @@ class RecentsFragment(
                         allRecentCalls = allRecentCalls.filter { it !in deleted }
                     },
                     itemClick = {
-                        val recentCall = it as RecentCall
-                        activity?.startCallWithConfirmationCheck(recentCall.phoneNumber, recentCall.name)
+                        // Plenty Talk: tapping a call opens its card (Call back, Text, Details, Block)
+                        recentsAdapter?.toggleExpanded(it as RecentCall)
                     },
                     profileIconClick = {
                         val recentCall = it as RecentCall
