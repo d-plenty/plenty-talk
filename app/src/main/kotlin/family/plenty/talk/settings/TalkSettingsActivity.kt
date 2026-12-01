@@ -11,6 +11,7 @@ import family.plenty.connect.Connect
 import family.plenty.settings.ConnectPage
 import family.plenty.settings.PlentySettingsScreen
 import family.plenty.talk.TalkSync
+import family.plenty.talk.TalkBackup
 import org.fossify.commons.models.contacts.ContactSource
 import family.plenty.settings.SettingsPage
 import family.plenty.settings.SettingsRow
@@ -117,6 +118,13 @@ class TalkSettingsActivity : SimpleActivity() {
         }
     }
 
+    private val pickBackupFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            TalkBackup.setFolder(this, uri)
+            screen.draw()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         screen = PlentySettingsScreen(this, ::page) { row ->
@@ -155,6 +163,7 @@ class TalkSettingsActivity : SimpleActivity() {
         DATA -> data()
         ABOUT -> about()
         ACCOUNTS -> accounts()
+        BACKUPS -> backups()
         ConnectPage.ID -> ConnectPage.page(
             activity = this,
             kinds = listOf(
@@ -210,6 +219,7 @@ class TalkSettingsActivity : SimpleActivity() {
             SettingsSection(
                 null, listOf(
                     SettingsRow.Page(s(R.string.ts_accounts), org.fossify.commons.R.drawable.plenty_ic_sync, ACCOUNTS),
+                    SettingsRow.Page(s(R.string.tb_backups), org.fossify.commons.R.drawable.plenty_ic_backup, BACKUPS),
                     SettingsRow.Page(s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, DATA),
                 )
             ),
@@ -561,6 +571,51 @@ class TalkSettingsActivity : SimpleActivity() {
         packageManager.getLaunchIntentForPackage(name)?.let { startActivity(it) }
     }
 
+    // ------------------------------------------------------------------ Backups
+
+    private fun backups() = SettingsPage(
+        BACKUPS, s(R.string.tb_backups), org.fossify.commons.R.drawable.plenty_ic_backup, s(R.string.tb_backups_desc), listOf(
+            SettingsSection(
+                null, listOf(
+                    SettingsRow.Action(s(R.string.tb_back_up_now), value = {
+                        TalkBackup.lastProblem(this) ?: TalkBackup.last(this).let {
+                            if (it == 0L) s(R.string.tb_never)
+                            else getString(R.string.tb_last, android.text.format.DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS))
+                        }
+                    }) {
+                        toast(R.string.tb_backing_up)
+                        TalkBackup.backUp(this) { problem ->
+                            runOnUiThread {
+                                toast(problem ?: s(R.string.tb_done))
+                                if (!isDestroyed) screen.draw()
+                            }
+                        }
+                    },
+                    SettingsRow.Toggle(s(R.string.tb_daily), s(R.string.tb_daily_info), { TalkBackup.daily(this) }, { TalkBackup.setDaily(this, it) }),
+                )
+            ),
+            SettingsSection(
+                s(R.string.tb_where_label), listOf(
+                    SettingsRow.Action(s(R.string.tb_folder), s(R.string.tb_folder_info), value = { TalkBackup.folderName(this) ?: s(R.string.tb_pick_folder) }) {
+                        try {
+                            pickBackupFolder.launch(null)
+                        } catch (_: ActivityNotFoundException) {
+                            toast(org.fossify.commons.R.string.system_service_disabled)
+                        }
+                    },
+                    SettingsRow.Toggle(
+                        title = s(R.string.tb_to_server),
+                        info = s(R.string.tb_to_server_info),
+                        get = { TalkBackup.toServer(this) },
+                        set = { TalkBackup.setToServer(this, it) },
+                        visible = { Connect.client(this).isJoined },
+                    ),
+                )
+            ),
+            SettingsSection(null, listOf(SettingsRow.Note(s(R.string.tb_restore_note)))),
+        )
+    )
+
     // ------------------------------------------------------------------ Your data
 
     private fun data(): SettingsPage {
@@ -783,6 +838,7 @@ class TalkSettingsActivity : SimpleActivity() {
         const val DATA = "data"
         const val ABOUT = "about"
         const val ACCOUNTS = "accounts"
+        const val BACKUPS = "backups"
         private const val DAVX_TYPE = "bitfire.at.davdroid"
         private const val DAVX_PACKAGE = "at.bitfire.davdroid"
         private const val REPO = "https://github.com/d-plenty/plenty-talk"
