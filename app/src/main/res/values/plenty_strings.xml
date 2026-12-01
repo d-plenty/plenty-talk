@@ -257,4 +257,10 @@
 
     <!-- Send once -->
     <string name="talk_send_once">Send once</string>
+    <string name="tl_app">The app</string>
+    <string name="tl_look">Look and feel</string>
+    <string name="tl_safety">Privacy and safety</string>
+    <string name="tl_data">Sync and your data</string>
+    <string name="tl_help">Help</string>
+    <string name="tl_texts">Texts</string>
 </resources>
