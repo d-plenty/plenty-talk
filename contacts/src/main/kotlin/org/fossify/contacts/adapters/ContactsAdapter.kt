@@ -231,6 +231,7 @@ class ContactsAdapter(
                     .toMutableList() as ArrayList<Contact>)
 
                 activity.runOnUiThread {
+                    family.plenty.bin.PlentyBin.tellIfPending(activity)
                     if (contactItems.isEmpty()) {
                         refreshListener?.refreshContacts(ALL_TABS_MASK)
                         finishActMode()
