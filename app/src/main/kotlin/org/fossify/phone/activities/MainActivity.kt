@@ -37,6 +37,8 @@ import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.handleFullScreenNotificationsPermission
 import org.fossify.phone.extensions.launchCreateNewContactIntent
 import family.plenty.talk.TalkTab
+import family.plenty.talk.settings.TalkSettingsActivity
+import family.plenty.talk.talkConfig
 import family.plenty.talk.home.HomeView
 import org.fossify.messages.activities.ArchivedConversationsActivity
 import org.fossify.messages.activities.RecycleBinConversationsActivity
@@ -59,7 +61,7 @@ class MainActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
     private var launchedDialer = false
-    private val tabs = TalkTab.entries.toList()
+    private var tabs = talkConfig.shownTabs
     private var storedFontSize = 0
     private var storedStartNameWithSurname = false
     var cachedContacts = ArrayList<Contact>()
@@ -113,6 +115,11 @@ class MainActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (tabs != talkConfig.shownTabs) {
+            // tabs were turned on or off in settings
+            recreate()
+            return
+        }
         updateMenuColors()
         val properPrimaryColor = getProperPrimaryColor()
         val dialpadIcon = resources.getColoredDrawableWithColor(R.drawable.ic_dialpad_vector, properPrimaryColor.getContrastColor())
@@ -154,6 +161,7 @@ class MainActivity : SimpleActivity() {
     override fun onPause() {
         super.onPause()
         getConversationsView()?.onPause()
+        talkConfig.lastTab = getCurrentTab()
         storedStartNameWithSurname = config.startNameWithSurname
         config.lastUsedViewPagerPage = binding.viewPager.currentItem
     }
@@ -208,6 +216,7 @@ class MainActivity : SimpleActivity() {
             findItem(R.id.change_view_type).isVisible = false
             findItem(R.id.column_count).isVisible = false
             findItem(R.id.more_apps_from_us).isVisible = false
+            findItem(R.id.about).isVisible = false
         }
         binding.mainMenu.updateHintText(getString(tab.searchHint))
     }
@@ -227,7 +236,7 @@ class MainActivity : SimpleActivity() {
 
             onSearchTextChangedListener = { text ->
                 // Home has nothing of its own to search: searching from Home looks through contacts
-                if (getCurrentTab() == TalkTab.HOME && text.isNotEmpty()) {
+                if (getCurrentTab() == TalkTab.HOME && text.isNotEmpty() && TalkTab.CONTACTS in tabs) {
                     selectTab(TalkTab.CONTACTS)
                 }
                 searchCurrentTab(text)
@@ -363,8 +372,9 @@ class MainActivity : SimpleActivity() {
         binding.mainTabsHolder.onGlobalLayout {
             Handler().postDelayed({
                 // open Calls if we got here by tapping a missed call notification
-                val wantedTab = if (intent.action == Intent.ACTION_VIEW) TalkTab.CALLS else TalkTab.HOME
-                selectTab(wantedTab)
+                val start = talkConfig.startTab ?: talkConfig.lastTab
+                val wantedTab = if (intent.action == Intent.ACTION_VIEW && TalkTab.CALLS in tabs) TalkTab.CALLS else start
+                selectTab(if (wantedTab in tabs) wantedTab else TalkTab.HOME)
                 refreshMenuItems()
             }, 100L)
         }
@@ -414,10 +424,12 @@ class MainActivity : SimpleActivity() {
             }
         )
 
+        binding.mainTabsHolder.beGoneIf(binding.mainTabsHolder.tabCount == 1)
         storedStartNameWithSurname = config.startNameWithSurname
     }
 
     private fun selectTab(tab: TalkTab) {
+        if (tab !in tabs) return
         binding.mainTabsHolder.getTabAt(tabs.indexOf(tab))?.select()
         refreshMenuItems()
     }
@@ -507,7 +519,7 @@ class MainActivity : SimpleActivity() {
 
     private fun launchSettings() {
         hideKeyboard()
-        startActivity(Intent(applicationContext, SettingsActivity::class.java))
+        startActivity(Intent(applicationContext, TalkSettingsActivity::class.java))
     }
 
     private fun launchAbout() {

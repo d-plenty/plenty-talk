@@ -142,6 +142,12 @@ for p in all_files(('.kt',)):
          .replace('BuildConfig.VERSION_NAME', '(packageManager.getPackageInfo(packageName, 0).versionName ?: "")')
          .replace('BuildConfig.VERSION_CODE', 'androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0)).toInt()'))
 
+# Inside Plenty Talk every screen is a Phone, Messages and Contacts screen at once (each app's dialogs
+# expect its own kind of screen): Phone's SimpleActivity builds on Messages', which builds on Contacts'.
+simple = os.path.join(dst, 'src', 'main', 'kotlin', 'org', 'fossify', 'messages', 'activities', 'SimpleActivity.kt')
+if os.path.exists(simple):
+    edit(simple, lambda s: s.replace('open class SimpleActivity : BaseSimpleActivity()', 'open class SimpleActivity : org.fossify.contacts.activities.SimpleActivity()'))
+
 # Plenty Talk's own application class builds on Messages' (contacts watcher, scheduled messages)
 app_kt = os.path.join(dst, 'src', 'main', 'kotlin', 'org', 'fossify', 'messages', 'App.kt')
 if os.path.exists(app_kt):
@@ -158,6 +164,8 @@ def fix_manifest(s):
     s = re.sub(r'\s*<activity\s+android:name="org\.fossify\.commons\.[^"]+"[^>]*?(/>|>.*?</activity>)', '', s, flags=re.S)
     # going "up" from a Messages or Contacts screen lands on Plenty Talk's main screen
     s = s.replace('android:parentActivityName=".activities.MainActivity"', 'android:parentActivityName="org.fossify.phone.activities.MainActivity"')
+    # the phone's "app settings" shortcut opens Plenty Talk's settings, not the module's old screen
+    s = re.sub(r'\s*<intent-filter>\s*<action android:name="android.intent.action.APPLICATION_PREFERENCES" />\s*<category android:name="android.intent.category.DEFAULT" />\s*</intent-filter>', '', s)
     # one FileProvider for the whole app, declared by Plenty Talk (paths merged in app/src/main/res/xml/provider_paths.xml)
     s = re.sub(r'\s*<provider\s+android:name="androidx.core.content.FileProvider".*?</provider>', '', s, flags=re.S)
     # private contacts: per-app authority so Plenty Talk and Plenty Contacts can both be installed

@@ -56,6 +56,8 @@ detekt {
 
 dependencies {
     implementation(libs.fossify.commons)
+    // Messages' screens build on Contacts' inside Plenty Talk (see tools/import_module.py)
+    api(project(":contacts"))
     implementation(libs.eventbus)
     implementation(libs.indicator.fast.scroll)
     implementation(libs.mmslib)
