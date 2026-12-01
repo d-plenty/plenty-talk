@@ -650,7 +650,7 @@ class RecentCallsAdapter(
         binding.itemRecentsActionBlock.beVisibleIf(isNougatPlus())
 
         binding.itemRecentsActionCall.setOnClickListener {
-            activity.startCallWithConfirmationCheck(call.phoneNumber, name)
+            (activity as SimpleActivity).startCallWithConfirmationCheck(call.phoneNumber, name)
         }
         binding.itemRecentsActionText.setOnClickListener {
             activity.launchSendSMSIntent(call.phoneNumber)
