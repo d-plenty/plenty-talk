@@ -104,7 +104,7 @@ object TalkBackup {
         }
     }
 
-    private fun make(context: Context): ByteArray {
+    fun make(context: Context): ByteArray {
         val out = ByteArrayOutputStream()
         ZipOutputStream(out).use { zip ->
             if (context.hasPermission(PERMISSION_READ_CONTACTS)) {

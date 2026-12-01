@@ -28,6 +28,7 @@ import org.fossify.commons.dialogs.ChangeDateTimeFormatDialog
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.SecurityDialog
 import org.fossify.commons.extensions.baseConfig
+import org.fossify.commons.extensions.isDefaultDialer
 import org.fossify.commons.extensions.getFileOutputStream
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toFileDirItem
@@ -116,6 +117,18 @@ class TalkSettingsActivity : SimpleActivity() {
             }
         }
         screen.onCreate()
+        // Move your data brought something in: hand each part to its own import
+        if (savedInstanceState == null) intent.getStringArrayExtra(EXTRA_IMPORT)?.let { importParts(it) }
+    }
+
+    private fun importParts(paths: Array<String>) {
+        paths.map { java.io.File(it) }.filter { it.exists() }.forEach { file ->
+            when (file.name) {
+                "contacts.vcf" -> showImportContactsDialog(file.absolutePath) {}
+                "calls.json" -> if (Flavour.calls) importCallHistory(Uri.fromFile(file))
+                "texts.json" -> if (Texting.available) Texting.importFrom(this, Uri.fromFile(file))
+            }
+        }
     }
 
     override fun onResume() {
@@ -216,8 +229,12 @@ class TalkSettingsActivity : SimpleActivity() {
         fun tabToggle(title: Int, tab: TalkTab) = SettingsRow.Toggle(
             title = s(title),
             get = { tab !in tc.hiddenTabs },
-            set = { on -> tc.hiddenTabs = if (on) tc.hiddenTabs - tab else tc.hiddenTabs + tab },
-            visible = { tab in Flavour.tabs },
+            set = { on ->
+                val hidden = if (on) tc.hiddenTabs - tab else tc.hiddenTabs + tab
+                // one tab always stays
+                if (Flavour.tabs.any { it !in hidden }) tc.hiddenTabs = hidden
+            },
+            visible = { tab in Flavour.tabs && Flavour.tabs.size > 1 },
         )
         return SettingsPage(
             HOME, s(R.string.ts_home_tabs), org.fossify.commons.R.drawable.plenty_ic_home, s(R.string.ts_home_tabs_desc), listOf(
@@ -232,8 +249,9 @@ class TalkSettingsActivity : SimpleActivity() {
                             options = {
                                 tc.shownTabs.map<TalkTab, Pair<TalkTab?, String>> { it to s(it.label) } + (null to s(R.string.ts_last_used))
                             },
-                            get = { tc.startTab?.takeIf { it in tc.shownTabs } ?: if (tc.startTab == null) null else TalkTab.HOME },
+                            get = { tc.startTab?.takeIf { it in tc.shownTabs } },
                             set = { tc.startTab = it },
+                            visible = { tc.shownTabs.size > 1 },
                         ),
                         SettingsRow.Choice(
                             title = s(R.string.ts_tap_contact),
@@ -241,22 +259,7 @@ class TalkSettingsActivity : SimpleActivity() {
                             options = { listOf(ON_CLICK_CALL_CONTACT to s(R.string.ts_tap_call), ON_CLICK_VIEW_CONTACT to s(R.string.ts_tap_view)) },
                             get = { if (baseConfig.onContactClick == ON_CLICK_CALL_CONTACT) ON_CLICK_CALL_CONTACT else ON_CLICK_VIEW_CONTACT },
                             set = { baseConfig.onContactClick = it },
-                        ),
-                    )
-                ),
-                SettingsSection(
-                    s(R.string.ts_home_label), listOf(
-                        SettingsRow.Toggle(
-                            title = s(R.string.ts_show_needs_you),
-                            info = s(R.string.ts_show_needs_you_info),
-                            get = { tc.showNeedsYou },
-                            set = { tc.showNeedsYou = it },
-                        ),
-                        SettingsRow.Choice(
-                            title = s(R.string.ts_recent_count),
-                            options = { listOf(5, 8, 12, 20).map { it to it.toString() } },
-                            get = { tc.recentCount },
-                            set = { tc.recentCount = it },
+                            visible = { Flavour.calls },
                         ),
                         SettingsRow.Note(s(R.string.ts_pinned_info)),
                     )
@@ -272,13 +275,27 @@ class TalkSettingsActivity : SimpleActivity() {
         return SettingsPage(
             CALLS, s(R.string.ts_calls), org.fossify.commons.R.drawable.plenty_ic_call, s(R.string.ts_calls_desc), listOf(
                 SettingsSection(
+                    s(R.string.ts_default_label), listOf(
+                        SettingsRow.Action(s(R.string.ts_default_phone), s(R.string.ts_default_info), value = {
+                            s(if (isDefaultDialer()) R.string.ts_default_yes else R.string.ts_default_no)
+                        }) { if (!isDefaultDialer()) launchSetDefaultDialerIntent() },
+                    )
+                ),
+                SettingsSection(
                     s(R.string.ts_calls_label), listOf(
+                        SettingsRow.Toggle(s(R.string.ts_show_needs_you), s(R.string.ts_show_needs_you_info), { talkConfig.showNeedsYou }, { talkConfig.showNeedsYou = it }),
                         SettingsRow.Toggle(s(R.string.ts_group_calls), s(R.string.ts_group_calls_info), { pc.groupSubsequentCalls }, { pc.groupSubsequentCalls = it }),
                         SettingsRow.Toggle(s(R.string.ts_ask_before_calling), s(R.string.ts_ask_before_calling_info), { pc.showCallConfirmation }, { pc.showCallConfirmation = it }),
                         SettingsRow.Toggle(s(R.string.ts_screen_off_near_ear), s(R.string.ts_screen_off_near_ear_info), { !pc.disableProximitySensor }, { pc.disableProximitySensor = !it }),
                         SettingsRow.Toggle(s(R.string.ts_tap_to_answer), s(R.string.ts_tap_to_answer_info), { pc.disableSwipeToAnswer }, { pc.disableSwipeToAnswer = it }),
                         SettingsRow.Toggle(s(R.string.ts_full_screen_calls), s(R.string.ts_full_screen_calls_info), { pc.alwaysShowFullscreen }, { pc.alwaysShowFullscreen = it }),
                         SettingsRow.Action(s(R.string.ts_calling_accounts), visible = { canLaunchAccountsConfiguration() }) { launchAccountsConfiguration() },
+                        SettingsRow.Action(s(R.string.ts_clear_calls), s(R.string.ts_clear_calls_info), danger = true) {
+                            val text = "${getString(R.string.clear_history_confirmation)}\n\n${getString(R.string.cannot_be_undone)}"
+                            org.fossify.commons.dialogs.ConfirmationDialog(this, text) {
+                                RecentsHelper(this).removeAllRecentCalls(this) { runOnUiThread { toast(R.string.ts_calls_cleared) } }
+                            }
+                        },
                     )
                 ),
                 SettingsSection(
@@ -514,6 +531,7 @@ class TalkSettingsActivity : SimpleActivity() {
         val cc = contactsConfig
         return SettingsPage(
             DATA, s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, s(R.string.ts_data_desc), listOf(
+                SettingsSection(null, listOf(family.plenty.share.PlentyTransferActivity.row(this))),
                 SettingsSection(
                     s(R.string.ts_calls_data_label), listOf(
                         SettingsRow.Action(s(R.string.ts_export_calls), visible = { Flavour.calls }) {
@@ -668,6 +686,11 @@ class TalkSettingsActivity : SimpleActivity() {
     @Deprecated("Fossify Contacts' import and export use activity results")
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
         super.onActivityResult(requestCode, resultCode, resultData)
+        if (requestCode == org.fossify.commons.helpers.REQUEST_CODE_SET_DEFAULT_DIALER) {
+            if (resultCode != Activity.RESULT_OK) family.plenty.ui.DefaultAppGuide.afterAsking(this, family.plenty.ui.DefaultAppGuide.PHONE)
+            screen.draw()
+            return
+        }
         val uri = resultData?.data
         if (resultCode != Activity.RESULT_OK || uri == null) {
             return
@@ -717,6 +740,7 @@ class TalkSettingsActivity : SimpleActivity() {
     }
 
     companion object {
+        const val EXTRA_IMPORT = "talk_import"
         const val HOME = "home"
         const val CALLS = "calls"
         const val MESSAGES = "messages"

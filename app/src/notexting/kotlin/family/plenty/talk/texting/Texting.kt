@@ -20,6 +20,12 @@ object Texting {
     fun tab(view: View?): TextingTab? = null
     fun conversations(context: Context): List<HomeText> = emptyList()
     fun openThread(activity: Activity, threadId: Long, title: String) {}
+    fun textNumber(activity: Activity, number: String) {
+        try {
+            activity.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(number))))
+        } catch (_: Exception) {
+        }
+    }
     fun openArchived(activity: Activity) {}
     fun openRecycleBin(activity: Activity) {}
     fun archiveAvailable(context: Context) = false

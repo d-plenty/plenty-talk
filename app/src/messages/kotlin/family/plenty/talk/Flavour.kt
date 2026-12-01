@@ -5,5 +5,5 @@ object Flavour {
     const val NAME = "messages"
     /** Calls, the dialler and the call log are part of this app. */
     const val calls = false
-    val tabs = listOf(TalkTab.HOME, TalkTab.MESSAGES, TalkTab.CONTACTS)
+    val tabs = listOf(TalkTab.MESSAGES, TalkTab.CONTACTS)
 }

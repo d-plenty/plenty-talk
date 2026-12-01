@@ -5,4 +5,10 @@ package family.plenty.talk
  * (watches contacts so message names stay right, re-schedules scheduled messages, app lock); Phone and
  * Contacts used Fossify's plain one, so Talk builds on Messages'.
  */
-class TalkApp : org.fossify.messages.App()
+class TalkApp : org.fossify.messages.App() {
+    override fun onCreate() {
+        super.onCreate()
+        // Move your data (Settings > Your data)
+        TalkData.register(this)
+    }
+}

@@ -148,6 +148,9 @@ class ConversationsView(context: Context, attributeSet: AttributeSet) : Coordina
     fun onActivityResult(requestCode: Int, resultCode: Int) {
         if (requestCode == REQUEST_DEFAULT_SMS && resultCode == Activity.RESULT_OK) {
             askPermissions()
+        } else if (requestCode == REQUEST_DEFAULT_SMS) {
+            // Android 15 says no to apps not from an app store until restricted settings are allowed
+            activity?.let { family.plenty.ui.DefaultAppGuide.afterAsking(it, family.plenty.ui.DefaultAppGuide.TEXTS) }
         }
     }
 

@@ -18,7 +18,19 @@
     <string name="talk_nothing_yet">Nothing yet. Your calls and texts will show here.</string>
     <string name="talk_pin">Pin</string>
     <string name="talk_pin_someone">Pin someone</string>
-    <string name="talk_pins_full">You can pin up to 10 people. Unpin someone first.</string>
+    <string name="talk_pins_full">You can pin up to 8 people. Unpin someone first.</string>
+    <string name="talk_call">Call</string>
+    <string name="talk_pin_description">%1$s, pinned. Hold for more.</string>
+    <string name="talk_add_pin">Pin</string>
+    <string name="talk_add_pin_description">Pin someone</string>
+    <string name="talk_settings_button">Settings</string>
+    <string name="talk_more">More</string>
+    <string name="talk_new_message">New message</string>
+    <string name="talk_new_contact">New contact</string>
+    <string name="talk_sort">Sort</string>
+    <string name="talk_filter">Filter</string>
+    <string name="talk_archived">Archived</string>
+    <string name="talk_recycle_bin">Recycle bin</string>
     <string name="talk_unpin">Unpin</string>
     <string name="talk_move_left">Move left</string>
     <string name="talk_move_right">Move right</string>
@@ -49,8 +61,8 @@
 
     <!-- Settings: main -->
     <string name="talk_settings_desc">Everything Plenty Talk can do, and how it looks.</string>
-    <string name="ts_home_tabs">Home and tabs</string>
-    <string name="ts_home_tabs_desc">Pick which tabs show, where the app opens and what Home shows.</string>
+    <string name="ts_home_tabs">Tabs</string>
+    <string name="ts_home_tabs_desc">Pick which tabs show, where the app opens and what tapping someone does.</string>
     <string name="ts_calls">Calls and dialpad</string>
     <string name="ts_calls_desc">How calls look and behave, and the dialpad.</string>
     <string name="ts_messages">Messages</string>
@@ -90,9 +102,19 @@
     <string name="ts_tap_view">Opens their page</string>
     <string name="ts_home_label">Home</string>
     <string name="ts_show_needs_you">Show \"Needs you\"</string>
-    <string name="ts_show_needs_you_info">Missed calls you haven\'t returned and texts you haven\'t read, at the top of Home.</string>
+    <string name="ts_show_needs_you_info">Missed calls you haven\'t returned and texts you haven\'t read, at the top of Calls, each with a Call back or Reply button.</string>
+    <string name="ts_clear_calls">Clear call history</string>
+    <string name="ts_calls_cleared">Call history cleared</string>
+    <string name="talk_import_unknown">That file has no contacts, calls or texts this app can read.</string>
+    <string name="ts_clear_calls_info">Removes every call from the call history on this phone. It can\'t be undone.</string>
+    <string name="ts_default_label">Default app</string>
+    <string name="ts_default_phone">Phone app</string>
+    <string name="ts_default_texts">Texting app</string>
+    <string name="ts_default_yes">This app</string>
+    <string name="ts_default_no">Not this app, tap to change</string>
+    <string name="ts_default_info">To make and answer calls, or send and get texts, Android needs this to be the default app for it. If Android says no, the app shows how to allow it (Android 15 asks for one extra step for apps not from an app store).</string>
     <string name="ts_recent_count">Recent items shown</string>
-    <string name="ts_pinned_info">Pin up to 10 people with the + on Home. Long-press someone there to move or unpin them.</string>
+    <string name="ts_pinned_info">Pin up to 8 people with the + in the top bar on Calls (or at the top of Messages and Contacts). Hold someone to move or unpin them.</string>
     <string name="ts_pinned">Pinned people</string>
     <string name="ts_pinned_value">%1$d of 10</string>
 
