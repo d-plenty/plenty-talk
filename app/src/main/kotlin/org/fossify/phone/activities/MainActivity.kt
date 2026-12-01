@@ -81,16 +81,10 @@ class MainActivity : SimpleActivity() {
     private var needsYou: NeedsYouView? = null
     private var query = ""
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        tabs = talkConfig.shownTabs
-        setContentView(binding.root)
-        appLaunched(BuildConfig.APPLICATION_ID)
-        setupBars()
+    private var waitingForWelcome = false
 
-        EventBus.getDefault().register(this)
-        launchedDialer = savedInstanceState?.getBoolean(OPEN_DIAL_PAD_AT_LAUNCH) ?: false
-
+    /** Asks for what the app needs to work: to be the phone app (Talk, Phone) or the contacts permission. */
+    private fun firstChecks() {
         if (!family.plenty.talk.Flavour.calls) {
             // Plenty Messages and Plenty Contacts don't make calls: never ask to be the phone app
             checkContactPermissions()
@@ -121,6 +115,24 @@ class MainActivity : SimpleActivity() {
         } else {
             launchSetDefaultDialerIntent()
         }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        tabs = talkConfig.shownTabs
+        setContentView(binding.root)
+        appLaunched(BuildConfig.APPLICATION_ID)
+        setupBars()
+
+        EventBus.getDefault().register(this)
+        launchedDialer = savedInstanceState?.getBoolean(OPEN_DIAL_PAD_AT_LAUNCH) ?: false
+
+        // The first time: welcome, privacy, backup and server screens first; asking to be the phone app waits.
+        if (family.plenty.welcome.PlentyWelcome.maybeShow(this)) {
+            waitingForWelcome = true
+        } else {
+            firstChecks()
+        }
 
         if (family.plenty.talk.Flavour.calls && isQPlus() && (config.blockUnknownNumbers || config.blockHiddenNumbers)) {
             setDefaultCallerIdApp()
@@ -131,6 +143,10 @@ class MainActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (waitingForWelcome && family.plenty.welcome.PlentyWelcome.done(this)) {
+            waitingForWelcome = false
+            firstChecks()
+        }
         if (tabs != talkConfig.shownTabs) {
             // tabs were turned on or off in settings
             recreate()

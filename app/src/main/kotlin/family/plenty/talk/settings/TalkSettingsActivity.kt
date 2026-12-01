@@ -173,6 +173,7 @@ class TalkSettingsActivity : SimpleActivity() {
         )
         SharedPages.MAKE_IT_YOURS -> SharedPages.makeItYours(this)
         SharedPages.ACCESSIBILITY -> SharedPages.accessibility(this)
+        SharedPages.ADVANCED -> SharedPages.advanced(this)
         else -> Texting.page(this, id) { screen.draw() }
     }
 
@@ -181,9 +182,9 @@ class TalkSettingsActivity : SimpleActivity() {
     // ------------------------------------------------------------------ main
 
     private fun main() = SettingsPage(
-        PlentySettingsScreen.MAIN, s(R.string.talk_settings), org.fossify.commons.R.drawable.plenty_ic_call, s(R.string.talk_settings_desc), listOf(
+        PlentySettingsScreen.MAIN, s(org.fossify.commons.R.string.settings), org.fossify.commons.R.drawable.plenty_ic_call, s(R.string.talk_settings_desc), listOf(
             SettingsSection(
-                null, listOf(
+                s(R.string.tl_app), listOf(
                     SettingsRow.Page(s(R.string.ts_home_tabs), org.fossify.commons.R.drawable.plenty_ic_home, HOME),
                     SettingsRow.Page(s(R.string.ts_calls), org.fossify.commons.R.drawable.plenty_ic_call, CALLS, visible = { Flavour.calls }),
                 ) + Texting.mainRows(this) + listOf(
@@ -191,14 +192,14 @@ class TalkSettingsActivity : SimpleActivity() {
                 )
             ),
             SettingsSection(
-                null, listOf(
+                s(R.string.tl_look), listOf(
                     SettingsRow.Page(s(org.fossify.commons.R.string.plenty_make_it_yours), org.fossify.commons.R.drawable.plenty_ic_palette, SharedPages.MAKE_IT_YOURS),
                     SettingsRow.Page(s(org.fossify.commons.R.string.plenty_accessibility), org.fossify.commons.R.drawable.plenty_ic_accessibility, SharedPages.ACCESSIBILITY),
                     SettingsRow.Page(s(R.string.ts_language), org.fossify.commons.R.drawable.plenty_ic_globe, LANGUAGE),
                 )
             ),
             SettingsSection(
-                null, listOf(
+                s(R.string.tl_safety), listOf(
                     SettingsRow.Action(s(R.string.ts_notifications), value = { s(R.string.ts_notifications_value) }) { launchCustomizeNotificationsIntent() },
                     SettingsRow.Page(s(R.string.ts_blocking), org.fossify.commons.R.drawable.plenty_ic_block, BLOCKING, visible = { isNougatPlus() }),
                     SettingsRow.Page(s(R.string.ts_privacy), org.fossify.commons.R.drawable.plenty_ic_lock, PRIVACY),
@@ -206,14 +207,15 @@ class TalkSettingsActivity : SimpleActivity() {
                 )
             ),
             SettingsSection(
-                null, listOf(
+                s(R.string.tl_data), listOf(
                     SettingsRow.Page(s(R.string.ts_accounts), org.fossify.commons.R.drawable.plenty_ic_sync, ACCOUNTS),
                     SettingsRow.Page(s(R.string.tb_backups), org.fossify.commons.R.drawable.plenty_ic_backup, BACKUPS),
                     SettingsRow.Page(s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, DATA),
+                    SettingsRow.Page(s(org.fossify.commons.R.string.plenty_advanced), org.fossify.commons.R.drawable.plenty_ic_key, SharedPages.ADVANCED),
                 )
             ),
             SettingsSection(
-                null, listOf(
+                s(R.string.tl_help), listOf(
                     SettingsRow.Action(s(R.string.ts_help), value = { s(R.string.ts_help_value) }) { openLink(it, "$REPO#readme") },
                     SettingsRow.Action(s(R.string.ts_feedback), value = { s(R.string.ts_feedback_value) }) { openLink(it, "$REPO/issues") },
                     SettingsRow.Page(s(R.string.ts_about), org.fossify.commons.R.drawable.plenty_ic_about, ABOUT),
@@ -371,40 +373,9 @@ class TalkSettingsActivity : SimpleActivity() {
 
     // ------------------------------------------------------------------ Privacy and security
 
-    private fun privacy(): SettingsPage {
-        return SettingsPage(
-            PRIVACY, s(R.string.ts_privacy), org.fossify.commons.R.drawable.plenty_ic_lock, s(R.string.ts_privacy_desc), listOf(
-                SettingsSection(
-                    null, listOf(
-                        SettingsRow.Toggle(s(R.string.ts_lock_app), s(R.string.ts_lock_app_info), { baseConfig.isAppPasswordProtectionOn }, { toggleAppLock() }),
-                    ) + Texting.privacyRows(this)
-                ),
-            )
-        )
-    }
-
-    /** Fossify Messages' app lock, unchanged: set a fingerprint, PIN or pattern, or take it off. */
-    private fun toggleAppLock() {
-        val config = baseConfig
-        val tabToShow = if (config.isAppPasswordProtectionOn) config.appProtectionType else SHOW_ALL_TABS
-        SecurityDialog(activity = this, requiredHash = config.appPasswordHash, showTabIndex = tabToShow) { hash, type, success ->
-            if (success) {
-                val wasOn = config.isAppPasswordProtectionOn
-                config.isAppPasswordProtectionOn = !wasOn
-                config.appPasswordHash = if (wasOn) "" else hash
-                config.appProtectionType = type
-                if (config.isAppPasswordProtectionOn) {
-                    val done = if (type == PROTECTION_FINGERPRINT) {
-                        org.fossify.commons.R.string.fingerprint_setup_successfully
-                    } else {
-                        org.fossify.commons.R.string.protection_setup_successfully
-                    }
-                    ConfirmationDialog(this, "", done, org.fossify.commons.R.string.ok, 0) { }
-                }
-            }
-            screen.draw()
-        }
-    }
+    private fun privacy(): SettingsPage = SharedPages.privacy(this, redraw = { screen.draw() }, more = listOfNotNull(
+        Texting.privacyRows(this).takeIf { it.isNotEmpty() }?.let { SettingsSection(s(R.string.tl_texts), it) },
+    ))
 
     // ------------------------------------------------------------------ Accounts and sync
 
