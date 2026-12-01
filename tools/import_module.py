@@ -162,4 +162,11 @@ for d in os.listdir(os.path.join(dst, 'src')):
     if d != 'main' and os.path.exists(m):
         edit(m, fix_manifest)
 
+# ---------------------------------------------------------------- Plenty's additions
+# New files for this module (Plenty Talk's tab views and wording) live in overlays/<module>/ so they
+# survive re-importing a newer Fossify version.
+overlay = os.path.join(root, 'overlays', module)
+if os.path.exists(overlay):
+    shutil.copytree(overlay, dst, dirs_exist_ok=True)
+
 print(f'{module}: renamed {len(renames)} resources:', ', '.join(f'{t}/{o}' for t, o, _ in renames))

@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Plenty Talk: a call row that opens into a card with Call back, Text, Details and Block. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/item_recents_frame"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+<androidx.constraintlayout.widget.ConstraintLayout
     android:id="@+id/item_recents_holder"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:clickable="true"
-    android:focusable="true"
     android:paddingTop="@dimen/medium_margin"
     android:paddingBottom="@dimen/medium_margin">
 
@@ -163,3 +168,75 @@
         app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <LinearLayout
+        android:id="@+id/item_recents_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/medium_margin"
+        android:paddingEnd="@dimen/medium_margin"
+        android:paddingBottom="@dimen/medium_margin"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/item_recents_action_call"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/tiny_margin"
+            android:layout_weight="1"
+            android:background="@drawable/talk_card_background"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="52dp"
+            android:padding="@dimen/small_margin"
+            android:text="@string/talk_call_back"
+            android:textSize="@dimen/normal_text_size"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/item_recents_action_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/tiny_margin"
+            android:layout_weight="1"
+            android:background="@drawable/talk_card_background"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="52dp"
+            android:padding="@dimen/small_margin"
+            android:text="@string/talk_text"
+            android:textSize="@dimen/normal_text_size"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/item_recents_action_details"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/tiny_margin"
+            android:layout_weight="1"
+            android:background="@drawable/talk_card_background"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="52dp"
+            android:padding="@dimen/small_margin"
+            android:text="@string/talk_details"
+            android:textSize="@dimen/normal_text_size"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/item_recents_action_block"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/tiny_margin"
+            android:layout_weight="1"
+            android:background="@drawable/talk_card_background"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="52dp"
+            android:padding="@dimen/small_margin"
+            android:text="@string/talk_block"
+            android:textSize="@dimen/normal_text_size"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

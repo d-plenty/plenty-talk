@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.recyclerview.widget.RecyclerView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/home_pins"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/small_margin"
+    android:background="@drawable/talk_card_background"
+    android:nestedScrollingEnabled="false"
+    android:paddingTop="@dimen/medium_margin"
+    android:paddingBottom="@dimen/small_margin" />

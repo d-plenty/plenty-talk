@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plenty Talk's own wording for the Messages tab. -->
+<resources>
+    <string name="plenty_messages_not_default_title">Texting is off</string>
+    <string name="plenty_messages_not_default_text">To send and get texts here, Android needs Plenty Talk set as your messaging app. You can change it back any time in your phone\'s settings.</string>
+    <string name="plenty_messages_not_default_button">Use Plenty Talk for texts</string>
+    <string name="plenty_messages_permission_text">Plenty Talk needs permission to read and send texts to show your messages.</string>
+</resources>

@@ -36,6 +36,11 @@ import org.fossify.phone.extensions.clearMissedCalls
 import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.handleFullScreenNotificationsPermission
 import org.fossify.phone.extensions.launchCreateNewContactIntent
+import family.plenty.talk.TalkTab
+import family.plenty.talk.home.HomeView
+import org.fossify.messages.activities.ArchivedConversationsActivity
+import org.fossify.messages.activities.RecycleBinConversationsActivity
+import org.fossify.messages.views.ConversationsView
 import org.fossify.phone.fragments.ContactsFragment
 import org.fossify.phone.fragments.FavoritesFragment
 import org.fossify.phone.fragments.MyViewPagerFragment
@@ -54,7 +59,7 @@ class MainActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
     private var launchedDialer = false
-    private var storedShowTabs = 0
+    private val tabs = TalkTab.entries.toList()
     private var storedFontSize = 0
     private var storedStartNameWithSurname = false
     var cachedContacts = ArrayList<Contact>()
@@ -108,12 +113,6 @@ class MainActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (storedShowTabs != config.showTabs) {
-            config.lastUsedViewPagerPage = 0
-            System.exit(0)
-            return
-        }
-
         updateMenuColors()
         val properPrimaryColor = getProperPrimaryColor()
         val dialpadIcon = resources.getColoredDrawableWithColor(R.drawable.ic_dialpad_vector, properPrimaryColor.getContrastColor())
@@ -125,6 +124,8 @@ class MainActivity : SimpleActivity() {
         getAllFragments().forEach {
             it?.setupColors(getProperTextColor(), getProperPrimaryColor(), getProperPrimaryColor())
         }
+        getHomeView()?.setupColors()
+        getConversationsView()?.onResume()
 
         val configStartNameWithSurname = config.startNameWithSurname
         if (storedStartNameWithSurname != configStartNameWithSurname) {
@@ -152,7 +153,7 @@ class MainActivity : SimpleActivity() {
 
     override fun onPause() {
         super.onPause()
-        storedShowTabs = config.showTabs
+        getConversationsView()?.onPause()
         storedStartNameWithSurname = config.startNameWithSurname
         config.lastUsedViewPagerPage = binding.viewPager.currentItem
     }
@@ -160,6 +161,7 @@ class MainActivity : SimpleActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
         super.onActivityResult(requestCode, resultCode, resultData)
         // we don't really care about the result, the app can work without being the default Dialer too
+        getConversationsView()?.onActivityResult(requestCode, resultCode)
         if (requestCode == REQUEST_CODE_SET_DEFAULT_DIALER) {
             checkContactPermissions()
         } else if (requestCode == REQUEST_CODE_SET_DEFAULT_CALLER_ID && resultCode != Activity.RESULT_OK) {
@@ -190,20 +192,24 @@ class MainActivity : SimpleActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        getConversationsView()?.onDestroy()
         EventBus.getDefault().unregister(this)
     }
 
     private fun refreshMenuItems() {
-        val currentFragment = getCurrentFragment()
+        val tab = getCurrentTab()
         binding.mainMenu.requireToolbar().menu.apply {
-            findItem(R.id.clear_call_history).isVisible = currentFragment == getRecentsFragment()
-            findItem(R.id.sort).isVisible = currentFragment != getRecentsFragment()
-            findItem(R.id.filter).isVisible = currentFragment != getRecentsFragment()
-            findItem(R.id.create_new_contact).isVisible = currentFragment == getContactsFragment()
-            findItem(R.id.change_view_type).isVisible = currentFragment == getFavoritesFragment()
-            findItem(R.id.column_count).isVisible = currentFragment == getFavoritesFragment() && config.viewType == VIEW_TYPE_GRID
-            findItem(R.id.more_apps_from_us).isVisible = resources.getBoolean(R.bool.is_google_play_build)
+            findItem(R.id.clear_call_history).isVisible = tab == TalkTab.CALLS
+            findItem(R.id.sort).isVisible = tab == TalkTab.CONTACTS
+            findItem(R.id.filter).isVisible = tab == TalkTab.CONTACTS || tab == TalkTab.CALLS
+            findItem(R.id.create_new_contact).isVisible = tab == TalkTab.CONTACTS
+            findItem(R.id.show_archived).isVisible = tab == TalkTab.MESSAGES && messagesConfig.isArchiveAvailable
+            findItem(R.id.show_recycle_bin).isVisible = tab == TalkTab.MESSAGES && messagesConfig.useRecycleBin
+            findItem(R.id.change_view_type).isVisible = false
+            findItem(R.id.column_count).isVisible = false
+            findItem(R.id.more_apps_from_us).isVisible = false
         }
+        binding.mainMenu.updateHintText(getString(tab.searchHint))
     }
 
     private fun setupOptionsMenu() {
@@ -216,17 +222,24 @@ class MainActivity : SimpleActivity() {
                 getAllFragments().forEach {
                     it?.onSearchQueryChanged("")
                 }
+                getConversationsView()?.onSearchClosed()
             }
 
             onSearchTextChangedListener = { text ->
-                getCurrentFragment()?.onSearchQueryChanged(text)
+                // Home has nothing of its own to search: searching from Home looks through contacts
+                if (getCurrentTab() == TalkTab.HOME && text.isNotEmpty()) {
+                    selectTab(TalkTab.CONTACTS)
+                }
+                searchCurrentTab(text)
             }
 
             requireToolbar().setOnMenuItemClickListener { menuItem ->
                 when (menuItem.itemId) {
                     R.id.clear_call_history -> clearCallHistory()
                     R.id.create_new_contact -> launchCreateNewContactIntent()
-                    R.id.sort -> showSortingDialog(showCustomSorting = getCurrentFragment() is FavoritesFragment)
+                    R.id.sort -> showSortingDialog(showCustomSorting = false)
+                    R.id.show_archived -> startActivity(Intent(this@MainActivity, ArchivedConversationsActivity::class.java))
+                    R.id.show_recycle_bin -> startActivity(Intent(this@MainActivity, RecycleBinConversationsActivity::class.java))
                     R.id.filter -> showFilterDialog()
                     R.id.more_apps_from_us -> launchMoreAppsFromUsIntent()
                     R.id.settings -> launchSettings()
@@ -316,60 +329,18 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun setupTabColors() {
-        val activeView = binding.mainTabsHolder.getTabAt(binding.viewPager.currentItem)?.customView
-        updateBottomTabItemColors(activeView, true, getSelectedTabDrawableIds()[binding.viewPager.currentItem])
-
-        getInactiveTabIndexes(binding.viewPager.currentItem).forEach { index ->
-            val inactiveView = binding.mainTabsHolder.getTabAt(index)?.customView
-            updateBottomTabItemColors(inactiveView, false, getDeselectedTabDrawableIds()[index])
+        val current = binding.viewPager.currentItem
+        tabs.forEachIndexed { index, tab ->
+            val view = binding.mainTabsHolder.getTabAt(index)?.customView
+            updateBottomTabItemColors(view, index == current, if (index == current) tab.icon else tab.iconOutline)
         }
 
         val bottomBarColor = getBottomNavigationBackgroundColor()
         binding.mainTabsHolder.setBackgroundColor(bottomBarColor)
     }
 
-    private fun getInactiveTabIndexes(activeIndex: Int) = (0 until binding.mainTabsHolder.tabCount).filter { it != activeIndex }
-
-    private fun getSelectedTabDrawableIds(): List<Int> {
-        val showTabs = config.showTabs
-        val icons = mutableListOf<Int>()
-
-        if (showTabs and TAB_CONTACTS != 0) {
-            icons.add(R.drawable.ic_person_vector)
-        }
-
-        if (showTabs and TAB_FAVORITES != 0) {
-            icons.add(R.drawable.ic_star_vector)
-        }
-
-        if (showTabs and TAB_CALL_HISTORY != 0) {
-            icons.add(R.drawable.ic_clock_filled_vector)
-        }
-
-        return icons
-    }
-
-    private fun getDeselectedTabDrawableIds(): ArrayList<Int> {
-        val showTabs = config.showTabs
-        val icons = ArrayList<Int>()
-
-        if (showTabs and TAB_CONTACTS != 0) {
-            icons.add(R.drawable.ic_person_outline_vector)
-        }
-
-        if (showTabs and TAB_FAVORITES != 0) {
-            icons.add(R.drawable.ic_star_outline_vector)
-        }
-
-        if (showTabs and TAB_CALL_HISTORY != 0) {
-            icons.add(R.drawable.ic_clock_vector)
-        }
-
-        return icons
-    }
-
     private fun initFragments() {
-        binding.viewPager.offscreenPageLimit = 2
+        binding.viewPager.offscreenPageLimit = tabs.size - 1
         binding.viewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrollStateChanged(state: Int) {}
 
@@ -380,6 +351,10 @@ class MainActivity : SimpleActivity() {
                 getAllFragments().forEach {
                     it?.finishActMode()
                 }
+                getConversationsView()?.finishActMode()
+                if (tabs[position] == TalkTab.MESSAGES) {
+                    getConversationsView()?.start()
+                }
                 refreshMenuItems()
             }
         })
@@ -387,14 +362,9 @@ class MainActivity : SimpleActivity() {
         // selecting the proper tab sometimes glitches, add an extra selector to make sure we have it right
         binding.mainTabsHolder.onGlobalLayout {
             Handler().postDelayed({
-                var wantedTab = getDefaultTab()
-
-                // open the Recents tab if we got here by clicking a missed call notification
-                if (intent.action == Intent.ACTION_VIEW && config.showTabs and TAB_CALL_HISTORY > 0) {
-                    wantedTab = binding.mainTabsHolder.tabCount - 1
-                }
-
-                binding.mainTabsHolder.getTabAt(wantedTab)?.select()
+                // open Calls if we got here by tapping a missed call notification
+                val wantedTab = if (intent.action == Intent.ACTION_VIEW) TalkTab.CALLS else TalkTab.HOME
+                selectTab(wantedTab)
                 refreshMenuItems()
             }, 100L)
         }
@@ -416,56 +386,64 @@ class MainActivity : SimpleActivity() {
     private fun setupTabs() {
         binding.viewPager.adapter = null
         binding.mainTabsHolder.removeAllTabs()
-        tabsList.forEachIndexed { index, value ->
-            if (config.showTabs and value != 0) {
-                binding.mainTabsHolder.newTab().setCustomView(R.layout.bottom_tablayout_item).apply {
-                    customView?.findViewById<ImageView>(R.id.tab_item_icon)?.setImageDrawable(getTabIcon(index))
-                    customView?.findViewById<TextView>(R.id.tab_item_label)?.text = getTabLabel(index)
-                    AutofitHelper.create(customView?.findViewById(R.id.tab_item_label))
-                    binding.mainTabsHolder.addTab(this)
-                }
+        tabs.forEach { tab ->
+            binding.mainTabsHolder.newTab().setCustomView(R.layout.bottom_tablayout_item).apply {
+                customView?.findViewById<ImageView>(R.id.tab_item_icon)?.setImageDrawable(
+                    resources.getColoredDrawableWithColor(tab.iconOutline, getProperTextColor())
+                )
+                customView?.findViewById<TextView>(R.id.tab_item_label)?.text = getString(tab.label)
+                AutofitHelper.create(customView?.findViewById(R.id.tab_item_label))
+                binding.mainTabsHolder.addTab(this)
             }
         }
 
         binding.mainTabsHolder.onTabSelectionChanged(
             tabUnselectedAction = {
-                updateBottomTabItemColors(it.customView, false, getDeselectedTabDrawableIds()[it.position])
+                updateBottomTabItemColors(it.customView, false, tabs[it.position].iconOutline)
             },
             tabSelectedAction = {
-                getCurrentFragment()?.onSearchQueryChanged(binding.mainMenu.getCurrentQuery())
                 binding.viewPager.currentItem = it.position
-                updateBottomTabItemColors(it.customView, true, getSelectedTabDrawableIds()[it.position])
+                searchCurrentTab(binding.mainMenu.getCurrentQuery())
+                updateBottomTabItemColors(it.customView, true, tabs[it.position].icon)
 
-                val lastPosition = binding.mainTabsHolder.tabCount - 1
-                if (it.position == lastPosition && config.showTabs and TAB_CALL_HISTORY > 0) {
-                    clearMissedCalls()
+                when (tabs[it.position]) {
+                    TalkTab.CALLS -> clearMissedCalls()
+                    TalkTab.MESSAGES -> getConversationsView()?.start()
+                    else -> {}
                 }
             }
         )
 
-        binding.mainTabsHolder.beGoneIf(binding.mainTabsHolder.tabCount == 1)
-        storedShowTabs = config.showTabs
         storedStartNameWithSurname = config.startNameWithSurname
     }
 
-    private fun getTabIcon(position: Int): Drawable {
-        val drawableId = when (position) {
-            0 -> R.drawable.ic_person_vector
-            1 -> R.drawable.ic_star_vector
-            else -> R.drawable.ic_clock_vector
-        }
-
-        return resources.getColoredDrawableWithColor(drawableId, getProperTextColor())
+    private fun selectTab(tab: TalkTab) {
+        binding.mainTabsHolder.getTabAt(tabs.indexOf(tab))?.select()
+        refreshMenuItems()
     }
 
-    private fun getTabLabel(position: Int): String {
-        val stringId = when (position) {
-            0 -> R.string.contacts_tab
-            1 -> R.string.favorites_tab
-            else -> R.string.call_history_tab
+    private fun searchCurrentTab(text: String) {
+        when (getCurrentTab()) {
+            TalkTab.MESSAGES -> getConversationsView()?.onSearchQueryChanged(text)
+            TalkTab.HOME -> {}
+            else -> getCurrentFragment()?.onSearchQueryChanged(text)
         }
+    }
 
-        return resources.getString(stringId)
+    private fun updateUnreadBadge(count: Int) {
+        val tab = binding.mainTabsHolder.getTabAt(tabs.indexOf(TalkTab.MESSAGES)) ?: return
+        val label = getString(TalkTab.MESSAGES.label)
+        if (count > 0) {
+            tab.orCreateBadge.apply {
+                number = count
+                backgroundColor = getProperPrimaryColor()
+                badgeTextColor = getProperPrimaryColor().getContrastColor()
+            }
+            tab.contentDescription = getString(R.string.talk_unread_badge, label, count)
+        } else {
+            tab.removeBadge()
+            tab.contentDescription = label
+        }
     }
 
     private fun refreshItems(openLastTab: Boolean = false) {
@@ -475,8 +453,8 @@ class MainActivity : SimpleActivity() {
 
         binding.apply {
             if (viewPager.adapter == null) {
-                viewPager.adapter = ViewPagerAdapter(this@MainActivity)
-                viewPager.currentItem = if (openLastTab) config.lastUsedViewPagerPage else getDefaultTab()
+                viewPager.adapter = ViewPagerAdapter(this@MainActivity, tabs)
+                viewPager.currentItem = if (openLastTab) config.lastUsedViewPagerPage.coerceIn(0, tabs.lastIndex) else 0
                 viewPager.onGlobalLayout {
                     refreshFragments()
                 }
@@ -495,64 +473,37 @@ class MainActivity : SimpleActivity() {
     fun refreshFragments() {
         cacheContacts()
         getContactsFragment()?.refreshItems()
-        getFavoritesFragment()?.refreshItems()
         getRecentsFragment()?.refreshItems()
-    }
-
-    private fun getAllFragments(): ArrayList<MyViewPagerFragment<*>?> {
-        val showTabs = config.showTabs
-        val fragments = arrayListOf<MyViewPagerFragment<*>?>()
-
-        if (showTabs and TAB_CONTACTS > 0) {
-            fragments.add(getContactsFragment())
-        }
-
-        if (showTabs and TAB_FAVORITES > 0) {
-            fragments.add(getFavoritesFragment())
-        }
-
-        if (showTabs and TAB_CALL_HISTORY > 0) {
-            fragments.add(getRecentsFragment())
-        }
-
-        return fragments
-    }
-
-    private fun getCurrentFragment(): MyViewPagerFragment<*>? = getAllFragments().getOrNull(binding.viewPager.currentItem)
-
-    private fun getContactsFragment(): ContactsFragment? = findViewById(R.id.contacts_fragment)
-
-    private fun getFavoritesFragment(): FavoritesFragment? = findViewById(R.id.favorites_fragment)
-
-    private fun getRecentsFragment(): RecentsFragment? = findViewById(R.id.recents_fragment)
-
-    private fun getDefaultTab(): Int {
-        val showTabsMask = config.showTabs
-        return when (config.defaultTab) {
-            TAB_LAST_USED -> if (config.lastUsedViewPagerPage < binding.mainTabsHolder.tabCount) config.lastUsedViewPagerPage else 0
-            TAB_CONTACTS -> 0
-            TAB_FAVORITES -> if (showTabsMask and TAB_CONTACTS > 0) 1 else 0
-            else -> {
-                if (showTabsMask and TAB_CALL_HISTORY > 0) {
-                    if (showTabsMask and TAB_CONTACTS > 0) {
-                        if (showTabsMask and TAB_FAVORITES > 0) {
-                            2
-                        } else {
-                            1
-                        }
-                    } else {
-                        if (showTabsMask and TAB_FAVORITES > 0) {
-                            1
-                        } else {
-                            0
-                        }
-                    }
-                } else {
-                    0
-                }
+        getHomeView()?.refresh()
+        getConversationsView()?.apply {
+            if (onUnreadCountChanged == null) {
+                onUnreadCountChanged = { updateUnreadBadge(it) }
             }
         }
     }
+
+    /** The Calls and Contacts tabs (Fossify Phone's own fragments). */
+    private fun getAllFragments(): ArrayList<MyViewPagerFragment<*>?> = arrayListOf(getRecentsFragment(), getContactsFragment())
+
+    private fun getCurrentTab(): TalkTab = tabs.getOrElse(binding.viewPager.currentItem) { TalkTab.HOME }
+
+    private fun getCurrentFragment(): MyViewPagerFragment<*>? = when (getCurrentTab()) {
+        TalkTab.CALLS -> getRecentsFragment()
+        TalkTab.CONTACTS -> getContactsFragment()
+        else -> null
+    }
+
+    private fun getContactsFragment(): ContactsFragment? = findViewById(R.id.contacts_fragment)
+
+    private fun getFavoritesFragment(): FavoritesFragment? = null
+
+    private fun getRecentsFragment(): RecentsFragment? = findViewById(R.id.recents_fragment)
+
+    private fun getHomeView(): HomeView? = findViewById(R.id.home_view)
+
+    private fun getConversationsView(): ConversationsView? = findViewById(org.fossify.messages.R.id.conversations_view)
+
+    private val messagesConfig get() = org.fossify.messages.helpers.Config.newInstance(applicationContext)
 
     private fun launchSettings() {
         hideKeyboard()
@@ -637,5 +588,6 @@ class MainActivity : SimpleActivity() {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun refreshCallLog(event: Events.RefreshCallLog) {
         getRecentsFragment()?.refreshItems()
+        getHomeView()?.refresh()
     }
 }
