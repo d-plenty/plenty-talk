@@ -140,10 +140,12 @@ class HomeView(context: Context, attributeSet: AttributeSet) : RelativeLayout(co
         menu.menu.add(0, 1, 0, R.string.talk_open_contact)
         if (index > 0) menu.menu.add(0, 2, 1, R.string.talk_move_left)
         if (index in 0 until pinned.lastIndex) menu.menu.add(0, 3, 2, R.string.talk_move_right)
-        menu.menu.add(0, 4, 3, R.string.talk_unpin)
+        menu.menu.add(0, 5, 3, R.string.talk_send_once)
+        menu.menu.add(0, 4, 4, R.string.talk_unpin)
         menu.setOnMenuItemClickListener {
             when (it.itemId) {
                 1 -> activity.startContactDetailsIntent(contact)
+                5 -> family.plenty.share.SendOnce(activity, contact.getNameToDisplay(), vCard(contact))
                 2 -> movePin(index, index - 1)
                 3 -> movePin(index, index + 1)
                 4 -> {
@@ -155,6 +157,18 @@ class HomeView(context: Context, attributeSet: AttributeSet) : RelativeLayout(co
             true
         }
         menu.show()
+    }
+
+    /** A small vCard (name, numbers, emails) that fits in a QR code. */
+    private fun vCard(contact: Contact) = buildString {
+        fun esc(v: String) = v.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
+        append("BEGIN:VCARD\nVERSION:3.0\n")
+        append("N:${esc(contact.surname)};${esc(contact.firstName)};${esc(contact.middleName)};${esc(contact.prefix)};${esc(contact.suffix)}\n")
+        append("FN:${esc(contact.getNameToDisplay())}\n")
+        contact.phoneNumbers.forEach { append("TEL:${it.value}\n") }
+        contact.emails.forEach { append("EMAIL:${it.value}\n") }
+        if (contact.organization.company.isNotEmpty()) append("ORG:${esc(contact.organization.company)}\n")
+        append("END:VCARD")
     }
 
     private fun movePin(from: Int, to: Int) {

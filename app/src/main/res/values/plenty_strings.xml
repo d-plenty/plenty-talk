@@ -210,4 +210,27 @@
     <string name="ts_add_account_info">Adds a Google, Microsoft or other account to the phone. Its contacts show up here once it\'s synced.</string>
     <string name="ts_phone_sync_settings">Phone\'s sync settings</string>
     <string name="ts_accounts_note">Turn an account off to hide its contacts in Plenty Talk. The account itself keeps syncing in its own app.</string>
+
+    <!-- Backups -->
+    <string name="tb_backups">Backups</string>
+    <string name="tb_backups_desc">A copy of your contacts, calls and texts, in a folder you pick and on your server.</string>
+    <string name="tb_back_up_now">Back up now</string>
+    <string name="tb_last">Last backup: %1$s</string>
+    <string name="tb_never">No backups yet</string>
+    <string name="tb_backing_up">Backing up…</string>
+    <string name="tb_done">Backed up</string>
+    <string name="tb_where_label">Where backups go</string>
+    <string name="tb_folder">Folder</string>
+    <string name="tb_folder_info">Any folder on this phone or a cloud folder (Nextcloud, Dropbox, OneDrive and others show up when their app is installed). The newest 10 backups are kept there.</string>
+    <string name="tb_pick_folder">Pick a folder</string>
+    <string name="tb_to_server">Keep a copy on Plenty Connect</string>
+    <string name="tb_to_server_info">Your server keeps the last 10 backups from this phone. Download them from its web page under Backups.</string>
+    <string name="tb_daily">Back up every day</string>
+    <string name="tb_daily_info">When you open Plenty Talk and the last backup is more than a day old, a new one is made in the background.</string>
+    <string name="tb_restore_note">Each backup is a .zip with contacts.vcf, calls.json and texts.json. To put one back, unzip it and use the Import buttons in Your data.</string>
+    <string name="tb_nowhere">Pick a folder or connect to Plenty Connect first.</string>
+    <string name="tb_folder_gone">The backup folder can\'t be opened any more. Pick it again.</string>
+
+    <!-- Send once -->
+    <string name="talk_send_once">Send once</string>
 </resources>
