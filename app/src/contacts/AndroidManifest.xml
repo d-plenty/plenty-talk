@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This app has no calls: take out the dialler, the in-call screen and calling permissions it shares
+     with Plenty Talk and Plenty Phone, so it never asks to be the phone app. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.CALL_PHONE" tools:node="remove" />
+    <uses-permission android:name="android.permission.CALL_PRIVILEGED" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_CALL_LOG" tools:node="remove" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" tools:node="remove" />
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
+    <uses-permission android:name="android.telecom.action.CONFIGURE_PHONE_ACCOUNT" tools:node="remove" />
+
+    <application>
+        <activity android:name="org.fossify.phone.activities.ManageSpeedDialActivity" tools:node="remove" />
+        <activity android:name="org.fossify.phone.activities.ConferenceActivity" tools:node="remove" />
+        <activity android:name="org.fossify.phone.activities.CallActivity" tools:node="remove" />
+        <activity android:name="org.fossify.phone.activities.DialpadActivity" tools:node="remove" />
+        <activity android:name="org.fossify.phone.activities.DialerActivity" tools:node="remove" />
+        <service android:name="org.fossify.phone.services.CallService" tools:node="remove" />
+        <service android:name="org.fossify.phone.services.SimpleCallScreeningService" tools:node="remove" />
+        <receiver android:name="org.fossify.phone.receivers.CallActionReceiver" tools:node="remove" />
+    </application>
+</manifest>

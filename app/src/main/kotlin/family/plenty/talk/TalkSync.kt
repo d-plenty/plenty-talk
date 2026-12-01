@@ -60,7 +60,7 @@ object TalkSync {
             val problem = try {
                 val push = ConnectPush(app, client)
                 if (Connect.sends(app, CONTACTS) && app.hasPermission(PERMISSION_READ_CONTACTS)) push.push(CONTACTS, contacts(app))
-                if (Connect.sends(app, CALLS) && app.hasPermission(PERMISSION_READ_CALL_LOG)) push.push(CALLS, calls(app))
+                if (family.plenty.talk.Flavour.calls && Connect.sends(app, CALLS) && app.hasPermission(PERMISSION_READ_CALL_LOG)) push.push(CALLS, calls(app))
                 if (family.plenty.talk.texting.Texting.available && Connect.sends(app, MESSAGES) && app.hasPermission(PERMISSION_READ_SMS)) push.push(MESSAGES, texts(app))
                 Connect.setLastSync(app, System.currentTimeMillis())
                 null

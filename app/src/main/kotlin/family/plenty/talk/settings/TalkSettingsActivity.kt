@@ -18,6 +18,7 @@ import family.plenty.settings.SettingsPage
 import family.plenty.settings.SettingsRow
 import family.plenty.settings.SettingsSection
 import family.plenty.settings.SharedPages
+import family.plenty.talk.Flavour
 import family.plenty.talk.TalkTab
 import family.plenty.talk.talkConfig
 import kotlinx.serialization.SerializationException
@@ -145,8 +146,7 @@ class TalkSettingsActivity : SimpleActivity() {
             activity = this,
             kinds = listOf(
                 TalkSync.CONTACTS to s(R.string.ts_sync_contacts),
-                TalkSync.CALLS to s(R.string.ts_sync_calls),
-            ) + (if (Texting.available) listOf(TalkSync.MESSAGES to s(R.string.ts_sync_texts)) else emptyList()),
+            ) + (if (Flavour.calls) listOf(TalkSync.CALLS to s(R.string.ts_sync_calls)) else emptyList()) + (if (Texting.available) listOf(TalkSync.MESSAGES to s(R.string.ts_sync_texts)) else emptyList()),
             syncNow = {
                 toast(org.fossify.commons.R.string.plenty_connect_syncing)
                 TalkSync.maybeSync(this, force = true) { problem ->
@@ -172,7 +172,7 @@ class TalkSettingsActivity : SimpleActivity() {
             SettingsSection(
                 null, listOf(
                     SettingsRow.Page(s(R.string.ts_home_tabs), org.fossify.commons.R.drawable.plenty_ic_home, HOME),
-                    SettingsRow.Page(s(R.string.ts_calls), org.fossify.commons.R.drawable.plenty_ic_call, CALLS),
+                    SettingsRow.Page(s(R.string.ts_calls), org.fossify.commons.R.drawable.plenty_ic_call, CALLS, visible = { Flavour.calls }),
                 ) + Texting.mainRows(this) + listOf(
                     SettingsRow.Page(s(R.string.ts_contacts), org.fossify.commons.R.drawable.plenty_ic_person, CONTACTS),
                 )
@@ -217,6 +217,7 @@ class TalkSettingsActivity : SimpleActivity() {
             title = s(title),
             get = { tab !in tc.hiddenTabs },
             set = { on -> tc.hiddenTabs = if (on) tc.hiddenTabs - tab else tc.hiddenTabs + tab },
+            visible = { tab in Flavour.tabs },
         )
         return SettingsPage(
             HOME, s(R.string.ts_home_tabs), org.fossify.commons.R.drawable.plenty_ic_home, s(R.string.ts_home_tabs_desc), listOf(
@@ -515,10 +516,10 @@ class TalkSettingsActivity : SimpleActivity() {
             DATA, s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, s(R.string.ts_data_desc), listOf(
                 SettingsSection(
                     s(R.string.ts_calls_data_label), listOf(
-                        SettingsRow.Action(s(R.string.ts_export_calls)) {
+                        SettingsRow.Action(s(R.string.ts_export_calls), visible = { Flavour.calls }) {
                             ExportCallHistoryDialog(this) { name -> exportCalls.launch("$name.json") }
                         },
-                        SettingsRow.Action(s(R.string.ts_import_calls)) {
+                        SettingsRow.Action(s(R.string.ts_import_calls), visible = { Flavour.calls }) {
                             importCalls.launch(arrayOf("application/json", "application/octet-stream"))
                         },
                     )

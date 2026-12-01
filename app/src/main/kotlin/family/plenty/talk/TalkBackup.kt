@@ -112,7 +112,7 @@ object TalkBackup {
                 zip.write(contactsVcf(context))
                 zip.closeEntry()
             }
-            if (context.hasPermission(PERMISSION_READ_CALL_LOG)) {
+            if (Flavour.calls && context.hasPermission(PERMISSION_READ_CALL_LOG)) {
                 zip.putNextEntry(ZipEntry("calls.json"))
                 zip.write(Json.encodeToString(calls(context)).toByteArray())
                 zip.closeEntry()
