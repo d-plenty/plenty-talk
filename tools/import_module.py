@@ -10,7 +10,7 @@ What it does, so it can be run again on a newer Fossify version:
     launcher entry, no <application> attributes (Plenty Talk's own manifest sets those)
   - renames resources whose names clash with Plenty Talk's (Fossify Phone's) or the other module's,
     prefixing them and fixing every reference: R.type.name, @type/name, ViewBinding classes
-  - drops resources Plenty Talk replaces (launcher icons, app names)
+  - keeps launcher icons and app names, which Plenty Talk's own resources override
 """
 import os
 import re
@@ -43,16 +43,8 @@ for d in os.listdir(res):
         if not os.listdir(p):
             os.rmdir(p)
 
-# ---------------------------------------------------------------- what Plenty Talk replaces
-for d in os.listdir(res):
-    p = os.path.join(res, d)
-    if d.startswith('mipmap'):
-        shutil.rmtree(p)
-        continue
-    if d.startswith('drawable'):
-        for f in list(os.listdir(p)):
-            if f.startswith(('ic_launcher_foreground', 'ic_launcher_monochrome', 'ic_launcher_background')):
-                os.remove(os.path.join(p, f))
+# Launcher icons and app names stay in the module: Plenty Talk's own resources of the same names win when
+# the app is built, so Messages' and Contacts' screens show Plenty Talk's name and icons.
 
 def all_files(exts):
     for base, _, files in os.walk(dst):
@@ -125,12 +117,6 @@ for t, old, new in renames:
             return s
         edit(p, fixx)
 
-# drop the app's own names (Plenty Talk's win)
-for d in os.listdir(res):
-    if d.startswith('values'):
-        for f in os.listdir(os.path.join(res, d)):
-            edit(os.path.join(res, d, f), lambda s: re.sub(r'\s*<string name="(app_name|app_launcher_name)"[^>]*>.*?</string>', '', s, flags=re.S))
-
 for d in ('debug',):
     p = os.path.join(dst, 'src', d)
     if os.path.exists(p):
@@ -138,6 +124,11 @@ for d in ('debug',):
 pp = os.path.join(res, 'xml', 'provider_paths.xml')
 if os.path.exists(pp):
     os.remove(pp)
+
+# Kotlin 2.4: a binding include is a binding, not a View
+cs = os.path.join(dst, 'src', 'main', 'kotlin', 'org', 'fossify', 'contacts', 'dialogs', 'ChangeSortingDialog.kt')
+if os.path.exists(cs):
+    edit(cs, lambda s: s.replace('divider.beGoneIf(', 'divider.root.beGoneIf('))
 
 # a library's BuildConfig has no app ID or version: ask the running app instead
 for p in all_files(('.kt',)):
