@@ -40,7 +40,8 @@ jobs:
           mkdir -p out
           cp app/build/outputs/apk/foss/release/*.apk "out/plenty-talk-${GITHUB_REF_NAME#v}.apk"
           # check it's signed with the Plenty key (fingerprint in the README)
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs out/*.apk | grep -i "SHA-256"
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$APKSIGNER" verify --print-certs out/*.apk | grep -i "SHA-256"
       - uses: actions/upload-artifact@v4
         with:
           name: plenty-talk-release
