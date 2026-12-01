@@ -25,11 +25,11 @@
         app:showAsAction="never" />
     <item
         android:id="@+id/show_archived"
-        android:title="@string/show_archived_conversations"
+        android:title="@string/talk_show_archived"
         app:showAsAction="never" />
     <item
         android:id="@+id/show_recycle_bin"
-        android:title="@string/show_the_recycle_bin"
+        android:title="@string/talk_show_recycle_bin"
         app:showAsAction="never" />
     <item
         android:id="@+id/change_view_type"
