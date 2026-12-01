@@ -138,6 +138,8 @@ detekt {
 
 dependencies {
     implementation(libs.fossify.commons)
+    implementation(project(":messages"))
+    implementation(project(":contacts"))
     implementation(libs.indicator.fast.scroll)
     implementation(libs.autofit.text.view)
     implementation(libs.kotlinx.serialization.json)

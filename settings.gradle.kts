@@ -15,7 +15,7 @@ dependencyResolutionManagement {
         mavenLocal()
     }
 }
-include(":app")
+include(":app", ":messages", ":contacts")
 
 // Plenty Apps (the shared code, built on Fossify Commons) comes from the plenty-apps submodule.
 includeBuild("plenty-apps") {
