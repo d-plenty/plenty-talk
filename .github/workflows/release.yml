@@ -50,7 +50,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" out/*.apk --title "Plenty Talk ${GITHUB_REF_NAME#v}" --generate-notes
+        run: v="${GITHUB_REF_NAME#v}"
+          # 0.x versions are testing releases: say so on the release page
+          if [ "${v%%.*}" = "0" ]; then title="Plenty Talk $v (testing)"; notes="Testing release: it may not have been tried on a phone yet. Please report anything wrong in Issues."; else title="Plenty Talk $v"; notes=""; fi
+          gh release create "$GITHUB_REF_NAME" out/*.apk --title "$title" --notes "$notes" --generate-notes
       - name: F-Droid repo
         if: startsWith(github.ref, 'refs/tags/')
         env:
