@@ -16,7 +16,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.viewpager.widget.ViewPager
 import com.google.android.material.snackbar.Snackbar
-import me.grantland.widget.AutofitHelper
 import org.fossify.commons.dialogs.ChangeViewTypeDialog
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
@@ -39,7 +38,15 @@ import org.fossify.phone.extensions.launchCreateNewContactIntent
 import family.plenty.talk.TalkTab
 import family.plenty.talk.settings.TalkSettingsActivity
 import family.plenty.talk.talkConfig
-import family.plenty.talk.home.HomeView
+import family.plenty.talk.home.NeedsYouView
+import family.plenty.talk.home.TalkPins
+import family.plenty.ui.DefaultAppGuide
+import family.plenty.ui.PlentyBottomBar
+import family.plenty.ui.PlentyPins
+import family.plenty.ui.PlentyTopBar
+import family.plenty.ui.PlentyUi
+import android.view.View
+import android.widget.LinearLayout
 import family.plenty.talk.texting.Texting
 import org.fossify.phone.fragments.ContactsFragment
 import org.fossify.phone.fragments.FavoritesFragment
@@ -54,8 +61,8 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
 class MainActivity : SimpleActivity() {
-    override var isSearchBarEnabled = true
-    
+    override var isSearchBarEnabled = false
+
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
     private var launchedDialer = false
@@ -65,14 +72,21 @@ class MainActivity : SimpleActivity() {
     private var storedStartNameWithSurname = false
     var cachedContacts = ArrayList<Contact>()
 
+    // Plenty's top and bottom bars, pinned people and Needs you
+    private lateinit var topBar: PlentyTopBar
+    private lateinit var bottomBar: PlentyBottomBar
+    private lateinit var pins: TalkPins
+    private lateinit var barPins: PlentyPins
+    private val pagePins = HashMap<TalkTab, PlentyPins>()
+    private var needsYou: NeedsYouView? = null
+    private var query = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tabs = talkConfig.shownTabs
         setContentView(binding.root)
         appLaunched(BuildConfig.APPLICATION_ID)
-        setupOptionsMenu()
-        refreshMenuItems()
-        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.mainTabsHolder))
+        setupBars()
 
         EventBus.getDefault().register(this)
         launchedDialer = savedInstanceState?.getBoolean(OPEN_DIAL_PAD_AT_LAUNCH) ?: false
@@ -112,7 +126,6 @@ class MainActivity : SimpleActivity() {
             setDefaultCallerIdApp()
         }
 
-        setupTabs()
         Contact.sorting = config.sorting
     }
 
@@ -126,28 +139,21 @@ class MainActivity : SimpleActivity() {
         // Plenty Connect: send what changed, at most every 15 minutes
         family.plenty.talk.TalkSync.maybeSync(this)
         family.plenty.talk.TalkBackup.maybeDaily(this)
-        updateMenuColors()
-        val properPrimaryColor = getProperPrimaryColor()
-        val dialpadIcon = resources.getColoredDrawableWithColor(R.drawable.ic_dialpad_vector, properPrimaryColor.getContrastColor())
-        binding.mainDialpadButton.setImageDrawable(dialpadIcon)
+        colourBars()
 
         updateTextColors(binding.mainHolder)
-        setupTabColors()
-
         getAllFragments().forEach {
             it?.setupColors(getProperTextColor(), getProperPrimaryColor(), getProperPrimaryColor())
         }
-        getHomeView()?.setupColors()
         getConversationsView()?.onResume()
 
         val configStartNameWithSurname = config.startNameWithSurname
         if (storedStartNameWithSurname != configStartNameWithSurname) {
             getContactsFragment()?.startNameWithSurnameChanged(configStartNameWithSurname)
-            getFavoritesFragment()?.startNameWithSurnameChanged(configStartNameWithSurname)
             storedStartNameWithSurname = config.startNameWithSurname
         }
 
-        if (!binding.mainMenu.isSearchOpen) {
+        if (!topBar.isSearching) {
             refreshItems(true)
         }
 
@@ -174,10 +180,12 @@ class MainActivity : SimpleActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
         super.onActivityResult(requestCode, resultCode, resultData)
-        // we don't really care about the result, the app can work without being the default Dialer too
+        // the app can work without being the default phone app too
         getConversationsView()?.onActivityResult(requestCode, resultCode)
         if (requestCode == REQUEST_CODE_SET_DEFAULT_DIALER) {
             checkContactPermissions()
+            // Android 15 says no to apps not from an app store until restricted settings are allowed
+            if (resultCode != Activity.RESULT_OK) DefaultAppGuide.afterAsking(this, DefaultAppGuide.PHONE)
         } else if (requestCode == REQUEST_CODE_SET_DEFAULT_CALLER_ID && resultCode != Activity.RESULT_OK) {
             toast(R.string.must_make_default_caller_id_app, length = Toast.LENGTH_LONG)
             baseConfig.blockUnknownNumbers = false
@@ -196,8 +204,8 @@ class MainActivity : SimpleActivity() {
     }
 
     override fun onBackPressedCompat(): Boolean {
-        return if (binding.mainMenu.isSearchOpen) {
-            binding.mainMenu.closeSearch()
+        return if (topBar.isSearching) {
+            topBar.clearSearch()
             true
         } else {
             false
@@ -210,105 +218,134 @@ class MainActivity : SimpleActivity() {
         EventBus.getDefault().unregister(this)
     }
 
-    private fun refreshMenuItems() {
+    // ------------------------------------------------------------------ the bars
+
+    private fun setupBars() {
+        pins = TalkPins(this)
+        topBar = PlentyTopBar(this)
+        binding.mainTop.addView(topBar)
+        topBar.enableSearch(getString(tabs.first().searchHint)) { text ->
+            query = text
+            searchCurrentTab(text)
+        }
+        barPins = PlentyPins(this, onBar = true).apply { setPadding(0, PlentyUi.dp(context, 4), 0, 0) }
+        topBar.slot.addView(barPins)
+        wirePins(barPins, TalkPins.Mode.CALL)
+
+        bottomBar = PlentyBottomBar(this)
+        binding.mainBottom.addView(bottomBar)
+        bottomBar.setTabs(tabs.map { PlentyBottomBar.Tab(it.name, it.icon, getString(it.label)) })
+        bottomBar.visibility = if (tabs.size > 1) View.VISIBLE else View.GONE
+        bottomBar.onSelect = { id -> TalkTab.valueOf(id).let { binding.viewPager.currentItem = tabs.indexOf(it) } }
+        // tapping the open tab again goes back to the top
+        bottomBar.onReselect = { firstList(binding.viewPager.findViewWithTag<View>(null) ?: binding.viewPager)?.smoothScrollToPosition(0) }
+        PlentyUi.placeFab(binding.mainDialpadButton, bottomBar)
+        tabChanged()
+    }
+
+    private fun firstList(view: View): androidx.recyclerview.widget.RecyclerView? {
+        val page = (0 until binding.viewPager.childCount).map { binding.viewPager.getChildAt(it) }
+            .firstOrNull { binding.viewPager.adapter?.isViewFromObject(it, it) == true && it.isShown && it.left == binding.viewPager.scrollX } ?: view
+        fun find(v: View): androidx.recyclerview.widget.RecyclerView? = when (v) {
+            is androidx.recyclerview.widget.RecyclerView -> if (v.isShown) v else null
+            is android.view.ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { find(v.getChildAt(it)) }
+            else -> null
+        }
+        return find(page)
+    }
+
+    private fun wirePins(view: PlentyPins, mode: TalkPins.Mode) {
+        view.onTap = { pin -> pins.contact(pin)?.let { pins.tap(it, mode) } }
+        view.onHold = { pin -> pins.contact(pin)?.let { c -> pins.menu(c, view) { showPins() } } }
+    }
+
+    /** The header above a tab's list: Needs you on Calls, pinned people on Messages and Contacts. */
+    fun headerFor(tab: TalkTab): View? = when (tab) {
+        TalkTab.CALLS -> NeedsYouView(this).also { needsYou = it }
+        else -> PlentyPins(this, onBar = false).apply {
+            setPadding(PlentyUi.dp(context, 8), PlentyUi.dp(context, 8), PlentyUi.dp(context, 8), 0)
+            pagePins[tab] = this
+            wirePins(this, if (tab == TalkTab.MESSAGES) TalkPins.Mode.TEXT else TalkPins.Mode.OPEN)
+        }
+    }
+
+    private fun showPins() {
+        val list = pins.asPins()
+        val add = getString(R.string.talk_add_pin)
+        val onAdd = { pins.add(binding.root) { showPins() } }
+        barPins.show(list, add, onAdd)
+        // pinned people show inside the top bar on Calls, and at the top of Messages and Contacts
+        barPins.visibility = if (getCurrentTab() == TalkTab.CALLS && !topBar.isSearching) View.VISIBLE else View.GONE
+        pagePins.values.forEach { it.show(list, add, onAdd) }
+        pagePins.values.forEach { if (topBar.isSearching) it.visibility = View.GONE }
+    }
+
+    private fun colourBars() {
+        topBar.colour()
+        bottomBar.colour()
+        binding.root.setBackgroundColor(getProperBackgroundColor())
+        val bar = family.plenty.theme.PlentyTheme.shownBarColor(this)
+        window.setStatusBarAppearance(bar)
+        window.setNavigationBarAppearance(if (bottomBar.visibility == View.VISIBLE) bar else getProperBackgroundColor())
+        val accent = getProperPrimaryColor()
+        binding.mainDialpadButton.backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+        binding.mainDialpadButton.imageTintList = android.content.res.ColorStateList.valueOf(accent.getContrastColor())
+        showPins()
+    }
+
+    /** The title, actions, search hint and + button follow the open tab. */
+    private fun tabChanged() {
         val tab = getCurrentTab()
-        binding.mainMenu.requireToolbar().menu.apply {
-            findItem(R.id.clear_call_history).isVisible = tab == TalkTab.CALLS
-            findItem(R.id.sort).isVisible = tab == TalkTab.CONTACTS
-            findItem(R.id.filter).isVisible = tab == TalkTab.CONTACTS || tab == TalkTab.CALLS
-            findItem(R.id.create_new_contact).isVisible = tab == TalkTab.CONTACTS
-            findItem(R.id.show_archived).isVisible = tab == TalkTab.MESSAGES && Texting.archiveAvailable(this@MainActivity)
-            findItem(R.id.show_recycle_bin).isVisible = tab == TalkTab.MESSAGES && Texting.recycleBinOn(this@MainActivity)
-            findItem(R.id.change_view_type).isVisible = false
-            findItem(R.id.column_count).isVisible = false
-            findItem(R.id.more_apps_from_us).isVisible = false
-            findItem(R.id.about).isVisible = false
+        topBar.setTitle(getString(tab.label))
+        topBar.searchField?.hint = getString(tab.searchHint)
+        topBar.searchField?.contentDescription = getString(tab.searchHint)
+        topBar.clearActions()
+        if (tab == TalkTab.CALLS || tab == TalkTab.CONTACTS) {
+            topBar.addAction(org.fossify.commons.R.drawable.ic_filter_vector, getString(R.string.talk_filter)) { showFilterDialog() }
         }
-        binding.mainMenu.updateHintText(getString(tab.searchHint))
-    }
-
-    private fun setupOptionsMenu() {
-        binding.mainMenu.apply {
-            requireToolbar().inflateMenu(R.menu.menu)
-            toggleHideOnScroll(false)
-            setupMenu()
-
-            onSearchClosedListener = {
-                getAllFragments().forEach {
-                    it?.onSearchQueryChanged("")
+        if (tab == TalkTab.CONTACTS) {
+            topBar.addAction(org.fossify.commons.R.drawable.ic_sort_vector, getString(R.string.talk_sort)) { showSortingDialog(showCustomSorting = false) }
+        }
+        if (tab == TalkTab.MESSAGES && (Texting.archiveAvailable(this) || Texting.recycleBinOn(this))) {
+            topBar.addAction(org.fossify.commons.R.drawable.ic_three_dots_vector, getString(R.string.talk_more)) { anchor ->
+                val menu = androidx.appcompat.widget.PopupMenu(this, anchor)
+                if (Texting.archiveAvailable(this)) menu.menu.add(0, 1, 0, R.string.talk_archived)
+                if (Texting.recycleBinOn(this)) menu.menu.add(0, 2, 1, R.string.talk_recycle_bin)
+                menu.setOnMenuItemClickListener {
+                    if (it.itemId == 1) Texting.openArchived(this) else Texting.openRecycleBin(this)
+                    true
                 }
-                getConversationsView()?.onSearchClosed()
-            }
-
-            onSearchTextChangedListener = { text ->
-                // Home has nothing of its own to search: searching from Home looks through contacts
-                if (getCurrentTab() == TalkTab.HOME && text.isNotEmpty() && TalkTab.CONTACTS in tabs) {
-                    selectTab(TalkTab.CONTACTS)
-                }
-                searchCurrentTab(text)
-            }
-
-            requireToolbar().setOnMenuItemClickListener { menuItem ->
-                when (menuItem.itemId) {
-                    R.id.clear_call_history -> clearCallHistory()
-                    R.id.create_new_contact -> launchCreateNewContactIntent()
-                    R.id.sort -> showSortingDialog(showCustomSorting = false)
-                    R.id.show_archived -> Texting.openArchived(this@MainActivity)
-                    R.id.show_recycle_bin -> Texting.openRecycleBin(this@MainActivity)
-                    R.id.filter -> showFilterDialog()
-                    R.id.more_apps_from_us -> launchMoreAppsFromUsIntent()
-                    R.id.settings -> launchSettings()
-                    R.id.change_view_type -> changeViewType()
-                    R.id.column_count -> changeColumnCount()
-                    R.id.about -> launchAbout()
-                    else -> return@setOnMenuItemClickListener false
-                }
-                return@setOnMenuItemClickListener true
+                menu.show()
             }
         }
-    }
+        topBar.addAction(org.fossify.commons.R.drawable.ic_settings_cog_vector, getString(R.string.talk_settings_button)) { launchSettings() }
 
-    private fun changeColumnCount() {
-        val items = ArrayList<RadioItem>()
-        for (i in 1..CONTACTS_GRID_MAX_COLUMNS_COUNT) {
-            items.add(RadioItem(i, resources.getQuantityString(R.plurals.column_counts, i, i)))
-        }
-
-        val currentColumnCount = config.contactsGridColumnCount
-        RadioGroupDialog(this, ArrayList(items), currentColumnCount) {
-            val newColumnCount = it as Int
-            if (currentColumnCount != newColumnCount) {
-                config.contactsGridColumnCount = newColumnCount
-                getFavoritesFragment()?.columnCountChanged()
+        val fab = binding.mainDialpadButton
+        when (tab) {
+            TalkTab.CALLS -> {
+                fab.beVisibleIf(family.plenty.talk.Flavour.calls)
+                fab.setImageResource(R.drawable.ic_dialpad_vector)
+                fab.contentDescription = getString(R.string.dialpad)
+                fab.setOnClickListener { launchDialpad() }
+            }
+            // Messages has its own + button (new message) inside the tab
+            TalkTab.MESSAGES -> fab.beGone()
+            TalkTab.CONTACTS -> {
+                fab.beVisible()
+                fab.setImageResource(org.fossify.commons.R.drawable.ic_plus_vector)
+                fab.contentDescription = getString(R.string.talk_new_contact)
+                fab.setOnClickListener { launchCreateNewContactIntent() }
             }
         }
-    }
-
-    private fun changeViewType() {
-        ChangeViewTypeDialog(this) {
-            refreshMenuItems()
-            getFavoritesFragment()?.refreshItems()
-        }
-    }
-
-    private fun updateMenuColors() {
-        binding.mainMenu.updateColors()
+        fab.imageTintList = android.content.res.ColorStateList.valueOf(getProperPrimaryColor().getContrastColor())
+        if (bottomBar.selected != tab.name) bottomBar.select(tab.name)
+        showPins()
     }
 
     private fun checkContactPermissions() {
         handlePermission(PERMISSION_READ_CONTACTS) {
             initFragments()
-        }
-    }
-
-    private fun clearCallHistory() {
-        val confirmationText = "${getString(R.string.clear_history_confirmation)}\n\n${getString(R.string.cannot_be_undone)}"
-        ConfirmationDialog(this, confirmationText) {
-            RecentsHelper(this).removeAllRecentCalls(this) {
-                runOnUiThread {
-                    getRecentsFragment()?.refreshItems(invalidate = true)
-                }
-            }
+            pins.load { showPins() }
         }
     }
 
@@ -343,126 +380,62 @@ class MainActivity : SimpleActivity() {
             .build()
     }
 
-    private fun setupTabColors() {
-        val current = binding.viewPager.currentItem
-        tabs.forEachIndexed { index, tab ->
-            val view = binding.mainTabsHolder.getTabAt(index)?.customView
-            updateBottomTabItemColors(view, index == current, if (index == current) tab.icon else tab.iconOutline)
-        }
-
-        val bottomBarColor = getBottomNavigationBackgroundColor()
-        binding.mainTabsHolder.setBackgroundColor(bottomBarColor)
-    }
-
     private fun initFragments() {
-        binding.viewPager.offscreenPageLimit = tabs.size - 1
+        binding.viewPager.offscreenPageLimit = (tabs.size - 1).coerceAtLeast(1)
         binding.viewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrollStateChanged(state: Int) {}
 
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
 
             override fun onPageSelected(position: Int) {
-                binding.mainTabsHolder.getTabAt(position)?.select()
                 getAllFragments().forEach {
                     it?.finishActMode()
                 }
                 getConversationsView()?.finishActMode()
-                if (tabs[position] == TalkTab.MESSAGES) {
-                    getConversationsView()?.start()
+                when (tabs[position]) {
+                    TalkTab.MESSAGES -> getConversationsView()?.start()
+                    TalkTab.CALLS -> clearMissedCalls()
+                    else -> {}
                 }
-                refreshMenuItems()
+                if (query.isNotEmpty()) topBar.clearSearch()
+                tabChanged()
             }
         })
 
-        // selecting the proper tab sometimes glitches, add an extra selector to make sure we have it right
-        binding.mainTabsHolder.onGlobalLayout {
+        binding.viewPager.onGlobalLayout {
             Handler().postDelayed({
                 // open Calls if we got here by tapping a missed call notification
                 val start = talkConfig.startTab ?: talkConfig.lastTab
                 val wantedTab = if (intent.action == Intent.ACTION_VIEW && TalkTab.CALLS in tabs) TalkTab.CALLS else start
-                selectTab(if (wantedTab in tabs) wantedTab else TalkTab.HOME)
-                refreshMenuItems()
+                selectTab(if (wantedTab in tabs) wantedTab else tabs.first())
             }, 100L)
-        }
-
-        binding.mainDialpadButton.beVisibleIf(family.plenty.talk.Flavour.calls)
-        binding.mainDialpadButton.setOnClickListener {
-            launchDialpad()
-        }
-
-        binding.viewPager.onGlobalLayout {
-            refreshMenuItems()
         }
 
         if (family.plenty.talk.Flavour.calls && config.openDialPadAtLaunch && !launchedDialer) {
             launchDialpad()
             launchedDialer = true
         }
-    }
-
-    private fun setupTabs() {
-        binding.viewPager.adapter = null
-        binding.mainTabsHolder.removeAllTabs()
-        tabs.forEach { tab ->
-            binding.mainTabsHolder.newTab().setCustomView(R.layout.bottom_tablayout_item).apply {
-                customView?.findViewById<ImageView>(R.id.tab_item_icon)?.setImageDrawable(
-                    resources.getColoredDrawableWithColor(tab.iconOutline, getProperTextColor())
-                )
-                customView?.findViewById<TextView>(R.id.tab_item_label)?.text = getString(tab.label)
-                AutofitHelper.create(customView?.findViewById(R.id.tab_item_label))
-                binding.mainTabsHolder.addTab(this)
-            }
-        }
-
-        binding.mainTabsHolder.onTabSelectionChanged(
-            tabUnselectedAction = {
-                updateBottomTabItemColors(it.customView, false, tabs[it.position].iconOutline)
-            },
-            tabSelectedAction = {
-                binding.viewPager.currentItem = it.position
-                searchCurrentTab(binding.mainMenu.getCurrentQuery())
-                updateBottomTabItemColors(it.customView, true, tabs[it.position].icon)
-
-                when (tabs[it.position]) {
-                    TalkTab.CALLS -> clearMissedCalls()
-                    TalkTab.MESSAGES -> getConversationsView()?.start()
-                    else -> {}
-                }
-            }
-        )
-
-        binding.mainTabsHolder.beGoneIf(binding.mainTabsHolder.tabCount == 1)
         storedStartNameWithSurname = config.startNameWithSurname
     }
 
     private fun selectTab(tab: TalkTab) {
         if (tab !in tabs) return
-        binding.mainTabsHolder.getTabAt(tabs.indexOf(tab))?.select()
-        refreshMenuItems()
+        binding.viewPager.currentItem = tabs.indexOf(tab)
+        tabChanged()
     }
 
     private fun searchCurrentTab(text: String) {
         when (getCurrentTab()) {
-            TalkTab.MESSAGES -> getConversationsView()?.onSearchQueryChanged(text)
-            TalkTab.HOME -> {}
+            TalkTab.MESSAGES -> if (text.isEmpty()) getConversationsView()?.onSearchClosed() else getConversationsView()?.onSearchQueryChanged(text)
             else -> getCurrentFragment()?.onSearchQueryChanged(text)
         }
+        // while searching, pinned people and Needs you step aside
+        needsYou?.let { if (text.isNotEmpty()) it.visibility = View.GONE else it.refresh() }
+        showPins()
     }
 
     private fun updateUnreadBadge(count: Int) {
-        val tab = binding.mainTabsHolder.getTabAt(tabs.indexOf(TalkTab.MESSAGES)) ?: return
-        val label = getString(TalkTab.MESSAGES.label)
-        if (count > 0) {
-            tab.orCreateBadge.apply {
-                number = count
-                backgroundColor = getProperPrimaryColor()
-                badgeTextColor = getProperPrimaryColor().getContrastColor()
-            }
-            tab.contentDescription = getString(R.string.talk_unread_badge, label, count)
-        } else {
-            tab.removeBadge()
-            tab.contentDescription = label
-        }
+        bottomBar.setBadge(TalkTab.MESSAGES.name, count)
     }
 
     private fun refreshItems(openLastTab: Boolean = false) {
@@ -493,7 +466,8 @@ class MainActivity : SimpleActivity() {
         cacheContacts()
         getContactsFragment()?.refreshItems()
         getRecentsFragment()?.refreshItems()
-        getHomeView()?.refresh()
+        needsYou?.refresh()
+        pins.load { showPins() }
         getConversationsView()?.apply {
             if (onUnreadCountChanged == null) {
                 onUnreadCountChanged = { updateUnreadBadge(it) }
@@ -504,7 +478,7 @@ class MainActivity : SimpleActivity() {
     /** The Calls and Contacts tabs (Fossify Phone's own fragments). */
     private fun getAllFragments(): ArrayList<MyViewPagerFragment<*>?> = arrayListOf(getRecentsFragment(), getContactsFragment())
 
-    private fun getCurrentTab(): TalkTab = tabs.getOrElse(binding.viewPager.currentItem) { TalkTab.HOME }
+    private fun getCurrentTab(): TalkTab = tabs.getOrElse(binding.viewPager.currentItem) { tabs.first() }
 
     private fun getCurrentFragment(): MyViewPagerFragment<*>? = when (getCurrentTab()) {
         TalkTab.CALLS -> getRecentsFragment()
@@ -514,72 +488,30 @@ class MainActivity : SimpleActivity() {
 
     private fun getContactsFragment(): ContactsFragment? = findViewById(R.id.contacts_fragment)
 
-    private fun getFavoritesFragment(): FavoritesFragment? = null
-
     private fun getRecentsFragment(): RecentsFragment? = findViewById(R.id.recents_fragment)
 
-    private fun getHomeView(): HomeView? = findViewById(R.id.home_view)
-
     private fun getConversationsView() = Texting.tab(binding.root)
-
 
     private fun launchSettings() {
         hideKeyboard()
         startActivity(Intent(applicationContext, TalkSettingsActivity::class.java))
     }
 
-    private fun launchAbout() {
-        val licenses = LICENSE_GLIDE or LICENSE_INDICATOR_FAST_SCROLL or LICENSE_AUTOFITTEXTVIEW
-
-        val faqItems = arrayListOf(
-            FAQItem(R.string.faq_1_title, R.string.faq_1_text),
-            FAQItem(R.string.faq_2_title, R.string.faq_2_text),
-            FAQItem(R.string.faq_3_title, R.string.faq_3_text),
-            FAQItem(R.string.faq_9_title_commons, R.string.faq_9_text_commons)
-        )
-
-        if (resources.getBoolean(R.bool.is_google_play_build)) {
-            faqItems.add(FAQItem(R.string.faq_2_title_commons, R.string.faq_2_text_commons))
-            faqItems.add(FAQItem(R.string.faq_6_title_commons, R.string.faq_6_text_commons))
-        }
-
-        startAboutActivity(R.string.app_name, licenses, BuildConfig.VERSION_NAME, faqItems, true)
-    }
-
     private fun showSortingDialog(showCustomSorting: Boolean) {
         ChangeSortingDialog(this, showCustomSorting) {
-            getFavoritesFragment()?.refreshItems {
-                if (binding.mainMenu.isSearchOpen) {
-                    getCurrentFragment()?.onSearchQueryChanged(binding.mainMenu.getCurrentQuery())
-                }
-            }
-
             getContactsFragment()?.refreshItems {
-                if (binding.mainMenu.isSearchOpen) {
-                    getCurrentFragment()?.onSearchQueryChanged(binding.mainMenu.getCurrentQuery())
-                }
+                if (query.isNotEmpty()) getCurrentFragment()?.onSearchQueryChanged(query)
             }
         }
     }
 
     private fun showFilterDialog() {
         FilterContactSourcesDialog(this) {
-            getFavoritesFragment()?.refreshItems {
-                if (binding.mainMenu.isSearchOpen) {
-                    getCurrentFragment()?.onSearchQueryChanged(binding.mainMenu.getCurrentQuery())
-                }
-            }
-
             getContactsFragment()?.refreshItems {
-                if (binding.mainMenu.isSearchOpen) {
-                    getCurrentFragment()?.onSearchQueryChanged(binding.mainMenu.getCurrentQuery())
-                }
+                if (query.isNotEmpty()) getCurrentFragment()?.onSearchQueryChanged(query)
             }
-
             getRecentsFragment()?.refreshItems {
-                if (binding.mainMenu.isSearchOpen) {
-                    getCurrentFragment()?.onSearchQueryChanged(binding.mainMenu.getCurrentQuery())
-                }
+                if (query.isNotEmpty()) getCurrentFragment()?.onSearchQueryChanged(query)
             }
         }
     }
@@ -606,6 +538,6 @@ class MainActivity : SimpleActivity() {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun refreshCallLog(event: Events.RefreshCallLog) {
         getRecentsFragment()?.refreshItems()
-        getHomeView()?.refresh()
+        needsYou?.refresh()
     }
 }

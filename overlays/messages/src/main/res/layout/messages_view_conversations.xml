@@ -177,10 +177,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="@dimen/activity_margin"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="20dp"
         android:contentDescription="@string/new_conversation"
         android:src="@drawable/ic_plus_vector"
-        android:visibility="gone"
-        app:applyWindowInsets="true" />
+        android:visibility="gone" />
 
 </org.fossify.messages.views.ConversationsView>

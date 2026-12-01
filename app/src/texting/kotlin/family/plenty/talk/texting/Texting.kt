@@ -89,6 +89,14 @@ object Texting {
         activity.startActivity(Intent(activity, ThreadActivity::class.java).putExtra(THREAD_ID, threadId).putExtra(THREAD_TITLE, title))
     }
 
+    /** A conversation with [number] (opens this app's own new-message screen). */
+    fun textNumber(activity: Activity, number: String) {
+        try {
+            activity.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(number))).setPackage(activity.packageName))
+        } catch (_: Exception) {
+        }
+    }
+
     fun openArchived(activity: Activity) = activity.startActivity(Intent(activity, ArchivedConversationsActivity::class.java))
     fun openRecycleBin(activity: Activity) = activity.startActivity(Intent(activity, RecycleBinConversationsActivity::class.java))
     fun archiveAvailable(context: Context) = context.messagesConfig.isArchiveAvailable
