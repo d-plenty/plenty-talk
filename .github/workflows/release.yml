@@ -1,8 +1,8 @@
 name: Release
 # Tag a version (git tag v0.1.0 && git push origin v0.1.0) to build a signed APK, publish it as a GitHub
-# release (Obtainium reads these), and update the F-Droid repo on GitHub Pages.
+# release (Obtainium reads these). The Plenty F-Droid repo (d-plenty/plenty-fdroid) picks it up within the hour.
 # Needs these repository secrets: PLENTY_KEYSTORE_B64, PLENTY_KEYSTORE_PASSWORD, PLENTY_KEY_ALIAS (the app key,
-# shared by all Plenty apps) and PLENTY_FDROID_P12_B64, PLENTY_FDROID_PASSWORD (the F-Droid repo key, alias plenty-fdroid).
+# shared by all Plenty apps).
 # Run it by hand (Actions > Release > Run workflow) to make a signed APK without publishing anything.
 on:
   push:
@@ -25,10 +25,8 @@ jobs:
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.PLENTY_KEYSTORE_B64 }}
-          FDROID_B64: ${{ secrets.PLENTY_FDROID_P12_B64 }}
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/plenty.jks"
-          echo "$FDROID_B64" | base64 -d > "$RUNNER_TEMP/fdroid.p12"
       - name: Build the release APK
         env:
           SIGNING_STORE_FILE: ${{ runner.temp }}/plenty.jks
@@ -54,38 +52,3 @@ jobs:
           # 0.x versions are testing releases: say so on the release page
           if [ "${v%%.*}" = "0" ]; then title="Plenty Talk $v (testing)"; notes="Testing release: it may not have been tried on a phone yet. Please report anything wrong in Issues."; else title="Plenty Talk $v"; notes=""; fi
           gh release create "$GITHUB_REF_NAME" out/*.apk --title "$title" --notes "$notes" --generate-notes
-      - name: F-Droid repo
-        if: startsWith(github.ref, 'refs/tags/')
-        env:
-          FDROID_PASSWORD: ${{ secrets.PLENTY_FDROID_PASSWORD }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq fdroidserver
-          git fetch origin gh-pages:gh-pages 2>/dev/null || true
-          mkdir -p fdroid && cd fdroid
-          if git show gh-pages:fdroid/repo/index-v1.json >/dev/null 2>&1; then
-            git --work-tree=. checkout gh-pages -- fdroid/repo && mv fdroid/repo repo && rm -rf fdroid
-          fi
-          mkdir -p repo && cp ../out/*.apk repo/
-          cat > config.yml <<CONF
-          repo_url: https://d-plenty.github.io/plenty-talk/fdroid/repo
-          repo_name: Plenty Talk
-          repo_description: Plenty Talk, straight from its GitHub releases.
-          repo_keyalias: plenty-fdroid
-          keystore: $RUNNER_TEMP/fdroid.p12
-          keystorepass: $FDROID_PASSWORD
-          keypass: $FDROID_PASSWORD
-          keydname: CN=Plenty, O=Plenty
-          CONF
-          chmod 600 config.yml
-          fdroid update --create-metadata --pretty
-          rm -f config.yml
-          cd ..
-          git config user.name "D Plenty"
-          git config user.email "d-plenty@users.noreply.github.com"
-          git checkout --orphan pages-tmp
-          git rm -rq --cached . 
-          mkdir -p site/fdroid && cp -r fdroid/repo site/fdroid/
-          git --work-tree=site add -A
-          git --work-tree=site commit -qm "F-Droid repo for $GITHUB_REF_NAME"
-          git push -f origin pages-tmp:gh-pages

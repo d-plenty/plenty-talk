@@ -22,7 +22,7 @@ Everything stays on your phone, and it can sync with your household's own Plenty
 ## Install
 
 - **Obtainium**: add `https://github.com/d-plenty/plenty-talk`.
-- **F-Droid**: add the repo `https://d-plenty.github.io/plenty-talk/fdroid/repo`.
+- **F-Droid**: add the Plenty repo (all Plenty apps): `https://d-plenty.github.io/plenty-fdroid/repo?fingerprint=DA44D65827E471D60B6237021C0DF362D208F990466E1C71A360FDCD469E2A87`
 - **GitHub**: download the APK from [Releases](https://github.com/d-plenty/plenty-talk/releases).
 
 Signing certificate fingerprints (SHA-256), to check you have the real thing:
