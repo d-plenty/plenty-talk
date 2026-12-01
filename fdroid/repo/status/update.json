@@ -1,0 +1,36 @@
+{
+  "/etc/issue.net": "Ubuntu 26.04.1 LTS",
+  "antiFeatures": {},
+  "apksigner": "/usr/bin/apksigner",
+  "archivePolicy0": [],
+  "commandLine": [
+    "/usr/bin/fdroid update",
+    "--create-metadata",
+    "--pretty"
+  ],
+  "disabled": [],
+  "endTimestamp": 1796105867160,
+  "failedBuilds": {},
+  "jarsigner": "/usr/lib/jvm/default-java/bin/jarsigner",
+  "keytool": "/usr/lib/jvm/default-java/bin/keytool",
+  "needsUpdate": [
+    "family.plenty.talk"
+  ],
+  "noPackages": [
+    "family.plenty.talk"
+  ],
+  "noUpdateCheck": [
+    "family.plenty.talk"
+  ],
+  "stages": {
+    "delete_disabled_builds": 1796105862789,
+    "index.make repo": 1796105864011,
+    "prepare_apps repo": 1796105864007,
+    "process_apks": 1796105862789,
+    "read_added_date_from_all_apks": 1796105864005,
+    "remove_apks": 1796105864003,
+    "scan_repo_files": 1796105864003
+  },
+  "startTimestamp": 1796105862000,
+  "subcommand": "update"
+}
