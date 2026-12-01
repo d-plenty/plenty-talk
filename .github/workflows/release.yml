@@ -1,0 +1,85 @@
+name: Release
+# Tag a version (git tag v0.1.0 && git push origin v0.1.0) to build a signed APK, publish it as a GitHub
+# release (Obtainium reads these), and update the F-Droid repo on GitHub Pages.
+# Needs these repository secrets: PLENTY_KEYSTORE_B64, PLENTY_KEYSTORE_PASSWORD, PLENTY_KEY_ALIAS, PLENTY_KEY_PASSWORD.
+# Run it by hand (Actions > Release > Run workflow) to check a release build without publishing.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Signing key
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          KEYSTORE_B64: ${{ secrets.PLENTY_KEYSTORE_B64 }}
+        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/plenty.jks"
+      - name: Build the release APK
+        env:
+          SIGNING_STORE_FILE: ${{ startsWith(github.ref, 'refs/tags/') && format('{0}/plenty.jks', runner.temp) || '' }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.PLENTY_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.PLENTY_KEY_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_STORE_FILE" ]; then unset SIGNING_STORE_FILE SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; fi
+          ./gradlew --no-daemon :app:assembleFossRelease
+          mkdir -p out
+          cp app/build/outputs/apk/foss/release/*.apk "out/plenty-talk-${GITHUB_REF_NAME#v}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plenty-talk-release
+          path: out/*.apk
+      - name: GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/*.apk --title "Plenty Talk ${GITHUB_REF_NAME#v}" --generate-notes
+      - name: F-Droid repo
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PLENTY_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.PLENTY_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fdroidserver
+          git fetch origin gh-pages:gh-pages 2>/dev/null || true
+          mkdir -p fdroid && cd fdroid
+          if git show gh-pages:fdroid/repo/index-v1.json >/dev/null 2>&1; then
+            git --work-tree=. checkout gh-pages -- fdroid/repo && mv fdroid/repo repo && rm -rf fdroid
+          fi
+          mkdir -p repo && cp ../out/*.apk repo/
+          cat > config.yml <<CONF
+          repo_url: https://d-plenty.github.io/plenty-talk/fdroid/repo
+          repo_name: Plenty Talk
+          repo_description: Plenty Talk, straight from its GitHub releases.
+          repo_keyalias: $KEY_ALIAS
+          keystore: $RUNNER_TEMP/plenty.jks
+          keystorepass: $KEYSTORE_PASSWORD
+          keypass: $KEY_PASSWORD
+          keydname: CN=Plenty, O=Plenty
+          CONF
+          chmod 600 config.yml
+          fdroid update --create-metadata --pretty
+          rm -f config.yml
+          cd ..
+          git config user.name "D Plenty"
+          git config user.email "d-plenty@users.noreply.github.com"
+          git checkout --orphan pages-tmp
+          git rm -rq --cached . 
+          mkdir -p site/fdroid && cp -r fdroid/repo site/fdroid/
+          git --work-tree=site add -A
+          git --work-tree=site commit -qm "F-Droid repo for $GITHUB_REF_NAME"
+          git push -f origin pages-tmp:gh-pages
