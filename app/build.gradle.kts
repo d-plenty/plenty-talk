@@ -114,10 +114,10 @@ android {
     sourceSets {
         getByName("main").java.directories.add("src/main/kotlin")
         // texting (Messages) is in Talk and Messages; the others get the empty version
-        getByName("talk").java.directories.add("src/texting/kotlin")
-        getByName("messages").java.directories.add("src/texting/kotlin")
-        getByName("phone").java.directories.add("src/notexting/kotlin")
-        getByName("contacts").java.directories.add("src/notexting/kotlin")
+        getByName("talk").kotlin.directories.add("src/texting/kotlin")
+        getByName("messages").kotlin.directories.add("src/texting/kotlin")
+        getByName("phone").kotlin.directories.add("src/notexting/kotlin")
+        getByName("contacts").kotlin.directories.add("src/notexting/kotlin")
     }
 
     compileOptions {
