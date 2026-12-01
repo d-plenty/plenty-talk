@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plenty Contacts's names for the screens it shares with Plenty Talk (no calls or texts here). -->
+<resources>
+    <string name="app_name">Plenty Contacts</string>
+    <string name="app_launcher_name">Plenty Contacts</string>
+    <string name="talk_settings_desc">Everything Plenty Contacts can do, and how it looks.</string>
+    <string name="ts_permissions_value">What Plenty Contacts is allowed to use</string>
+    <string name="ts_help_value">How Plenty Contacts works</string>
+    <string name="ts_about_desc">Version, licence and where Plenty Contacts comes from.</string>
+    <string name="ts_lock_app">Lock Plenty Contacts</string>
+    <string name="ts_lock_app_info">Asks for your fingerprint, PIN or pattern before showing your contacts.</string>
+    <string name="ts_privacy_note">Plenty Contacts has no ads, no tracking and no account. Your contacts stay on your phone unless you set up syncing.</string>
+    <string name="ts_account_contacts">%1$d contacts · shown in Plenty Contacts</string>
+    <string name="ts_accounts_note">Turn an account off to hide its contacts in Plenty Contacts. The account itself keeps syncing in its own app.</string>
+    <string name="tb_daily_info">When you open Plenty Contacts and the last backup is more than a day old, a new one is made in the background.</string>
+    <string name="ts_tabs_info">Home is always there. Turn a tab off if you use another app for it.</string>
+    <string name="tb_backups_desc">A copy of your contacts, in a folder you pick and on your server.</string>
+    <string name="ts_data_desc">Move your contacts to another phone or app.</string>
+    <string name="ts_built_on_value">Fossify Contacts, by the Fossify team</string>
+    <string name="tb_restore_note">Each backup is a .zip with contacts.vcf. To put one back, unzip it and use the Import buttons in Your data.</string>
+    <string name="ts_accounts_desc">Where your contacts are kept in step: your own server, DAVx⁵ and other accounts.</string>
+    <string name="talk_nothing_yet">Nothing yet. Pin people with the + above.</string>
+    <string name="talk_search_everything">Search people</string>
+</resources>

@@ -77,7 +77,10 @@ class MainActivity : SimpleActivity() {
         EventBus.getDefault().register(this)
         launchedDialer = savedInstanceState?.getBoolean(OPEN_DIAL_PAD_AT_LAUNCH) ?: false
 
-        if (isDefaultDialer()) {
+        if (!family.plenty.talk.Flavour.calls) {
+            // Plenty Messages and Plenty Contacts don't make calls: never ask to be the phone app
+            checkContactPermissions()
+        } else if (isDefaultDialer()) {
             checkContactPermissions()
 
             if (!config.wasOverlaySnackbarConfirmed && !Settings.canDrawOverlays(this)) {
@@ -105,7 +108,7 @@ class MainActivity : SimpleActivity() {
             launchSetDefaultDialerIntent()
         }
 
-        if (isQPlus() && (config.blockUnknownNumbers || config.blockHiddenNumbers)) {
+        if (family.plenty.talk.Flavour.calls && isQPlus() && (config.blockUnknownNumbers || config.blockHiddenNumbers)) {
             setDefaultCallerIdApp()
         }
 
@@ -312,7 +315,7 @@ class MainActivity : SimpleActivity() {
     @SuppressLint("NewApi")
     private fun checkShortcuts() {
         val appIconColor = config.appIconColor
-        if (isNougatMR1Plus() && config.lastHandledShortcutColor != appIconColor) {
+        if (family.plenty.talk.Flavour.calls && isNougatMR1Plus() && config.lastHandledShortcutColor != appIconColor) {
             val launchDialpad = getLaunchDialpadShortcut(appIconColor)
 
             try {
@@ -382,6 +385,7 @@ class MainActivity : SimpleActivity() {
             }, 100L)
         }
 
+        binding.mainDialpadButton.beVisibleIf(family.plenty.talk.Flavour.calls)
         binding.mainDialpadButton.setOnClickListener {
             launchDialpad()
         }
@@ -390,7 +394,7 @@ class MainActivity : SimpleActivity() {
             refreshMenuItems()
         }
 
-        if (config.openDialPadAtLaunch && !launchedDialer) {
+        if (family.plenty.talk.Flavour.calls && config.openDialPadAtLaunch && !launchedDialer) {
             launchDialpad()
             launchedDialer = true
         }

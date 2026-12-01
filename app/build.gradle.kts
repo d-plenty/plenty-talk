@@ -97,10 +97,27 @@ android {
             versionName = project.property("PHONE_VERSION_NAME").toString()
             versionCode = project.property("PHONE_VERSION_CODE").toString().toInt()
         }
+        register("messages") {
+            dimension = "app"
+            applicationId = "family.plenty.messages"
+            versionName = project.property("MESSAGES_VERSION_NAME").toString()
+            versionCode = project.property("MESSAGES_VERSION_CODE").toString().toInt()
+        }
+        register("contacts") {
+            dimension = "app"
+            applicationId = "family.plenty.contacts"
+            versionName = project.property("CONTACTS_VERSION_NAME").toString()
+            versionCode = project.property("CONTACTS_VERSION_CODE").toString().toInt()
+        }
     }
 
     sourceSets {
         getByName("main").java.directories.add("src/main/kotlin")
+        // texting (Messages) is in Talk and Messages; the others get the empty version
+        getByName("talk").java.directories.add("src/texting/kotlin")
+        getByName("messages").java.directories.add("src/texting/kotlin")
+        getByName("phone").java.directories.add("src/notexting/kotlin")
+        getByName("contacts").java.directories.add("src/notexting/kotlin")
     }
 
     compileOptions {
@@ -153,6 +170,7 @@ detekt {
 dependencies {
     implementation(libs.fossify.commons)
     "talkImplementation"(project(":messages"))
+    "messagesImplementation"(project(":messages"))
     implementation(project(":contacts"))
     implementation(libs.androidx.documentfile)
     implementation(libs.indicator.fast.scroll)

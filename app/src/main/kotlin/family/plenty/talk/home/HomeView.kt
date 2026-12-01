@@ -71,7 +71,10 @@ class HomeView(context: Context, attributeSet: AttributeSet) : RelativeLayout(co
             allContacts = contacts
             pinned = sortPins(contacts.filter { it.starred == 1 }).take(MAX_PINS)
 
-            RecentsHelper(activity).getRecentCalls(queryLimit = CALLS_TO_READ) { calls ->
+            val readCalls: (callback: (List<RecentCall>) -> Unit) -> Unit = { callback ->
+                if (family.plenty.talk.Flavour.calls) RecentsHelper(activity).getRecentCalls(queryLimit = CALLS_TO_READ, callback = callback) else callback(emptyList())
+            }
+            readCalls { calls ->
                 ensureBackgroundThread {
                     val conversations = if (Texting.available && activity.hasPermission(PERMISSION_READ_SMS)) Texting.conversations(activity) else emptyList()
 

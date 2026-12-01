@@ -27,7 +27,7 @@ fun SimpleActivity.startCallIntent(
     recipient: String,
     forceSimSelector: Boolean = false
 ) {
-    if (isDefaultDialer()) {
+    if (family.plenty.talk.Flavour.calls && isDefaultDialer()) {
         getHandleToUse(
             intent = null,
             phoneNumber = recipient,
