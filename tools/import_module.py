@@ -131,6 +131,11 @@ cs = os.path.join(dst, 'src', 'main', 'kotlin', 'org', 'fossify', 'contacts', 'd
 if os.path.exists(cs):
     edit(cs, lambda s: s.replace('divider.beGoneIf(', 'divider.root.beGoneIf('))
 
+# screens that go back to the module's own main screen go to Plenty Talk's instead
+for p in all_files(('.kt',)):
+    if os.path.basename(p) not in ('MainActivity.kt', 'SplashActivity.kt'):
+        edit(p, lambda s: s.replace('Intent(this, MainActivity::class.java)', 'Intent().setClassName(this, "org.fossify.phone.activities.MainActivity")'))
+
 # a library's BuildConfig has no app ID or version: ask the running app instead
 for p in all_files(('.kt',)):
     edit(p, lambda s: s.replace('BuildConfig.APPLICATION_ID', 'packageName')
@@ -151,6 +156,8 @@ def fix_manifest(s):
     s = re.sub(r'\s+package="[^"]+"', '', s)
     # shared screens from Plenty Apps (About, Customise, Blocked numbers...) are declared once, by Plenty Talk
     s = re.sub(r'\s*<activity\s+android:name="org\.fossify\.commons\.[^"]+"[^>]*?(/>|>.*?</activity>)', '', s, flags=re.S)
+    # going "up" from a Messages or Contacts screen lands on Plenty Talk's main screen
+    s = s.replace('android:parentActivityName=".activities.MainActivity"', 'android:parentActivityName="org.fossify.phone.activities.MainActivity"')
     # one FileProvider for the whole app, declared by Plenty Talk (paths merged in app/src/main/res/xml/provider_paths.xml)
     s = re.sub(r'\s*<provider\s+android:name="androidx.core.content.FileProvider".*?</provider>', '', s, flags=re.S)
     # private contacts: per-app authority so Plenty Talk and Plenty Contacts can both be installed
