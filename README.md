@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Calls, texts and contacts in one app.</strong><br>
-  Calls, texts and contacts in one private app. Free and open source, for Android.
+  Free and open source, for Android. Private by design: no account, no ads, no tracking.
 </p>
 
 <p align="center">
@@ -36,7 +36,7 @@
 
 Plenty Talk puts your calls, texts and contacts together in one calm, private app. Everything stays on your phone, and it can sync with your household's own Plenty Connect server.
 
-> **Testing.** Plenty Talk is at version 0.2.0. It works, but expect rough edges, and back up anything important. Releases marked "(testing)" may not have been tried on a phone yet.
+> **Testing.** Plenty Talk is in testing (versions 0.x; the badge above shows the newest). It works, but expect rough edges, and back up anything important. Releases marked "(testing)" may not have been tried on a phone yet.
 
 ## What it does
 
@@ -48,7 +48,9 @@ Plenty Talk puts your calls, texts and contacts together in one calm, private ap
 - **Contacts**: Every account in one list (this phone, DAVx⁵, Google and more), private contacts and groups.
 - **Plenty Connect**: sync and back up with your household's own server, joined by scanning its QR code, over an encrypted link.
 - **Move your data**: back up to a folder you pick, or send it to another phone by QR code over Wi-Fi.
-- **Make it yours** and **Accessibility**: your colours, light, dark or true black, text size, contrast and more, the same in every Plenty app.
+- **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, date format, light, dark or true black, text size, contrast and more.
+- **Privacy and security**: App lock (fingerprint, PIN or pattern) and Hide from screenshots.
+- **For tinkerers**: save your settings as a readable JSON file, bring them into another phone, and see exactly what the app stores.
 
 ### Making it your default app
 
