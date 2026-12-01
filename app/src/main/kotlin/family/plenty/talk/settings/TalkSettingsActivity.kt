@@ -7,7 +7,11 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
+import family.plenty.connect.Connect
+import family.plenty.settings.ConnectPage
 import family.plenty.settings.PlentySettingsScreen
+import family.plenty.talk.TalkSync
+import org.fossify.commons.models.contacts.ContactSource
 import family.plenty.settings.SettingsPage
 import family.plenty.settings.SettingsRow
 import family.plenty.settings.SettingsSection
@@ -82,6 +86,7 @@ import org.fossify.phone.extensions.config as phoneConfig
 class TalkSettingsActivity : SimpleActivity() {
     private lateinit var screen: PlentySettingsScreen
     private var binCount = 0
+    private var sources: List<ContactSource>? = null
     private var exportMessagesDialog: ExportMessagesDialog? = null
     private var ignoredExportContactSources = HashSet<String>()
 
@@ -132,6 +137,10 @@ class TalkSettingsActivity : SimpleActivity() {
             }
         }
         screen.onResume()
+        ContactsHelper(this).getContactSources {
+            sources = it.filter { source -> source.type != org.fossify.commons.helpers.SMT_PRIVATE }
+            runOnUiThread { if (!isDestroyed) screen.draw() }
+        }
     }
 
     private fun page(id: String): SettingsPage? = when (id) {
@@ -145,6 +154,25 @@ class TalkSettingsActivity : SimpleActivity() {
         PRIVACY -> privacy()
         DATA -> data()
         ABOUT -> about()
+        ACCOUNTS -> accounts()
+        ConnectPage.ID -> ConnectPage.page(
+            activity = this,
+            kinds = listOf(
+                TalkSync.CONTACTS to s(R.string.ts_sync_contacts),
+                TalkSync.CALLS to s(R.string.ts_sync_calls),
+                TalkSync.MESSAGES to s(R.string.ts_sync_texts),
+            ),
+            syncNow = {
+                toast(org.fossify.commons.R.string.plenty_connect_syncing)
+                TalkSync.maybeSync(this, force = true) { problem ->
+                    runOnUiThread {
+                        toast(problem ?: s(org.fossify.commons.R.string.plenty_connect_sync_done))
+                        if (!isDestroyed) screen.draw()
+                    }
+                }
+            },
+            redraw = { screen.draw() },
+        )
         SharedPages.MAKE_IT_YOURS -> SharedPages.makeItYours(this)
         SharedPages.ACCESSIBILITY -> SharedPages.accessibility(this)
         else -> null
@@ -181,6 +209,7 @@ class TalkSettingsActivity : SimpleActivity() {
             ),
             SettingsSection(
                 null, listOf(
+                    SettingsRow.Page(s(R.string.ts_accounts), org.fossify.commons.R.drawable.plenty_ic_sync, ACCOUNTS),
                     SettingsRow.Page(s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, DATA),
                 )
             ),
@@ -458,6 +487,80 @@ class TalkSettingsActivity : SimpleActivity() {
         }
     }
 
+    // ------------------------------------------------------------------ Accounts and sync
+
+    private fun accounts(): SettingsPage {
+        val client = Connect.client(this)
+        val all = sources
+        val dav = all?.filter { it.type.startsWith(DAVX_TYPE) }.orEmpty()
+        val others = all?.filter { !it.type.startsWith(DAVX_TYPE) }.orEmpty()
+        fun sourceToggle(source: ContactSource) = SettingsRow.Toggle(
+            title = source.publicName.ifEmpty { source.name },
+            summary = { getString(R.string.ts_account_contacts, source.count) },
+            get = { source.getFullIdentifier() !in baseConfig.ignoredContactSources },
+            set = { on ->
+                val ignored = HashSet(baseConfig.ignoredContactSources)
+                if (on) ignored.remove(source.getFullIdentifier()) else ignored.add(source.getFullIdentifier())
+                baseConfig.ignoredContactSources = ignored
+            },
+        )
+
+        val davRows = ArrayList<SettingsRow>(dav.map { sourceToggle(it) })
+        davRows.add(
+            if (isPackageInstalledSafe(DAVX_PACKAGE)) {
+                SettingsRow.Action(s(R.string.ts_open_davx)) { openApp(DAVX_PACKAGE) }
+            } else {
+                SettingsRow.Action(s(R.string.ts_get_davx), s(R.string.ts_get_davx_info)) { openLink(it, "https://f-droid.org/packages/$DAVX_PACKAGE/") }
+            }
+        )
+
+        val otherRows = ArrayList<SettingsRow>(others.map { sourceToggle(it) })
+        otherRows.add(SettingsRow.Action(s(R.string.ts_add_account), s(R.string.ts_add_account_info)) {
+            try {
+                startActivity(Intent(Settings.ACTION_ADD_ACCOUNT))
+            } catch (_: Exception) {
+            }
+        })
+        otherRows.add(SettingsRow.Action(s(R.string.ts_phone_sync_settings)) {
+            try {
+                startActivity(Intent(Settings.ACTION_SYNC_SETTINGS))
+            } catch (_: Exception) {
+            }
+        })
+
+        return SettingsPage(
+            ACCOUNTS, s(R.string.ts_accounts), org.fossify.commons.R.drawable.plenty_ic_sync, s(R.string.ts_accounts_desc), listOf(
+                SettingsSection(
+                    s(org.fossify.commons.R.string.plenty_connect_recommended), listOf(
+                        SettingsRow.Page(
+                            title = s(org.fossify.commons.R.string.plenty_connect),
+                            icon = org.fossify.commons.R.drawable.plenty_ic_sync,
+                            pageId = ConnectPage.ID,
+                            summary = {
+                                if (client.isJoined) getString(org.fossify.commons.R.string.plenty_connect_connected, client.serverName ?: "")
+                                else s(org.fossify.commons.R.string.plenty_connect_not_set_up)
+                            },
+                        ),
+                    )
+                ),
+                SettingsSection("DAVx⁵", davRows),
+                SettingsSection(s(R.string.ts_other_accounts), otherRows),
+                SettingsSection(null, listOf(SettingsRow.Note(s(R.string.ts_accounts_note)))),
+            )
+        )
+    }
+
+    private fun isPackageInstalledSafe(name: String) = try {
+        packageManager.getPackageInfo(name, 0)
+        true
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun openApp(name: String) {
+        packageManager.getLaunchIntentForPackage(name)?.let { startActivity(it) }
+    }
+
     // ------------------------------------------------------------------ Your data
 
     private fun data(): SettingsPage {
@@ -679,6 +782,9 @@ class TalkSettingsActivity : SimpleActivity() {
         const val PRIVACY = "privacy"
         const val DATA = "data"
         const val ABOUT = "about"
+        const val ACCOUNTS = "accounts"
+        private const val DAVX_TYPE = "bitfire.at.davdroid"
+        private const val DAVX_PACKAGE = "at.bitfire.davdroid"
         private const val REPO = "https://github.com/d-plenty/plenty-talk"
         private const val PICK_IMPORT_SOURCE_INTENT = 1
         private const val PICK_EXPORT_FILE_INTENT = 2

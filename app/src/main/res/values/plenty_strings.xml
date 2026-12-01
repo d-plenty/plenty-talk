@@ -194,4 +194,20 @@
     <string name="ts_built_on">Built on Fossify</string>
     <string name="ts_built_on_value">Fossify Phone, Messages and Contacts, by the Fossify team</string>
     <string name="ts_privacy_note">Plenty Talk has no ads, no tracking and no account. Your calls, texts and contacts stay on your phone unless you set up syncing.</string>
+
+    <!-- Accounts and sync -->
+    <string name="ts_accounts">Accounts and sync</string>
+    <string name="ts_accounts_desc">Where your contacts, calls and texts are kept in step: your own server, DAVx⁵ and other accounts.</string>
+    <string name="ts_sync_contacts">Contacts</string>
+    <string name="ts_sync_calls">Call history</string>
+    <string name="ts_sync_texts">Texts</string>
+    <string name="ts_account_contacts">%1$d contacts · shown in Plenty Talk</string>
+    <string name="ts_open_davx">Open DAVx⁵</string>
+    <string name="ts_get_davx">Get DAVx⁵</string>
+    <string name="ts_get_davx_info">DAVx⁵ syncs contacts and calendars with Nextcloud and other CalDAV and CardDAV servers. It\'s free on F-Droid.</string>
+    <string name="ts_other_accounts">Other accounts</string>
+    <string name="ts_add_account">Add an account</string>
+    <string name="ts_add_account_info">Adds a Google, Microsoft or other account to the phone. Its contacts show up here once it\'s synced.</string>
+    <string name="ts_phone_sync_settings">Phone\'s sync settings</string>
+    <string name="ts_accounts_note">Turn an account off to hide its contacts in Plenty Talk. The account itself keeps syncing in its own app.</string>
 </resources>
