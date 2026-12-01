@@ -39,6 +39,8 @@
     <string name="talk_show_actions">Show options for %1$s</string>
 
     <!-- Top bar -->
+    <string name="talk_show_archived">Archived chats</string>
+    <string name="talk_show_recycle_bin">Recycle bin</string>
     <string name="talk_settings">Settings</string>
     <string name="talk_search_calls">Search calls</string>
     <string name="talk_search_messages">Search messages</string>
