@@ -277,13 +277,22 @@ class MainActivity : SimpleActivity() {
         view.onHold = { pin -> pins.contact(pin)?.let { c -> pins.menu(c, view) { showPins() } } }
     }
 
-    /** The header above a tab's list: Needs you on Calls, pinned people on Messages and Contacts. */
-    fun headerFor(tab: TalkTab): View? = when (tab) {
-        TalkTab.CALLS -> NeedsYouView(this).also { needsYou = it }
-        else -> PlentyPins(this, onBar = false).apply {
+    /** The header above a tab's list: pinned people on the page's own background, then Needs you on Calls. */
+    fun headerFor(tab: TalkTab): View? {
+        val pinsView = PlentyPins(this, onBar = false).apply {
             setPadding(PlentyUi.dp(context, 8), PlentyUi.dp(context, 8), PlentyUi.dp(context, 8), 0)
             pagePins[tab] = this
-            wirePins(this, if (tab == TalkTab.MESSAGES) TalkPins.Mode.TEXT else TalkPins.Mode.OPEN)
+            wirePins(this, when (tab) {
+                TalkTab.CALLS -> TalkPins.Mode.CALL
+                TalkTab.MESSAGES -> TalkPins.Mode.TEXT
+                else -> TalkPins.Mode.OPEN
+            })
+        }
+        if (tab != TalkTab.CALLS) return pinsView
+        return android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            addView(pinsView)
+            addView(NeedsYouView(this@MainActivity).also { needsYou = it })
         }
     }
 
@@ -291,9 +300,8 @@ class MainActivity : SimpleActivity() {
         val list = pins.asPins()
         val add = getString(R.string.talk_add_pin)
         val onAdd = { pins.add(binding.root) { showPins() } }
-        barPins.show(list, add, onAdd)
-        // pinned people show inside the top bar on Calls, and at the top of Messages and Contacts
-        barPins.visibility = if (getCurrentTab() == TalkTab.CALLS && !topBar.isSearching) View.VISIBLE else View.GONE
+        // pinned people sit at the top of every tab, on the page's own background (not in the top bar)
+        barPins.visibility = View.GONE
         pagePins.values.forEach { it.show(list, add, onAdd) }
         pagePins.values.forEach { if (topBar.isSearching) it.visibility = View.GONE }
     }
@@ -305,9 +313,9 @@ class MainActivity : SimpleActivity() {
         val bar = family.plenty.theme.PlentyTheme.shownBarColor(this)
         window.setStatusBarAppearance(bar)
         window.setNavigationBarAppearance(if (bottomBar.visibility == View.VISIBLE) bar else getProperBackgroundColor())
-        val accent = getProperPrimaryColor()
-        binding.mainDialpadButton.backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
-        binding.mainDialpadButton.imageTintList = android.content.res.ColorStateList.valueOf(accent.getContrastColor())
+        val button = family.plenty.theme.PlentyTheme.buttonColor(this)
+        binding.mainDialpadButton.backgroundTintList = android.content.res.ColorStateList.valueOf(button)
+        binding.mainDialpadButton.imageTintList = android.content.res.ColorStateList.valueOf(family.plenty.theme.PlentyTheme.onColor(button))
         showPins()
     }
 
@@ -319,22 +327,17 @@ class MainActivity : SimpleActivity() {
         topBar.searchField?.contentDescription = getString(tab.searchHint)
         topBar.clearActions()
         if (tab == TalkTab.CALLS || tab == TalkTab.CONTACTS) {
-            topBar.addAction(org.fossify.commons.R.drawable.ic_filter_vector, getString(R.string.talk_filter)) { showFilterDialog() }
+            topBar.addAction(org.fossify.commons.R.drawable.plenty_ic_filter, getString(R.string.talk_filter)) { showFilterDialog() }
         }
         if (tab == TalkTab.CONTACTS) {
-            topBar.addAction(org.fossify.commons.R.drawable.ic_sort_vector, getString(R.string.talk_sort)) { showSortingDialog(showCustomSorting = false) }
+            topBar.addAction(org.fossify.commons.R.drawable.plenty_ic_sort, getString(R.string.talk_sort)) { showSortingDialog(showCustomSorting = false) }
         }
-        if (tab == TalkTab.MESSAGES && (Texting.archiveAvailable(this) || Texting.recycleBinOn(this))) {
-            topBar.addAction(org.fossify.commons.R.drawable.ic_three_dots_vector, getString(R.string.talk_more)) { anchor ->
-                val menu = androidx.appcompat.widget.PopupMenu(this, anchor)
-                if (Texting.archiveAvailable(this)) menu.menu.add(0, 1, 0, R.string.talk_archived)
-                if (Texting.recycleBinOn(this)) menu.menu.add(0, 2, 1, R.string.talk_recycle_bin)
-                menu.setOnMenuItemClickListener {
-                    if (it.itemId == 1) Texting.openArchived(this) else Texting.openRecycleBin(this)
-                    true
-                }
-                menu.show()
-            }
+        // Messages: Archive and Recycle bin are buttons of their own, not a menu with one thing in it
+        if (tab == TalkTab.MESSAGES && Texting.archiveAvailable(this)) {
+            topBar.addAction(org.fossify.commons.R.drawable.plenty_ic_archive, getString(R.string.talk_archived)) { Texting.openArchived(this) }
+        }
+        if (tab == TalkTab.MESSAGES && Texting.recycleBinOn(this)) {
+            topBar.addAction(org.fossify.commons.R.drawable.plenty_ic_bin, getString(R.string.talk_recycle_bin)) { Texting.openRecycleBin(this) }
         }
         topBar.addAction(org.fossify.commons.R.drawable.ic_settings_cog_vector, getString(R.string.talk_settings_button)) { launchSettings() }
 
@@ -355,7 +358,10 @@ class MainActivity : SimpleActivity() {
                 fab.setOnClickListener { launchCreateNewContactIntent() }
             }
         }
-        fab.imageTintList = android.content.res.ColorStateList.valueOf(getProperPrimaryColor().getContrastColor())
+        // buttons are filled with the accent exactly as chosen, the icon in black or white
+        val buttonColour = family.plenty.theme.PlentyTheme.buttonColor(this)
+        fab.backgroundTintList = android.content.res.ColorStateList.valueOf(buttonColour)
+        fab.imageTintList = android.content.res.ColorStateList.valueOf(family.plenty.theme.PlentyTheme.onColor(buttonColour))
         if (bottomBar.selected != tab.name) bottomBar.select(tab.name)
         showPins()
     }

@@ -291,10 +291,11 @@ class ContactsAdapter(
         val contactsToRemove = getSelectedItems()
         val positions = getSelectedItemPositions()
         contacts.removeAll(contactsToRemove)
-        val idsToRemove = contactsToRemove.map { it.rawId }.toMutableList() as ArrayList<Int>
-
-        SimpleContactsHelper(activity).deleteContactRawIDs(idsToRemove) {
+        // through ContactsHelper so a full copy goes to the recycle bin first
+        org.fossify.commons.helpers.ensureBackgroundThread {
+            org.fossify.commons.helpers.ContactsHelper(activity).deleteContacts(ArrayList(contactsToRemove))
             activity.runOnUiThread {
+                family.plenty.bin.PlentyBin.tellIfPending(activity)
                 if (contacts.isEmpty()) {
                     refreshItemsListener?.refreshItems()
                     finishActMode()

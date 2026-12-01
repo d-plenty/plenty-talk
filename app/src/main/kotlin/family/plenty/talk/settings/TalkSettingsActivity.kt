@@ -24,7 +24,6 @@ import family.plenty.talk.talkConfig
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import org.fossify.commons.activities.ManageBlockedNumbersActivity
-import org.fossify.commons.dialogs.ChangeDateTimeFormatDialog
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.SecurityDialog
 import org.fossify.commons.extensions.baseConfig
@@ -44,7 +43,6 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isNougatPlus
 import org.fossify.commons.helpers.isQPlus
 import org.fossify.commons.helpers.isRPlus
-import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.contacts.dialogs.ExportContactsDialog
 import org.fossify.contacts.dialogs.ManageAutoBackupsDialog
 import org.fossify.contacts.dialogs.ManageVisibleFieldsDialog
@@ -148,7 +146,6 @@ class TalkSettingsActivity : SimpleActivity() {
         HOME -> home()
         CALLS -> calls()
         CONTACTS -> contacts()
-        LANGUAGE -> language()
         BLOCKING -> blocking()
         PRIVACY -> privacy()
         DATA -> data()
@@ -171,58 +168,45 @@ class TalkSettingsActivity : SimpleActivity() {
             },
             redraw = { screen.draw() },
         )
-        SharedPages.MAKE_IT_YOURS -> SharedPages.makeItYours(this)
-        SharedPages.ACCESSIBILITY -> SharedPages.accessibility(this)
-        SharedPages.ADVANCED -> SharedPages.advanced(this)
-        else -> Texting.page(this, id) { screen.draw() }
+        else -> SharedPages.shared(this, id) { screen.draw() } ?: Texting.page(this, id) { screen.draw() }
     }
 
     private fun s(id: Int) = getString(id)
 
     // ------------------------------------------------------------------ main
 
-    private fun main() = SettingsPage(
-        PlentySettingsScreen.MAIN, s(org.fossify.commons.R.string.settings), org.fossify.commons.R.drawable.plenty_ic_call, s(R.string.talk_settings_desc), listOf(
-            SettingsSection(
-                s(R.string.tl_app), listOf(
-                    SettingsRow.Page(s(R.string.ts_home_tabs), org.fossify.commons.R.drawable.plenty_ic_home, HOME),
-                    SettingsRow.Page(s(R.string.ts_calls), org.fossify.commons.R.drawable.plenty_ic_call, CALLS, visible = { Flavour.calls }),
-                ) + Texting.mainRows(this) + listOf(
-                    SettingsRow.Page(s(R.string.ts_contacts), org.fossify.commons.R.drawable.plenty_ic_person, CONTACTS),
-                )
+    private fun main(): SettingsPage {
+        SharedPages.issuesUrl = "$REPO/issues"
+        return SharedPages.main(
+            context = this,
+            icon = org.fossify.commons.R.drawable.plenty_ic_call,
+            description = s(R.string.talk_settings_desc),
+            appSections = listOf(
+                SettingsSection(
+                    s(R.string.tl_app), listOf(
+                        SettingsRow.Page(s(R.string.ts_home_tabs), org.fossify.commons.R.drawable.plenty_ic_home, HOME),
+                        SettingsRow.Page(s(R.string.ts_calls), org.fossify.commons.R.drawable.plenty_ic_call, CALLS, visible = { Flavour.calls }),
+                    ) + Texting.mainRows(this) + listOf(
+                        SettingsRow.Page(s(R.string.ts_contacts), org.fossify.commons.R.drawable.plenty_ic_person, CONTACTS),
+                    )
+                ),
+                SettingsSection(
+                    s(R.string.tl_safety), listOf(
+                        SettingsRow.Action(s(R.string.ts_notifications), value = { s(R.string.ts_notifications_value) }, icon = org.fossify.commons.R.drawable.plenty_ic_bell) { launchCustomizeNotificationsIntent() },
+                        SettingsRow.Page(s(R.string.ts_blocking), org.fossify.commons.R.drawable.plenty_ic_block, BLOCKING, visible = { isNougatPlus() }),
+                        SettingsRow.Action(s(R.string.ts_permissions), value = { s(R.string.ts_permissions_value) }, icon = org.fossify.commons.R.drawable.plenty_ic_key) { openAppInfo(it) },
+                    )
+                ),
             ),
-            SettingsSection(
-                s(R.string.tl_look), listOf(
-                    SettingsRow.Page(s(org.fossify.commons.R.string.plenty_make_it_yours), org.fossify.commons.R.drawable.plenty_ic_palette, SharedPages.MAKE_IT_YOURS),
-                    SettingsRow.Page(s(org.fossify.commons.R.string.plenty_accessibility), org.fossify.commons.R.drawable.plenty_ic_accessibility, SharedPages.ACCESSIBILITY),
-                    SettingsRow.Page(s(R.string.ts_language), org.fossify.commons.R.drawable.plenty_ic_globe, LANGUAGE),
-                )
+            syncRows = listOf(
+                SettingsRow.Page(s(R.string.ts_accounts), org.fossify.commons.R.drawable.plenty_ic_person, ACCOUNTS),
+                SettingsRow.Page(s(R.string.tb_backups), org.fossify.commons.R.drawable.plenty_ic_backup, BACKUPS),
+                SettingsRow.Page(s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, DATA),
             ),
-            SettingsSection(
-                s(R.string.tl_safety), listOf(
-                    SettingsRow.Action(s(R.string.ts_notifications), value = { s(R.string.ts_notifications_value) }) { launchCustomizeNotificationsIntent() },
-                    SettingsRow.Page(s(R.string.ts_blocking), org.fossify.commons.R.drawable.plenty_ic_block, BLOCKING, visible = { isNougatPlus() }),
-                    SettingsRow.Page(s(R.string.ts_privacy), org.fossify.commons.R.drawable.plenty_ic_lock, PRIVACY),
-                    SettingsRow.Action(s(R.string.ts_permissions), value = { s(R.string.ts_permissions_value) }) { openAppInfo(it) },
-                )
-            ),
-            SettingsSection(
-                s(R.string.tl_data), listOf(
-                    SettingsRow.Page(s(R.string.ts_accounts), org.fossify.commons.R.drawable.plenty_ic_sync, ACCOUNTS),
-                    SettingsRow.Page(s(R.string.tb_backups), org.fossify.commons.R.drawable.plenty_ic_backup, BACKUPS),
-                    SettingsRow.Page(s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, DATA),
-                    SettingsRow.Page(s(org.fossify.commons.R.string.plenty_advanced), org.fossify.commons.R.drawable.plenty_ic_key, SharedPages.ADVANCED),
-                )
-            ),
-            SettingsSection(
-                s(R.string.tl_help), listOf(
-                    SettingsRow.Action(s(R.string.ts_help), value = { s(R.string.ts_help_value) }) { openLink(it, "$REPO#readme") },
-                    SettingsRow.Action(s(R.string.ts_feedback), value = { s(R.string.ts_feedback_value) }) { openLink(it, "$REPO/issues") },
-                    SettingsRow.Page(s(R.string.ts_about), org.fossify.commons.R.drawable.plenty_ic_about, ABOUT),
-                )
-            ),
+            helpUrl = "$REPO#readme",
+            aboutPage = ABOUT,
         )
-    )
+    }
 
     // ------------------------------------------------------------------ Home and tabs
 
@@ -325,6 +309,9 @@ class TalkSettingsActivity : SimpleActivity() {
                         SettingsRow.Action(s(R.string.ts_contact_fields)) { ManageVisibleFieldsDialog(this) {} },
                         SettingsRow.Toggle(s(R.string.ts_merge_duplicates), s(R.string.ts_merge_duplicates_info), { cc.mergeDuplicateContacts }, { cc.mergeDuplicateContacts = it }),
                         SettingsRow.Toggle(s(R.string.ts_private_contacts), s(R.string.ts_private_contacts_info), { cc.showPrivateContacts }, { cc.showPrivateContacts = it }),
+                        SettingsRow.Toggle(s(R.string.ts_surname_first), s(R.string.ts_surname_first_info), { baseConfig.startNameWithSurname }, { baseConfig.startNameWithSurname = it }),
+                        SettingsRow.Toggle(s(R.string.ts_format_numbers), s(R.string.ts_format_numbers_info), { baseConfig.formatPhoneNumbers }, { baseConfig.formatPhoneNumbers = it }),
+                        family.plenty.ui.DefaultAppGuide.row(this@TalkSettingsActivity, family.plenty.ui.DefaultAppGuide.CONTACTS),
                     )
                 ),
                 SettingsSection(
@@ -337,25 +324,6 @@ class TalkSettingsActivity : SimpleActivity() {
             )
         )
     }
-
-    // ------------------------------------------------------------------ Language and region
-
-    private fun language() = SettingsPage(
-        LANGUAGE, s(R.string.ts_language), org.fossify.commons.R.drawable.plenty_ic_globe, s(R.string.ts_language_desc), listOf(
-            SettingsSection(
-                null, listOf(
-                    SettingsRow.Action(
-                        title = s(R.string.ts_app_language),
-                        value = { java.util.Locale.getDefault().displayLanguage },
-                        visible = { isTiramisuPlus() },
-                    ) { launchChangeAppLanguageIntent() },
-                    SettingsRow.Action(s(R.string.ts_date_time)) { ChangeDateTimeFormatDialog(this) { screen.draw() } },
-                    SettingsRow.Toggle(s(R.string.ts_surname_first), s(R.string.ts_surname_first_info), { baseConfig.startNameWithSurname }, { baseConfig.startNameWithSurname = it }),
-                    SettingsRow.Toggle(s(R.string.ts_format_numbers), s(R.string.ts_format_numbers_info), { baseConfig.formatPhoneNumbers }, { baseConfig.formatPhoneNumbers = it }),
-                )
-            ),
-        )
-    )
 
     // ------------------------------------------------------------------ Blocking
 
@@ -502,7 +470,6 @@ class TalkSettingsActivity : SimpleActivity() {
         val cc = contactsConfig
         return SettingsPage(
             DATA, s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, s(R.string.ts_data_desc), listOf(
-                SettingsSection(null, listOf(family.plenty.share.PlentyTransferActivity.row(this))),
                 SettingsSection(
                     s(R.string.ts_calls_data_label), listOf(
                         SettingsRow.Action(s(R.string.ts_export_calls), visible = { Flavour.calls }) {

@@ -275,6 +275,7 @@ class RecentCallsAdapter(
             activity.runOnUiThread {
                 submitList(recentCalls)
                 finishActMode()
+                family.plenty.bin.PlentyBin.tellIfPending(activity)
             }
         }
     }
@@ -322,6 +323,7 @@ class RecentCallsAdapter(
             it.groupedCalls?.mapTo(idsToRemove) { call -> call.id }
         }
 
+        family.plenty.talk.bin.CallBin.keep(activity, callsToRemove)
         RecentsHelper(activity).removeRecentCalls(idsToRemove) {
             itemDelete(callsToRemove)
             val recentCalls = currentList.toMutableList().also { it.removeAll(callsToRemove) }

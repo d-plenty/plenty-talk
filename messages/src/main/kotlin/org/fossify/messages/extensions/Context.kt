@@ -933,6 +933,7 @@ fun Context.restoreAllMessagesFromRecycleBinForConversation(threadId: Long) {
 fun Context.moveMessageToRecycleBin(id: Long) {
     try {
         messagesDB.insertRecycleBinEntry(RecycleBinMessage(id, System.currentTimeMillis()))
+        family.plenty.bin.PlentyBin.markDeleted(this)
     } catch (e: Exception) {
         showErrorToast(e)
     }

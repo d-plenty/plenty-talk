@@ -6,5 +6,6 @@ class TalkApp : org.fossify.commons.FossifyApp() {
         super.onCreate()
         // Move your data (Settings > Your data)
         TalkData.register(this)
+        family.plenty.talk.bin.CallBin.register()
     }
 }
