@@ -12,7 +12,7 @@ import org.fossify.contacts.activities.MainActivity
 import org.fossify.contacts.activities.SimpleActivity
 import org.fossify.contacts.adapters.ContactsAdapter
 import org.fossify.contacts.databinding.ContactsFragmentContactsBinding
-import org.fossify.contacts.databinding.FragmentLettersLayoutBinding
+import org.fossify.contacts.databinding.ContactsFragmentLettersLayoutBinding
 import org.fossify.contacts.extensions.config
 import org.fossify.contacts.extensions.viewContact
 import org.fossify.contacts.helpers.LOCATION_CONTACTS_TAB
@@ -25,7 +25,7 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
     override fun onFinishInflate() {
         super.onFinishInflate()
         binding = ContactsFragmentContactsBinding.bind(this)
-        innerBinding = LetterLayout(FragmentLettersLayoutBinding.bind(binding.root))
+        innerBinding = LetterLayout(ContactsFragmentLettersLayoutBinding.bind(binding.root))
     }
 
     override fun fabClicked() {

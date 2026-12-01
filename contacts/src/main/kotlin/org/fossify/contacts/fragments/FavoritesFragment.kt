@@ -18,7 +18,7 @@ import org.fossify.contacts.activities.MainActivity
 import org.fossify.contacts.activities.SimpleActivity
 import org.fossify.contacts.adapters.ContactsAdapter
 import org.fossify.contacts.databinding.ContactsFragmentFavoritesBinding
-import org.fossify.contacts.databinding.FragmentLettersLayoutBinding
+import org.fossify.contacts.databinding.ContactsFragmentLettersLayoutBinding
 import org.fossify.contacts.dialogs.SelectContactsDialog
 import org.fossify.contacts.extensions.config
 import org.fossify.contacts.extensions.viewContact
@@ -33,7 +33,7 @@ class FavoritesFragment(context: Context, attributeSet: AttributeSet) : MyViewPa
     override fun onFinishInflate() {
         super.onFinishInflate()
         binding = ContactsFragmentFavoritesBinding.bind(this)
-        innerBinding = LetterLayout(FragmentLettersLayoutBinding.bind(binding.root))
+        innerBinding = LetterLayout(ContactsFragmentLettersLayoutBinding.bind(binding.root))
     }
 
     override fun fabClicked() {

@@ -68,7 +68,8 @@ CLASHES = {
     },
     'contacts': {
         'layout': ['activity_main', 'activity_settings', 'dialog_change_sorting', 'dialog_filter_contact_sources', 'dialog_manage_visible_tabs',
-                   'dialog_select_contact', 'fragment_contacts', 'fragment_favorites', 'item_filter_contact_source', 'dialog_add_favorites'],
+                   'dialog_select_contact', 'fragment_contacts', 'fragment_favorites', 'item_filter_contact_source', 'dialog_add_favorites',
+                   'fragment_letters_layout'],
         'menu': ['menu'],
         'drawable': ['ripple_selector_background_circle', 'selector_clickable_circle'],
         'xml': ['searchable'],
