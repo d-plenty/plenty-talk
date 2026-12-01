@@ -3,7 +3,7 @@ name: Release
 # release (Obtainium reads these), and update the F-Droid repo on GitHub Pages.
 # Needs these repository secrets: PLENTY_KEYSTORE_B64, PLENTY_KEYSTORE_PASSWORD, PLENTY_KEY_ALIAS (the app key,
 # shared by all Plenty apps) and PLENTY_FDROID_P12_B64, PLENTY_FDROID_PASSWORD (the F-Droid repo key, alias plenty-fdroid).
-# Run it by hand (Actions > Release > Run workflow) to check a release build without publishing.
+# Run it by hand (Actions > Release > Run workflow) to make a signed APK without publishing anything.
 on:
   push:
     tags: ['v*']
@@ -23,7 +23,6 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Signing key
-        if: startsWith(github.ref, 'refs/tags/')
         env:
           KEYSTORE_B64: ${{ secrets.PLENTY_KEYSTORE_B64 }}
           FDROID_B64: ${{ secrets.PLENTY_FDROID_P12_B64 }}
@@ -32,15 +31,16 @@ jobs:
           echo "$FDROID_B64" | base64 -d > "$RUNNER_TEMP/fdroid.p12"
       - name: Build the release APK
         env:
-          SIGNING_STORE_FILE: ${{ startsWith(github.ref, 'refs/tags/') && format('{0}/plenty.jks', runner.temp) || '' }}
+          SIGNING_STORE_FILE: ${{ runner.temp }}/plenty.jks
           SIGNING_STORE_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.PLENTY_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$SIGNING_STORE_FILE" ]; then unset SIGNING_STORE_FILE SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; fi
           ./gradlew --no-daemon :app:assembleFossRelease
           mkdir -p out
           cp app/build/outputs/apk/foss/release/*.apk "out/plenty-talk-${GITHUB_REF_NAME#v}.apk"
+          # check it's signed with the Plenty key (fingerprint in the README)
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs out/*.apk | grep -i "SHA-256"
       - uses: actions/upload-artifact@v4
         with:
           name: plenty-talk-release
