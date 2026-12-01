@@ -146,7 +146,7 @@ class TalkPins(private val activity: SimpleActivity) {
 
         /** A small vCard (name, numbers, emails) that fits in a QR code. */
         fun vCard(contact: Contact) = buildString {
-            fun esc(v: String) = v.replace("\\", "\\\\").replace(";", "\;").replace(",", "\\,")
+            fun esc(v: String) = v.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
             append("BEGIN:VCARD\nVERSION:3.0\n")
             append("N:${esc(contact.surname)};${esc(contact.firstName)};${esc(contact.middleName)};${esc(contact.prefix)};${esc(contact.suffix)}\n")
             append("FN:${esc(contact.getNameToDisplay())}\n")
