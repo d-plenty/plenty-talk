@@ -26,7 +26,7 @@ import org.fossify.contacts.activities.SimpleActivity
 import org.fossify.contacts.adapters.ContactsAdapter
 import org.fossify.contacts.adapters.GroupsAdapter
 import org.fossify.contacts.databinding.FragmentLayoutBinding
-import org.fossify.contacts.databinding.FragmentLettersLayoutBinding
+import org.fossify.contacts.databinding.ContactsFragmentLettersLayoutBinding
 import org.fossify.contacts.extensions.config
 import org.fossify.contacts.helpers.AVOID_CHANGING_TEXT_TAG
 import org.fossify.contacts.helpers.AVOID_CHANGING_VISIBILITY_TAG
@@ -394,7 +394,7 @@ abstract class MyViewPagerFragment<Binding : MyViewPagerFragment.InnerBinding>(c
         val fragmentFastscroller: RecyclerViewFastScroller?
     }
 
-    class LetterLayout(val binding: FragmentLettersLayoutBinding) : InnerBinding {
+    class LetterLayout(val binding: ContactsFragmentLettersLayoutBinding) : InnerBinding {
         override val fragmentList: MyRecyclerView = binding.fragmentList
         override val fragmentPlaceholder: MyTextView = binding.fragmentPlaceholder
         override val fragmentPlaceholder2: MyTextView = binding.fragmentPlaceholder2

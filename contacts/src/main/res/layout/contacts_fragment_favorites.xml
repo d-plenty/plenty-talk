@@ -4,6 +4,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <include layout="@layout/fragment_letters_layout" />
+    <include layout="@layout/contacts_fragment_letters_layout" />
 
 </org.fossify.contacts.fragments.FavoritesFragment>
