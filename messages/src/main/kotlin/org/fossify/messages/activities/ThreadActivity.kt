@@ -473,7 +473,7 @@ class ThreadActivity : SimpleActivity() {
     private fun setupThread(callback: () -> Unit) {
         if (conversation == null && isLaunchedFromShortcut) {
             if (isTaskRoot) {
-                Intent(this, MainActivity::class.java).apply {
+                Intent().setClassName(this, "org.fossify.phone.activities.MainActivity").apply {
                     addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                     startActivity(this)
                 }

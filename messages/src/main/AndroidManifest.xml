@@ -46,28 +46,28 @@
             android:configChanges="orientation"
             android:exported="true"
             android:label="@string/recycle_bin"
-            android:parentActivityName=".activities.MainActivity" />
+            android:parentActivityName="org.fossify.phone.activities.MainActivity" />
 
         <activity
             android:name=".activities.ArchivedConversationsActivity"
             android:configChanges="orientation"
             android:exported="true"
             android:label="@string/archived_conversations"
-            android:parentActivityName=".activities.MainActivity" />
+            android:parentActivityName="org.fossify.phone.activities.MainActivity" />
 
         <activity
             android:name=".activities.ThreadActivity"
             android:configChanges="orientation"
             android:exported="false"
             android:launchMode="singleTop"
-            android:parentActivityName=".activities.MainActivity"
+            android:parentActivityName="org.fossify.phone.activities.MainActivity"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".activities.NewConversationActivity"
             android:configChanges="orientation"
             android:exported="true"
-            android:parentActivityName=".activities.MainActivity">
+            android:parentActivityName="org.fossify.phone.activities.MainActivity">
 
             <intent-filter>
                 <action android:name="android.intent.action.SENDTO" />
@@ -102,7 +102,7 @@
             android:configChanges="orientation"
             android:exported="true"
             android:label="@string/settings"
-            android:parentActivityName=".activities.MainActivity">
+            android:parentActivityName="org.fossify.phone.activities.MainActivity">
 
             <intent-filter>
                 <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
