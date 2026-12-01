@@ -157,6 +157,8 @@ def fix_manifest(s):
     s = re.sub(r'<application\b[^>]*>', '<application>', s, flags=re.S)
     s = re.sub(r'\s*<category android:name="android.intent.category.LAUNCHER"\s*/>', '', s)
     s = re.sub(r'\s+package="[^"]+"', '', s)
+    # shared screens from Plenty Apps (About, Customise, Blocked numbers...) are declared once, by Plenty Talk
+    s = re.sub(r'\s*<activity\s+android:name="org\.fossify\.commons\.[^"]+"[^>]*?(/>|>.*?</activity>)', '', s, flags=re.S)
     # one FileProvider for the whole app, declared by Plenty Talk (paths merged in app/src/main/res/xml/provider_paths.xml)
     s = re.sub(r'\s*<provider\s+android:name="androidx.core.content.FileProvider".*?</provider>', '', s, flags=re.S)
     # private contacts: per-app authority so Plenty Talk and Plenty Contacts can both be installed
