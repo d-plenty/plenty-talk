@@ -5,7 +5,6 @@ import android.view.ViewGroup
 import androidx.viewpager.widget.PagerAdapter
 import family.plenty.talk.TalkTab
 import family.plenty.talk.home.HomeView
-import org.fossify.messages.views.ConversationsView
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.fragments.MyViewPagerFragment
 
@@ -19,7 +18,7 @@ class ViewPagerAdapter(val activity: SimpleActivity, private val tabs: List<Talk
         when (view) {
             is MyViewPagerFragment<*> -> view.setupFragment(activity)
             is HomeView -> view.setupView(activity)
-            is ConversationsView -> view.setupView(activity)
+            else -> family.plenty.talk.texting.Texting.setupTab(activity, view)
         }
 
         return view

@@ -15,8 +15,7 @@ import org.fossify.commons.helpers.PERMISSION_READ_SMS
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.contacts.Contact
 import org.fossify.contacts.helpers.VcfExporter
-import org.fossify.messages.helpers.MessagesReader
-import org.fossify.messages.models.MessagesBackup
+import family.plenty.talk.texting.Texting
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.models.RecentCall
 import java.io.ByteArrayOutputStream
@@ -82,14 +81,14 @@ object TalkBackup {
         ensureBackgroundThread {
             val problem = try {
                 val bytes = make(app)
-                val name = "plenty-talk-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date()) + ".zip"
+                val name = family.plenty.connect.Connect.appKey(app).let { "plenty-$it-" } + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date()) + ".zip"
                 var saved = false
                 folder(app)?.let { tree ->
                     saveToFolder(app, tree, name, bytes)
                     saved = true
                 }
                 if (canUseServer(app)) {
-                    Connect.client(app).upload("/api/v1/backups?app=talk&name=" + Uri.encode(name), bytes, "application/zip")
+                    Connect.client(app).upload("/api/v1/backups?app=" + family.plenty.connect.Connect.appKey(app) + "&name=" + Uri.encode(name), bytes, "application/zip")
                     saved = true
                 }
                 if (!saved) app.getString(org.fossify.phone.R.string.tb_nowhere) else null
@@ -118,9 +117,10 @@ object TalkBackup {
                 zip.write(Json.encodeToString(calls(context)).toByteArray())
                 zip.closeEntry()
             }
-            if (context.hasPermission(PERMISSION_READ_SMS)) {
+            val texts = if (Texting.available && context.hasPermission(PERMISSION_READ_SMS)) Texting.backupTexts(context) else null
+            if (texts != null) {
                 zip.putNextEntry(ZipEntry("texts.json"))
-                zip.write(Json { encodeDefaults = true }.encodeToString(texts(context)).toByteArray())
+                zip.write(texts)
                 zip.closeEntry()
             }
         }
@@ -155,16 +155,6 @@ object TalkBackup {
         return calls
     }
 
-    private fun texts(context: Context): List<MessagesBackup> {
-        var texts: List<MessagesBackup> = emptyList()
-        val got = CountDownLatch(1)
-        MessagesReader(context).getMessagesToExport(getSms = true, getMms = true) {
-            texts = it
-            got.countDown()
-        }
-        got.await(5, TimeUnit.MINUTES)
-        return texts
-    }
 
     private fun saveToFolder(context: Context, tree: Uri, name: String, bytes: ByteArray) {
         val dir = DocumentFile.fromTreeUri(context, tree) ?: throw IllegalStateException(context.getString(org.fossify.phone.R.string.tb_folder_gone))
@@ -172,7 +162,7 @@ object TalkBackup {
         context.contentResolver.openOutputStream(file.uri)!!.use { it.write(bytes) }
         // keep the newest few
         dir.listFiles()
-            .filter { it.name?.startsWith("plenty-talk-") == true && it.name?.endsWith(".zip") == true }
+            .filter { it.name?.startsWith("plenty-" + family.plenty.connect.Connect.appKey(context) + "-") == true && it.name?.endsWith(".zip") == true }
             .sortedByDescending { it.name }
             .drop(KEEP)
             .forEach {

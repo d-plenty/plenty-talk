@@ -81,8 +81,22 @@ android {
     }
 
     flavorDimensions.add("variants")
+    flavorDimensions.add("app")
     productFlavors {
-        register("foss")
+        register("foss") {
+            dimension = "variants"
+        }
+        // One codebase, two apps: Plenty Talk (calls, texts, contacts) and Plenty Phone (no texting).
+        // Plenty Phone is released from d-plenty/plenty-phone, which builds this "phone" flavour.
+        register("talk") {
+            dimension = "app"
+        }
+        register("phone") {
+            dimension = "app"
+            applicationId = "family.plenty.phone"
+            versionName = project.property("PHONE_VERSION_NAME").toString()
+            versionCode = project.property("PHONE_VERSION_CODE").toString().toInt()
+        }
     }
 
     sourceSets {
@@ -138,7 +152,7 @@ detekt {
 
 dependencies {
     implementation(libs.fossify.commons)
-    implementation(project(":messages"))
+    "talkImplementation"(project(":messages"))
     implementation(project(":contacts"))
     implementation(libs.androidx.documentfile)
     implementation(libs.indicator.fast.scroll)

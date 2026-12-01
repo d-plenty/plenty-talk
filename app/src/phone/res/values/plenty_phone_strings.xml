@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plenty Phone's names for the screens it shares with Plenty Talk (no texting here). -->
+<resources>
+    <string name="app_name">Plenty Phone</string>
+    <string name="app_launcher_name">Plenty Phone</string>
+    <string name="talk_settings_desc">Everything Plenty Phone can do, and how it looks.</string>
+    <string name="ts_permissions_value">What Plenty Phone is allowed to use</string>
+    <string name="ts_help_value">How Plenty Phone works</string>
+    <string name="ts_about_desc">Version, licence and where Plenty Phone comes from.</string>
+    <string name="ts_lock_app">Lock Plenty Phone</string>
+    <string name="ts_lock_app_info">Asks for your fingerprint, PIN or pattern before showing your calls and contacts. Incoming calls still ring through.</string>
+    <string name="ts_privacy_note">Plenty Phone has no ads, no tracking and no account. Your calls and contacts stay on your phone unless you set up syncing.</string>
+    <string name="ts_account_contacts">%1$d contacts · shown in Plenty Phone</string>
+    <string name="ts_accounts_note">Turn an account off to hide its contacts in Plenty Phone. The account itself keeps syncing in its own app.</string>
+    <string name="tb_daily_info">When you open Plenty Phone and the last backup is more than a day old, a new one is made in the background.</string>
+    <string name="ts_tabs_info">Home is always there. Turn a tab off if you use another app for it.</string>
+    <string name="tb_backups_desc">A copy of your contacts and calls, in a folder you pick and on your server.</string>
+    <string name="ts_data_desc">Move your calls and contacts to another phone or app.</string>
+    <string name="ts_built_on_value">Fossify Phone and Contacts, by the Fossify team</string>
+    <string name="tb_restore_note">Each backup is a .zip with contacts.vcf and calls.json. To put one back, unzip it and use the Import buttons in Your data.</string>
+    <string name="ts_accounts_desc">Where your contacts and calls are kept in step: your own server, DAVx⁵ and other accounts.</string>
+    <string name="talk_nothing_yet">Nothing yet. Your calls will show here.</string>
+    <string name="talk_search_everything">Search people</string>
+</resources>

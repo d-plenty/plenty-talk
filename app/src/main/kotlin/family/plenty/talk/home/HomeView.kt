@@ -16,11 +16,8 @@ import org.fossify.commons.helpers.SMT_PRIVATE
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.contacts.Contact
 import family.plenty.talk.talkConfig
-import org.fossify.messages.activities.ThreadActivity
-import org.fossify.messages.extensions.conversationsDB
-import org.fossify.messages.helpers.THREAD_ID
-import org.fossify.messages.helpers.THREAD_TITLE
-import org.fossify.messages.models.Conversation
+import family.plenty.talk.texting.HomeText
+import family.plenty.talk.texting.Texting
 import org.fossify.phone.R
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.databinding.TalkFragmentHomeBinding
@@ -76,15 +73,7 @@ class HomeView(context: Context, attributeSet: AttributeSet) : RelativeLayout(co
 
             RecentsHelper(activity).getRecentCalls(queryLimit = CALLS_TO_READ) { calls ->
                 ensureBackgroundThread {
-                    val conversations = if (activity.hasPermission(PERMISSION_READ_SMS)) {
-                        try {
-                            activity.conversationsDB.getNonArchived()
-                        } catch (_: Exception) {
-                            emptyList()
-                        }
-                    } else {
-                        emptyList()
-                    }
+                    val conversations = if (Texting.available && activity.hasPermission(PERMISSION_READ_SMS)) Texting.conversations(activity) else emptyList()
 
                     val talk = activity.talkConfig
                     val items = HomeItems.build(activity, calls, conversations, pinned, MAX_PINS, talk.recentCount, talk.showNeedsYou)
@@ -113,20 +102,16 @@ class HomeView(context: Context, attributeSet: AttributeSet) : RelativeLayout(co
         val activity = activity ?: return
         when (item) {
             is HomeItem.Call -> activity.startCallWithConfirmationCheck(item.call.phoneNumber, item.call.name)
-            is HomeItem.Text -> openThread(item.conversation)
+            is HomeItem.Text -> openThread(item.text)
             else -> {}
         }
     }
 
     private fun onItemButtonClick(item: HomeItem) = onItemClick(item)
 
-    private fun openThread(conversation: Conversation) {
+    private fun openThread(text: HomeText) {
         val activity = activity ?: return
-        Intent(activity, ThreadActivity::class.java).apply {
-            putExtra(THREAD_ID, conversation.threadId)
-            putExtra(THREAD_TITLE, conversation.title)
-            activity.startActivity(this)
-        }
+        Texting.openThread(activity, text.threadId, text.title)
     }
 
     private fun onPinClick(contact: Contact) {
@@ -212,7 +197,7 @@ sealed class HomeItem {
     data class Label(val text: String, val action: String? = null) : HomeItem()
     data class Pins(val contacts: List<Contact>, val canAdd: Boolean) : HomeItem()
     data class Call(val call: RecentCall, val title: String, val detail: String, val time: String, val needsYou: Boolean) : HomeItem()
-    data class Text(val conversation: Conversation, val title: String, val detail: String, val time: String, val needsYou: Boolean) : HomeItem()
+    data class Text(val text: HomeText, val title: String, val detail: String, val time: String, val needsYou: Boolean) : HomeItem()
     data class Empty(val text: String) : HomeItem()
 }
 
@@ -223,7 +208,7 @@ object HomeItems {
     fun build(
         context: Context,
         calls: List<RecentCall>,
-        conversations: List<Conversation>,
+        conversations: List<HomeText>,
         pinned: List<Contact>,
         maxPins: Int,
         recentShown: Int,
@@ -250,7 +235,7 @@ object HomeItems {
         }
 
         conversations.filter { !it.read }.forEach {
-            val ts = it.date * 1000L
+            val ts = it.dateMs
             needs.add(ts to HomeItem.Text(it, it.title, it.snippet, time(context, ts), needsYou = true))
         }
 
@@ -266,7 +251,7 @@ object HomeItems {
 
         // Recent: calls and texts together, newest first, leaving out what's already under Needs you
         val shownCalls = needsShown.filterIsInstance<HomeItem.Call>().map { it.call.id }.toSet()
-        val shownThreads = needsShown.filterIsInstance<HomeItem.Text>().map { it.conversation.threadId }.toSet()
+        val shownThreads = needsShown.filterIsInstance<HomeItem.Text>().map { it.text.threadId }.toSet()
         val recent = ArrayList<Pair<Long, HomeItem>>()
         calls.filter { it.id !in shownCalls }.forEach { call ->
             val kind = when (call.type) {
@@ -277,7 +262,7 @@ object HomeItems {
             recent.add(call.startTS to HomeItem.Call(call, call.name, context.getString(kind), time(context, call.startTS), needsYou = false))
         }
         conversations.filter { it.threadId !in shownThreads }.forEach {
-            val ts = it.date * 1000L
+            val ts = it.dateMs
             recent.add(ts to HomeItem.Text(it, it.title, it.snippet, time(context, ts), needsYou = false))
         }
 

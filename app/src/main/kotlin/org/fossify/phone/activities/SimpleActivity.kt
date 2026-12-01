@@ -2,8 +2,8 @@ package org.fossify.phone.activities
 
 import org.fossify.phone.R
 
-// Plenty Talk: builds on Messages' SimpleActivity so the Messages tab and screens work inside Talk's own screens
-open class SimpleActivity : org.fossify.messages.activities.SimpleActivity() {
+// Plenty: builds on Messages' and Contacts' screens (Talk) or Contacts' (Phone), see TalkBaseActivity
+open class SimpleActivity : family.plenty.talk.TalkBaseActivity() {
     override fun getAppIconIDs() = arrayListOf(
         R.mipmap.ic_launcher_red,
         R.mipmap.ic_launcher_pink,

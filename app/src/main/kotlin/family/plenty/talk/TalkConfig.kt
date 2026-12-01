@@ -11,7 +11,7 @@ class TalkConfig(context: Context) {
         get() = prefs.getStringSet(HIDDEN_TABS, emptySet())!!.mapNotNull { name -> TalkTab.entries.find { it.name == name } }.toSet() - TalkTab.HOME
         set(value) = prefs.edit().putStringSet(HIDDEN_TABS, (value - TalkTab.HOME).map { it.name }.toSet()).apply()
 
-    val shownTabs get() = TalkTab.entries.filter { it !in hiddenTabs }
+    val shownTabs get() = TalkTab.entries.filter { it !in hiddenTabs && (it != TalkTab.MESSAGES || family.plenty.talk.texting.Texting.available) }
 
     /** The tab the app opens on, or null for where it was left. */
     var startTab: TalkTab?
