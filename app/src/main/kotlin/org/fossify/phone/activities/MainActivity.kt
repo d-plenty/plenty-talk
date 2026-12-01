@@ -236,6 +236,8 @@ class MainActivity : SimpleActivity() {
         binding.mainBottom.addView(bottomBar)
         bottomBar.setTabs(tabs.map { PlentyBottomBar.Tab(it.name, it.icon, getString(it.label)) })
         bottomBar.visibility = if (tabs.size > 1) View.VISIBLE else View.GONE
+        // with no bottom bar (Plenty Contacts), keep the list clear of the phone's navigation bar
+        if (tabs.size <= 1) setupEdgeToEdge(padBottomSystem = listOf(binding.mainHolder))
         bottomBar.onSelect = { id -> TalkTab.valueOf(id).let { binding.viewPager.currentItem = tabs.indexOf(it) } }
         // tapping the open tab again goes back to the top
         bottomBar.onReselect = { firstList(binding.viewPager.findViewWithTag<View>(null) ?: binding.viewPager)?.smoothScrollToPosition(0) }
