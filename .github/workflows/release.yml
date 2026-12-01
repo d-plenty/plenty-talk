@@ -1,7 +1,8 @@
 name: Release
 # Tag a version (git tag v0.1.0 && git push origin v0.1.0) to build a signed APK, publish it as a GitHub
 # release (Obtainium reads these), and update the F-Droid repo on GitHub Pages.
-# Needs these repository secrets: PLENTY_KEYSTORE_B64, PLENTY_KEYSTORE_PASSWORD, PLENTY_KEY_ALIAS, PLENTY_KEY_PASSWORD.
+# Needs these repository secrets: PLENTY_KEYSTORE_B64, PLENTY_KEYSTORE_PASSWORD, PLENTY_KEY_ALIAS (the app key,
+# shared by all Plenty apps) and PLENTY_FDROID_P12_B64, PLENTY_FDROID_PASSWORD (the F-Droid repo key, alias plenty-fdroid).
 # Run it by hand (Actions > Release > Run workflow) to check a release build without publishing.
 on:
   push:
@@ -25,13 +26,16 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         env:
           KEYSTORE_B64: ${{ secrets.PLENTY_KEYSTORE_B64 }}
-        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/plenty.jks"
+          FDROID_B64: ${{ secrets.PLENTY_FDROID_P12_B64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/plenty.jks"
+          echo "$FDROID_B64" | base64 -d > "$RUNNER_TEMP/fdroid.p12"
       - name: Build the release APK
         env:
           SIGNING_STORE_FILE: ${{ startsWith(github.ref, 'refs/tags/') && format('{0}/plenty.jks', runner.temp) || '' }}
           SIGNING_STORE_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.PLENTY_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.PLENTY_KEY_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$SIGNING_STORE_FILE" ]; then unset SIGNING_STORE_FILE SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; fi
           ./gradlew --no-daemon :app:assembleFossRelease
@@ -49,9 +53,7 @@ jobs:
       - name: F-Droid repo
         if: startsWith(github.ref, 'refs/tags/')
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.PLENTY_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.PLENTY_KEY_PASSWORD }}
+          FDROID_PASSWORD: ${{ secrets.PLENTY_FDROID_PASSWORD }}
           GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq fdroidserver
@@ -65,10 +67,10 @@ jobs:
           repo_url: https://d-plenty.github.io/plenty-talk/fdroid/repo
           repo_name: Plenty Talk
           repo_description: Plenty Talk, straight from its GitHub releases.
-          repo_keyalias: $KEY_ALIAS
-          keystore: $RUNNER_TEMP/plenty.jks
-          keystorepass: $KEYSTORE_PASSWORD
-          keypass: $KEY_PASSWORD
+          repo_keyalias: plenty-fdroid
+          keystore: $RUNNER_TEMP/fdroid.p12
+          keystorepass: $FDROID_PASSWORD
+          keypass: $FDROID_PASSWORD
           keydname: CN=Plenty, O=Plenty
           CONF
           chmod 600 config.yml

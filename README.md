@@ -25,6 +25,11 @@ Everything stays on your phone, and it can sync with your household's own Plenty
 - **F-Droid**: add the repo `https://d-plenty.github.io/plenty-talk/fdroid/repo`.
 - **GitHub**: download the APK from [Releases](https://github.com/d-plenty/plenty-talk/releases).
 
+Signing certificate fingerprints (SHA-256), to check you have the real thing:
+
+- App (all Plenty apps): `1A:5E:1A:45:D5:A3:11:F2:80:6E:65:D2:73:CE:D9:68:AE:A7:37:F7:D7:0C:9C:5C:8E:B4:BF:E6:2A:45:D8:3B`
+- F-Droid repo: `DA:44:D6:58:27:E4:71:D6:0B:62:37:02:1C:0D:F3:62:D2:08:F9:90:46:6E:1C:71:A3:60:FD:CD:46:9E:2A:87`
+
 Part of the Plenty family (Plenty Phone, Messages, Contacts, Calendar, Notes, To Do and Maps), all built on
 [plenty-apps](https://github.com/d-plenty/plenty-apps).
 
