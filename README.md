@@ -1,51 +1,91 @@
-# Plenty Talk
+<p align="center"><img src="docs/icon.svg" width="112" height="112" alt="Plenty Talk icon"></p>
+<h1 align="center">Plenty Talk</h1>
+<p align="center"><b>Calls, texts and contacts in one app.</b></p>
+<p align="center">Free · Open source · No ads · No account · No tracking</p>
+<p align="center"><a href="https://github.com/d-plenty/plenty-talk/releases"><img alt="Latest version" src="https://img.shields.io/github/v/release/d-plenty/plenty-talk?include_prereleases&label=version&color=0B6E4F"></a> <img alt="Licence GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-0F1F3A"> <img alt="Android 8 and newer" src="https://img.shields.io/badge/Android-8%2B-0F1F3A"></p>
 
-Calls, texts and contacts in one app: Home, Calls, Messages and Contacts. Free, open source, no ads, no account.
-Everything stays on your phone, and it can sync with your household's own Plenty Connect server.
+---
 
-> **Status: 0.1.0 is ready for testing.** Debug builds are on the Actions page; the first release comes soon.
+Plenty Talk puts your calls, texts and contacts together in one calm, private app. Everything stays on your phone, and it can sync with your household's own Plenty Connect server.
+
+> **Testing.** Plenty Talk is at version 0.2.0. It works, but expect rough edges, and back up anything important. Releases marked "(testing)" may not have been tried on a phone yet.
 
 ## What it does
 
-- **Home**: what needs you (missed calls you haven't returned, unread texts), up to 10 pinned people, and
-  recent calls and texts together.
-- **Calls**: tap a call for Call back, Text, Details and Block. Full dialler, speed dial, blocking.
-- **Messages**: texts and picture messages, archive, recycle bin, scheduled messages, app lock.
-- **Contacts**: every account's contacts (this phone, DAVx⁵, Google...), private contacts, groups.
-- **Settings**: plain names with an ⓘ on every setting. Make it yours (top bar and accent colours, colour
-  wheel, light, dark or true black) and Accessibility (text size, high contrast, reduce motion, ticks on switches).
-- **Accounts and sync**: Plenty Connect (your household's own server: join by pointing the camera at its QR
-  code), DAVx⁵ and other accounts.
-- **Backups**: to a folder or cloud folder you pick, and to Plenty Connect, daily if you like.
-- **Send once**: give a pinned person's details to someone as a QR code, Bluetooth, Quick Share or LocalSend.
+- **Three tabs**: Calls, Messages and Contacts, in a coloured bar at the bottom.
+- **Pinned people**: Up to 8 favourites at the top, one tap to call or text.
+- **Needs you**: Missed calls and unread texts you haven't got back to yet, first.
+- **Calls**: A full dialler, speed dial, call back, text, call details and blocking.
+- **Messages**: Texts and picture messages, archive, recycle bin, scheduled messages and an app lock.
+- **Contacts**: Every account in one list (this phone, DAVx⁵, Google and more), private contacts and groups.
+- **Plenty Connect**: sync and back up with your household's own server, joined by scanning its QR code, over an encrypted link.
+- **Move your data**: back up to a folder you pick, or send it to another phone by QR code over Wi-Fi.
+- **Make it yours** and **Accessibility**: your colours, light, dark or true black, text size, contrast and more, the same in every Plenty app.
+
+### Making it your default app
+
+On Android 15 and newer, apps that didn't come from a big app store need one extra step: Settings → Apps → Plenty Talk → ⋮ (top right) → **Allow restricted settings**. Then choose it under Settings → Apps → Default apps.
 
 ## Install
 
-- **Obtainium**: add `https://github.com/d-plenty/plenty-talk`.
-- **F-Droid**: add the Plenty repo (all Plenty apps): `https://d-plenty.github.io/plenty-fdroid/repo?fingerprint=DA44D65827E471D60B6237021C0DF362D208F990466E1C71A360FDCD469E2A87`
-- **GitHub**: download the APK from [Releases](https://github.com/d-plenty/plenty-talk/releases).
+| | |
+|---|---|
+| **F-Droid** (recommended) | Add the Plenty Apps repo: on your phone, open [https://d-plenty.github.io/plenty-fdroid/talk/](https://d-plenty.github.io/plenty-fdroid/talk/) and tap **Add the Plenty Apps repo**, or in F-Droid go to Settings → Repositories → + and paste the link below. Then search for Plenty Talk. |
+| **Obtainium** | [Add Plenty Talk to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/d-plenty/plenty-talk), or add `https://github.com/d-plenty/plenty-talk`. |
+| **APK** | Download it from [Releases](https://github.com/d-plenty/plenty-talk/releases/latest). |
 
-Signing certificate fingerprints (SHA-256), to check you have the real thing:
+```
+https://d-plenty.github.io/plenty-fdroid/repo?fingerprint=DA44D65827E471D60B6237021C0DF362D208F990466E1C71A360FDCD469E2A87
+```
 
-- App (all Plenty apps): `1A:5E:1A:45:D5:A3:11:F2:80:6E:65:D2:73:CE:D9:68:AE:A7:37:F7:D7:0C:9C:5C:8E:B4:BF:E6:2A:45:D8:3B`
-- F-Droid repo: `DA:44:D6:58:27:E4:71:D6:0B:62:37:02:1C:0D:F3:62:D2:08:F9:90:46:6E:1C:71:A3:60:FD:CD:46:9E:2A:87`
+Every Plenty app is signed with the same key, so all three give you exactly the same app. To check you have the
+real thing (SHA-256):
 
-Part of the Plenty family (Plenty Phone, Messages, Contacts, Calendar, Notes, To Do and Maps), all built on
-[plenty-apps](https://github.com/d-plenty/plenty-apps).
+- App signing certificate: `1A:5E:1A:45:D5:A3:11:F2:80:6E:65:D2:73:CE:D9:68:AE:A7:37:F7:D7:0C:9C:5C:8E:B4:BF:E6:2A:45:D8:3B`
+- F-Droid repo key: `DA:44:D6:58:27:E4:71:D6:0B:62:37:02:1C:0D:F3:62:D2:08:F9:90:46:6E:1C:71:A3:60:FD:CD:46:9E:2A:87`
 
 ## Build
+
+One codebase makes four apps: Plenty Talk, [Plenty Phone](https://github.com/d-plenty/plenty-phone),
+[Plenty Messages](https://github.com/d-plenty/plenty-messages) and [Plenty Contacts](https://github.com/d-plenty/plenty-contacts)
+(the `talk`, `phone`, `messages` and `contacts` flavours). Raising a version in `gradle.properties` on `main` makes that
+app's release.
 
 ```
 git clone --recurse-submodules https://github.com/d-plenty/plenty-talk
 cd plenty-talk
-./gradlew :app:assembleFossDebug
+./gradlew :app:assembleFossTalkDebug
 ```
 
 ## Credits
 
-Built on [Fossify Phone](https://github.com/FossifyOrg/Phone), [Fossify Messages](https://github.com/FossifyOrg/Messages)
-and [Fossify Contacts](https://github.com/FossifyOrg/Contacts) (GPL-3.0). Thank you to the Fossify team and everyone
-who worked on Simple Mobile Tools before them.
+Built on [Fossify Phone](https://github.com/FossifyOrg/Phone), [Fossify Messages](https://github.com/FossifyOrg/Messages) and [Fossify Contacts](https://github.com/FossifyOrg/Contacts) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
+
+## Privacy
+
+No ads, no account, no analytics, no tracking. Your data stays on your phone, and on your own Plenty Connect server if you join one.
+
+## Part of Plenty Apps
+
+<img src="https://d-plenty.github.io/plenty-fdroid/brand/plenty-apps-icon.svg" width="56" align="left" alt="Plenty Apps logo">
+
+**[Plenty Apps](https://d-plenty.github.io/plenty-fdroid/)** is a family of free, open-source, local-first Android apps. Private by design, open for
+anyone to check, and built to keep working for years without anyone's cloud.
+<br clear="left">
+
+| | App | |
+|---|---|---|
+| <img src="https://d-plenty.github.io/plenty-fdroid/brand/icons/phone.svg" width="40" alt=""> | [**Plenty Phone**](https://d-plenty.github.io/plenty-fdroid/phone/) | Your calls and contacts, simply. |
+| <img src="https://d-plenty.github.io/plenty-fdroid/brand/icons/messages.svg" width="40" alt=""> | [**Plenty Messages**](https://d-plenty.github.io/plenty-fdroid/messages/) | Texts and picture messages, kept private. |
+| <img src="https://d-plenty.github.io/plenty-fdroid/brand/icons/contacts.svg" width="40" alt=""> | [**Plenty Contacts**](https://d-plenty.github.io/plenty-fdroid/contacts/) | Everyone you know, in one place. |
+| <img src="https://d-plenty.github.io/plenty-fdroid/brand/icons/calendar.svg" width="40" alt=""> | [**Plenty Calendar**](https://d-plenty.github.io/plenty-fdroid/calendar/) | All your calendars, in one place. |
+| <img src="https://d-plenty.github.io/plenty-fdroid/brand/icons/notes.svg" width="40" alt=""> | [**Plenty Notes**](https://d-plenty.github.io/plenty-fdroid/notes/) | Notes that are just files. |
+| <img src="https://d-plenty.github.io/plenty-fdroid/brand/icons/to-do.svg" width="40" alt=""> | [**Plenty To Do**](https://d-plenty.github.io/plenty-fdroid/to-do/) | To-do lists that stay on your phone. |
+| <img src="https://d-plenty.github.io/plenty-fdroid/brand/icons/maps.svg" width="40" alt=""> | [**Plenty Maps**](https://d-plenty.github.io/plenty-fdroid/maps/) | Plenty to explore. |
+| <img src="https://d-plenty.github.io/plenty-fdroid/brand/icons/connect.svg" width="40" alt=""> | [**Plenty Connect**](https://d-plenty.github.io/plenty-fdroid/connect/) | The household server they can all sync with (optional). |
+
+All built on [plenty-apps](https://github.com/d-plenty/plenty-apps), the shared code that gives them one look, the same settings and
+Plenty Connect sync.
 
 ## Licence
 

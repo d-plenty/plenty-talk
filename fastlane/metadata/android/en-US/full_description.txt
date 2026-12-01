@@ -1,23 +1,16 @@
-Empower your calls, safeguard your data. Fossify Phone redefines the mobile app experience with unmatched privacy and efficiency. Free from ads and intrusive permissions, it's designed for seamless and secure everyday communication.
+Plenty Talk puts your calls, texts and contacts together in one calm, private app. Everything stays on your phone, and it can sync with your household's own Plenty Connect server.
 
-📱 YOUR PRIVACY, OUR PRIORITY:  
-Welcome to the Fossify Phone App, where your digital privacy is paramount. Switch to a mobile experience that respects your data, ensuring your personal information remains secure and private.
+* Three tabs: Calls, Messages and Contacts, in a coloured bar at the bottom.
+* Pinned people: Up to 8 favourites at the top, one tap to call or text.
+* Needs you: Missed calls and unread texts you haven't got back to yet, first.
+* Calls: A full dialler, speed dial, call back, text, call details and blocking.
+* Messages: Texts and picture messages, archive, recycle bin, scheduled messages and an app lock.
+* Contacts: Every account in one list (this phone, DAVx⁵, Google and more), private contacts and groups.
 
-🚀 SEAMLESS PERFORMANCE:
-The Fossify Phone App offers a fluid and responsive mobile interface, enhancing your phone's performance while safeguarding your privacy. Experience a lag-free, smooth user experience, optimized for efficiency and speed.
+Free and open source, with no ads, no account and no tracking. It can sync with Plenty Connect, your household's own server, and moves your data to a folder or another phone whenever you like.
 
-🌐 OPEN-SOURCE ASSURANCE:  
-With the Fossify Phone App, transparency is at your fingertips. Built on an open-source foundation, our app allows you to review our code on GitHub, fostering trust and a community committed to privacy.
+On Android 15 and newer, to make it your default app: Settings, Apps, Plenty Talk, the ⋮ menu, Allow restricted settings. Then choose it under Default apps.
 
-🖼️ TAILOR-MADE CUSTOMIZATION:  
-Customize your mobile experience with the Fossify Phone App. Adjust your app settings for a personalized interface, from thematic designs to functional preferences. Enjoy a user interface that's intuitive and uniquely yours.
+Built on Fossify Phone, Fossify Messages and Fossify Contacts. Thank you to everyone who made them.
 
-🔋 EFFICIENT RESOURCE MANAGEMENT:  
-The Fossify Phone App is designed for optimal resource usage, contributing to extended battery life. It's light on your phone's resources, ensuring your device runs efficiently with minimized battery drain.
-
-Download the Fossify Phone App now and step into a mobile world where privacy seamlessly blends with functionality. Your journey towards a safer, personalized mobile experience starts here.
-
-Explore more Fossify apps: https://www.fossify.org
-Open-Source Code: https://www.github.com/FossifyOrg
-Join the community on Reddit: https://www.reddit.com/r/Fossify
-Connect on Telegram: https://t.me/Fossify
+Part of Plenty Apps: https://d-plenty.github.io/plenty-fdroid/
