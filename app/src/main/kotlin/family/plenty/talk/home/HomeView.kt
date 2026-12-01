@@ -15,6 +15,7 @@ import org.fossify.commons.helpers.PERMISSION_READ_SMS
 import org.fossify.commons.helpers.SMT_PRIVATE
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.contacts.Contact
+import family.plenty.talk.talkConfig
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.helpers.THREAD_ID
@@ -85,7 +86,8 @@ class HomeView(context: Context, attributeSet: AttributeSet) : RelativeLayout(co
                         emptyList()
                     }
 
-                    val items = HomeItems.build(activity, calls, conversations, pinned, MAX_PINS, RECENT_SHOWN)
+                    val talk = activity.talkConfig
+                    val items = HomeItems.build(activity, calls, conversations, pinned, MAX_PINS, talk.recentCount, talk.showNeedsYou)
                     activity.runOnUiThread {
                         adapter?.submit(items)
                     }
@@ -184,7 +186,6 @@ class HomeView(context: Context, attributeSet: AttributeSet) : RelativeLayout(co
 
     companion object {
         const val MAX_PINS = 10
-        private const val RECENT_SHOWN = 8
         private const val CALLS_TO_READ = 300
         // starring is saved in the background; give it a moment before reading it back
         private const val PIN_SAVE_DELAY = 400L
@@ -212,6 +213,7 @@ object HomeItems {
         pinned: List<Contact>,
         maxPins: Int,
         recentShown: Int,
+        showNeedsYou: Boolean,
     ): List<HomeItem> {
         val now = System.currentTimeMillis()
         val items = ArrayList<HomeItem>()
@@ -238,7 +240,7 @@ object HomeItems {
             needs.add(ts to HomeItem.Text(it, it.title, it.snippet, time(context, ts), needsYou = true))
         }
 
-        val needsShown = needs.sortedByDescending { it.first }.take(MAX_NEEDS_YOU).map { it.second }
+        val needsShown = if (showNeedsYou) needs.sortedByDescending { it.first }.take(MAX_NEEDS_YOU).map { it.second } else emptyList()
         if (needsShown.isNotEmpty()) {
             items.add(HomeItem.Label(context.getString(R.string.talk_needs_you)))
             items.addAll(needsShown)

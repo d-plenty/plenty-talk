@@ -3,7 +3,7 @@ package org.fossify.messages.activities
 import org.fossify.commons.activities.BaseSimpleActivity
 import org.fossify.messages.R
 
-open class SimpleActivity : BaseSimpleActivity() {
+open class SimpleActivity : org.fossify.contacts.activities.SimpleActivity() {
     override fun getAppIconIDs() = arrayListOf(
         R.mipmap.ic_launcher_red,
         R.mipmap.ic_launcher_pink,
