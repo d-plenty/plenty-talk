@@ -40,9 +40,7 @@ import family.plenty.talk.TalkTab
 import family.plenty.talk.settings.TalkSettingsActivity
 import family.plenty.talk.talkConfig
 import family.plenty.talk.home.HomeView
-import org.fossify.messages.activities.ArchivedConversationsActivity
-import org.fossify.messages.activities.RecycleBinConversationsActivity
-import org.fossify.messages.views.ConversationsView
+import family.plenty.talk.texting.Texting
 import org.fossify.phone.fragments.ContactsFragment
 import org.fossify.phone.fragments.FavoritesFragment
 import org.fossify.phone.fragments.MyViewPagerFragment
@@ -216,8 +214,8 @@ class MainActivity : SimpleActivity() {
             findItem(R.id.sort).isVisible = tab == TalkTab.CONTACTS
             findItem(R.id.filter).isVisible = tab == TalkTab.CONTACTS || tab == TalkTab.CALLS
             findItem(R.id.create_new_contact).isVisible = tab == TalkTab.CONTACTS
-            findItem(R.id.show_archived).isVisible = tab == TalkTab.MESSAGES && messagesConfig.isArchiveAvailable
-            findItem(R.id.show_recycle_bin).isVisible = tab == TalkTab.MESSAGES && messagesConfig.useRecycleBin
+            findItem(R.id.show_archived).isVisible = tab == TalkTab.MESSAGES && Texting.archiveAvailable(this@MainActivity)
+            findItem(R.id.show_recycle_bin).isVisible = tab == TalkTab.MESSAGES && Texting.recycleBinOn(this@MainActivity)
             findItem(R.id.change_view_type).isVisible = false
             findItem(R.id.column_count).isVisible = false
             findItem(R.id.more_apps_from_us).isVisible = false
@@ -252,8 +250,8 @@ class MainActivity : SimpleActivity() {
                     R.id.clear_call_history -> clearCallHistory()
                     R.id.create_new_contact -> launchCreateNewContactIntent()
                     R.id.sort -> showSortingDialog(showCustomSorting = false)
-                    R.id.show_archived -> startActivity(Intent(this@MainActivity, ArchivedConversationsActivity::class.java))
-                    R.id.show_recycle_bin -> startActivity(Intent(this@MainActivity, RecycleBinConversationsActivity::class.java))
+                    R.id.show_archived -> Texting.openArchived(this@MainActivity)
+                    R.id.show_recycle_bin -> Texting.openRecycleBin(this@MainActivity)
                     R.id.filter -> showFilterDialog()
                     R.id.more_apps_from_us -> launchMoreAppsFromUsIntent()
                     R.id.settings -> launchSettings()
@@ -518,9 +516,8 @@ class MainActivity : SimpleActivity() {
 
     private fun getHomeView(): HomeView? = findViewById(R.id.home_view)
 
-    private fun getConversationsView(): ConversationsView? = findViewById(org.fossify.messages.R.id.conversations_view)
+    private fun getConversationsView() = Texting.tab(binding.root)
 
-    private val messagesConfig get() = org.fossify.messages.helpers.Config.newInstance(applicationContext)
 
     private fun launchSettings() {
         hideKeyboard()

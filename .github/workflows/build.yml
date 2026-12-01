@@ -18,8 +18,8 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Build Plenty Talk and run its tests
-        run: ./gradlew --no-daemon :app:assembleFossDebug :app:testFossDebugUnitTest
+        run: ./gradlew --no-daemon :app:assembleFossTalkDebug :app:assembleFossPhoneDebug :app:testFossTalkDebugUnitTest
       - uses: actions/upload-artifact@v4
         with:
-          name: plenty-talk-debug
-          path: app/build/outputs/apk/foss/debug/*.apk
+          name: plenty-talk-and-phone-debug
+          path: app/build/outputs/apk/*/debug/*.apk

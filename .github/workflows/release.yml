@@ -34,9 +34,9 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.PLENTY_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
         run: |
-          ./gradlew --no-daemon :app:assembleFossRelease
+          ./gradlew --no-daemon :app:assembleFossTalkRelease
           mkdir -p out
-          cp app/build/outputs/apk/foss/release/*.apk "out/plenty-talk-${GITHUB_REF_NAME#v}.apk"
+          cp app/build/outputs/apk/fossTalk/release/*.apk "out/plenty-talk-${GITHUB_REF_NAME#v}.apk"
           # check it's signed with the Plenty key (fingerprint in the README)
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
           "$APKSIGNER" verify --print-certs out/*.apk | grep -i "SHA-256"

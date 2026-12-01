@@ -133,7 +133,7 @@ class HomeAdapter(
 
             val (title, detail, time, photo, needsYou, missed) = when (item) {
                 is HomeItem.Call -> RowData(item.title, item.detail, item.time, item.call.photoUri, item.needsYou, item.call.type == android.provider.CallLog.Calls.MISSED_TYPE)
-                is HomeItem.Text -> RowData(item.title, item.detail, item.time, item.conversation.photoUri, item.needsYou, false)
+                is HomeItem.Text -> RowData(item.title, item.detail, item.time, item.text.photoUri, item.needsYou, false)
                 else -> return
             }
 

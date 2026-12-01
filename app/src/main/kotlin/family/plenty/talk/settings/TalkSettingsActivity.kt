@@ -12,6 +12,7 @@ import family.plenty.settings.ConnectPage
 import family.plenty.settings.PlentySettingsScreen
 import family.plenty.talk.TalkSync
 import family.plenty.talk.TalkBackup
+import family.plenty.talk.texting.Texting
 import org.fossify.commons.models.contacts.ContactSource
 import family.plenty.settings.SettingsPage
 import family.plenty.settings.SettingsRow
@@ -50,21 +51,6 @@ import org.fossify.contacts.extensions.scheduleNextAutomaticBackup
 import org.fossify.contacts.extensions.showImportContactsDialog
 import org.fossify.contacts.extensions.tryImportContactsFromFile
 import org.fossify.contacts.helpers.VcfExporter
-import org.fossify.messages.activities.ManageBlockedKeywordsActivity
-import org.fossify.messages.dialogs.ExportMessagesDialog
-import org.fossify.messages.extensions.emptyMessagesRecycleBin
-import org.fossify.messages.extensions.messagesDB
-import org.fossify.messages.helpers.FILE_SIZE_100_KB
-import org.fossify.messages.helpers.FILE_SIZE_1_MB
-import org.fossify.messages.helpers.FILE_SIZE_200_KB
-import org.fossify.messages.helpers.FILE_SIZE_2_MB
-import org.fossify.messages.helpers.FILE_SIZE_300_KB
-import org.fossify.messages.helpers.FILE_SIZE_600_KB
-import org.fossify.messages.helpers.FILE_SIZE_NONE
-import org.fossify.messages.helpers.LOCK_SCREEN_NOTHING
-import org.fossify.messages.helpers.LOCK_SCREEN_SENDER
-import org.fossify.messages.helpers.LOCK_SCREEN_SENDER_MESSAGE
-import org.fossify.messages.helpers.MessagesImporter
 import org.fossify.phone.BuildConfig
 import org.fossify.phone.R
 import org.fossify.phone.activities.ManageSpeedDialActivity
@@ -77,7 +63,6 @@ import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.models.RecentCall
 import java.io.OutputStream
 import org.fossify.contacts.extensions.config as contactsConfig
-import org.fossify.messages.extensions.config as messagesConfig
 import org.fossify.phone.extensions.config as phoneConfig
 
 /**
@@ -86,9 +71,7 @@ import org.fossify.phone.extensions.config as phoneConfig
  */
 class TalkSettingsActivity : SimpleActivity() {
     private lateinit var screen: PlentySettingsScreen
-    private var binCount = 0
     private var sources: List<ContactSource>? = null
-    private var exportMessagesDialog: ExportMessagesDialog? = null
     private var ignoredExportContactSources = HashSet<String>()
 
     private val importCalls = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -107,14 +90,13 @@ class TalkSettingsActivity : SimpleActivity() {
 
     private val importMessages = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            MessagesImporter(this).importMessages(uri)
+            Texting.importFrom(this, uri)
         }
     }
 
     private val exportMessages = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
-            toast(org.fossify.commons.R.string.exporting)
-            exportMessagesDialog?.exportMessages(uri)
+            Texting.exportTo(this, uri)
         }
     }
 
@@ -138,11 +120,7 @@ class TalkSettingsActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         ensureBackgroundThread {
-            binCount = try {
-                messagesDB.getArchivedCount()
-            } catch (_: Exception) {
-                0
-            }
+            Texting.refreshCounts(this)
         }
         screen.onResume()
         ContactsHelper(this).getContactSources {
@@ -155,7 +133,6 @@ class TalkSettingsActivity : SimpleActivity() {
         PlentySettingsScreen.MAIN -> main()
         HOME -> home()
         CALLS -> calls()
-        MESSAGES -> messages()
         CONTACTS -> contacts()
         LANGUAGE -> language()
         BLOCKING -> blocking()
@@ -169,8 +146,7 @@ class TalkSettingsActivity : SimpleActivity() {
             kinds = listOf(
                 TalkSync.CONTACTS to s(R.string.ts_sync_contacts),
                 TalkSync.CALLS to s(R.string.ts_sync_calls),
-                TalkSync.MESSAGES to s(R.string.ts_sync_texts),
-            ),
+            ) + (if (Texting.available) listOf(TalkSync.MESSAGES to s(R.string.ts_sync_texts)) else emptyList()),
             syncNow = {
                 toast(org.fossify.commons.R.string.plenty_connect_syncing)
                 TalkSync.maybeSync(this, force = true) { problem ->
@@ -184,7 +160,7 @@ class TalkSettingsActivity : SimpleActivity() {
         )
         SharedPages.MAKE_IT_YOURS -> SharedPages.makeItYours(this)
         SharedPages.ACCESSIBILITY -> SharedPages.accessibility(this)
-        else -> null
+        else -> Texting.page(this, id) { screen.draw() }
     }
 
     private fun s(id: Int) = getString(id)
@@ -197,7 +173,7 @@ class TalkSettingsActivity : SimpleActivity() {
                 null, listOf(
                     SettingsRow.Page(s(R.string.ts_home_tabs), org.fossify.commons.R.drawable.plenty_ic_home, HOME),
                     SettingsRow.Page(s(R.string.ts_calls), org.fossify.commons.R.drawable.plenty_ic_call, CALLS),
-                    SettingsRow.Page(s(R.string.ts_messages), org.fossify.commons.R.drawable.plenty_ic_message, MESSAGES),
+                ) + Texting.mainRows(this) + listOf(
                     SettingsRow.Page(s(R.string.ts_contacts), org.fossify.commons.R.drawable.plenty_ic_person, CONTACTS),
                 )
             ),
@@ -247,7 +223,7 @@ class TalkSettingsActivity : SimpleActivity() {
                 SettingsSection(
                     s(R.string.ts_tabs_label), listOf(
                         tabToggle(R.string.ts_show_calls_tab, TalkTab.CALLS),
-                        tabToggle(R.string.ts_show_messages_tab, TalkTab.MESSAGES),
+                    ) + (if (Texting.available) listOf(tabToggle(R.string.ts_show_messages_tab, TalkTab.MESSAGES)) else emptyList()) + listOf(
                         tabToggle(R.string.ts_show_contacts_tab, TalkTab.CONTACTS),
                         SettingsRow.Note(s(R.string.ts_tabs_info)),
                         SettingsRow.Choice(
@@ -317,74 +293,6 @@ class TalkSettingsActivity : SimpleActivity() {
         )
     }
 
-    // ------------------------------------------------------------------ Messages
-
-    private fun messages(): SettingsPage {
-        val mc = messagesConfig
-        val limits = listOf(
-            FILE_SIZE_NONE to org.fossify.messages.R.string.mms_file_size_limit_none,
-            FILE_SIZE_2_MB to org.fossify.messages.R.string.mms_file_size_limit_2mb,
-            FILE_SIZE_1_MB to org.fossify.messages.R.string.mms_file_size_limit_1mb,
-            FILE_SIZE_600_KB to org.fossify.messages.R.string.mms_file_size_limit_600kb,
-            FILE_SIZE_300_KB to org.fossify.messages.R.string.mms_file_size_limit_300kb,
-            FILE_SIZE_200_KB to org.fossify.messages.R.string.mms_file_size_limit_200kb,
-            FILE_SIZE_100_KB to org.fossify.messages.R.string.mms_file_size_limit_100kb,
-        )
-        return SettingsPage(
-            MESSAGES, s(R.string.ts_messages), org.fossify.commons.R.drawable.plenty_ic_message, s(R.string.ts_messages_desc), listOf(
-                SettingsSection(
-                    s(R.string.ts_sending_label), listOf(
-                        SettingsRow.Toggle(s(R.string.ts_char_count), null, { mc.showCharacterCounter }, { mc.showCharacterCounter = it }),
-                        SettingsRow.Toggle(s(R.string.ts_simple_chars), s(R.string.ts_simple_chars_info), { mc.useSimpleCharacters }, { mc.useSimpleCharacters = it }),
-                        SettingsRow.Toggle(s(R.string.ts_enter_sends), null, { mc.sendOnEnter }, { mc.sendOnEnter = it }),
-                        SettingsRow.Toggle(s(R.string.ts_delivery_reports), s(R.string.ts_delivery_reports_info), { mc.enableDeliveryReports }, { mc.enableDeliveryReports = it }),
-                        SettingsRow.Toggle(s(R.string.ts_long_as_mms), s(R.string.ts_long_as_mms_info), { mc.sendLongMessageMMS }, { mc.sendLongMessageMMS = it }),
-                        SettingsRow.Toggle(s(R.string.ts_group_as_mms), s(R.string.ts_group_as_mms_info), { mc.sendGroupMessageMMS }, { mc.sendGroupMessageMMS = it }),
-                        SettingsRow.Choice(
-                            title = s(R.string.ts_mms_limit),
-                            info = s(R.string.ts_mms_limit_info),
-                            options = { limits.map { it.first to s(it.second) } },
-                            get = { mc.mmsFileSizeLimit },
-                            set = { mc.mmsFileSizeLimit = it },
-                        ),
-                    )
-                ),
-                SettingsSection(
-                    s(R.string.ts_archive_label), listOf(
-                        SettingsRow.Toggle(s(R.string.ts_keep_archived), s(R.string.ts_keep_archived_info), { mc.keepConversationsArchived }, { mc.keepConversationsArchived = it }),
-                        SettingsRow.Toggle(s(R.string.ts_recycle_bin), s(R.string.ts_recycle_bin_info), { mc.useRecycleBin }, { mc.useRecycleBin = it }),
-                        SettingsRow.Action(
-                            title = s(R.string.ts_empty_bin),
-                            value = { getString(R.string.ts_bin_count, binCount) },
-                            danger = true,
-                            visible = { mc.useRecycleBin },
-                        ) { emptyBin() },
-                    )
-                ),
-            )
-        )
-    }
-
-    private fun emptyBin() {
-        if (binCount == 0) {
-            toast(org.fossify.commons.R.string.recycle_bin_empty)
-            return
-        }
-        ConfirmationDialog(
-            activity = this,
-            message = "",
-            messageId = org.fossify.messages.R.string.empty_recycle_bin_messages_confirmation,
-            positive = org.fossify.commons.R.string.yes,
-            negative = org.fossify.commons.R.string.no
-        ) {
-            ensureBackgroundThread {
-                emptyMessagesRecycleBin()
-                binCount = 0
-                runOnUiThread { screen.draw() }
-            }
-        }
-    }
-
     // ------------------------------------------------------------------ Contacts
 
     private fun contacts(): SettingsPage {
@@ -438,10 +346,7 @@ class TalkSettingsActivity : SimpleActivity() {
                     SettingsRow.Action(s(R.string.ts_blocked_numbers), s(R.string.ts_blocked_numbers_info)) {
                         startActivity(Intent(this, ManageBlockedNumbersActivity::class.java))
                     },
-                    SettingsRow.Action(s(R.string.ts_blocked_words), s(R.string.ts_blocked_words_info)) {
-                        startActivity(Intent(this, ManageBlockedKeywordsActivity::class.java))
-                    },
-                )
+                ) + Texting.blockingRows(this)
             ),
         )
     )
@@ -449,26 +354,12 @@ class TalkSettingsActivity : SimpleActivity() {
     // ------------------------------------------------------------------ Privacy and security
 
     private fun privacy(): SettingsPage {
-        val mc = messagesConfig
         return SettingsPage(
             PRIVACY, s(R.string.ts_privacy), org.fossify.commons.R.drawable.plenty_ic_lock, s(R.string.ts_privacy_desc), listOf(
                 SettingsSection(
                     null, listOf(
                         SettingsRow.Toggle(s(R.string.ts_lock_app), s(R.string.ts_lock_app_info), { baseConfig.isAppPasswordProtectionOn }, { toggleAppLock() }),
-                        SettingsRow.Choice(
-                            title = s(R.string.ts_lock_screen),
-                            info = s(R.string.ts_lock_screen_info),
-                            options = {
-                                listOf(
-                                    LOCK_SCREEN_SENDER_MESSAGE to s(org.fossify.messages.R.string.sender_and_message),
-                                    LOCK_SCREEN_SENDER to s(org.fossify.messages.R.string.sender_only),
-                                    LOCK_SCREEN_NOTHING to s(org.fossify.commons.R.string.nothing),
-                                )
-                            },
-                            get = { mc.lockScreenVisibilitySetting },
-                            set = { mc.lockScreenVisibilitySetting = it },
-                        ),
-                    )
+                    ) + Texting.privacyRows(this)
                 ),
             )
         )
@@ -632,16 +523,13 @@ class TalkSettingsActivity : SimpleActivity() {
                         },
                     )
                 ),
-                SettingsSection(
-                    s(R.string.ts_messages_data_label), listOf(
-                        SettingsRow.Action(s(R.string.ts_export_messages), s(R.string.ts_export_messages_info)) {
-                            exportMessagesDialog = ExportMessagesDialog(this) { name -> exportMessages.launch("$name.json") }
-                        },
-                        SettingsRow.Action(s(R.string.ts_import_messages)) {
-                            importMessages.launch(arrayOf("application/json", "application/xml", "text/xml", "application/octet-stream"))
-                        },
-                    )
+            ) + listOfNotNull(
+                Texting.dataSection(
+                    this,
+                    launchExport = { name -> exportMessages.launch(name) },
+                    launchImport = { importMessages.launch(arrayOf("application/json", "application/xml", "text/xml", "application/octet-stream")) },
                 ),
+            ) + listOf(
                 SettingsSection(
                     s(R.string.ts_contacts_data_label), listOf(
                         SettingsRow.Action(s(R.string.ts_export_contacts)) { tryExportContacts() },
