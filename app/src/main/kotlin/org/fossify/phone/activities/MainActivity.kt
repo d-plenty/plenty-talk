@@ -143,6 +143,13 @@ class MainActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Plenty Talk and Plenty Contacts: once, how to make this the app that opens contact cards (Android has no
+        // default contacts app setting). Talk only offers it once it's the phone app, so the two don't pile up.
+        if (!waitingForWelcome && family.plenty.welcome.PlentyWelcome.done(this) &&
+            (family.plenty.talk.Flavour.NAME == "contacts" || (family.plenty.talk.Flavour.NAME == "talk" && isDefaultDialer()))
+        ) {
+            family.plenty.ui.DefaultAppGuide.offerOnce(this, family.plenty.ui.DefaultAppGuide.CONTACTS)
+        }
         if (waitingForWelcome && family.plenty.welcome.PlentyWelcome.done(this)) {
             waitingForWelcome = false
             firstChecks()
