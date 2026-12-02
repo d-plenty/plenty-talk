@@ -35,6 +35,10 @@ import org.fossify.commons.extensions.getFileOutputStream
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toFileDirItem
 import org.fossify.commons.extensions.toast
+import org.fossify.commons.extensions.getMyContactsCursor
+import org.fossify.commons.extensions.getPhoneNumberTypeText
+import family.plenty.ui.PlentyDialogs
+import family.plenty.ui.showPlenty
 import org.fossify.commons.helpers.ContactsHelper
 import org.fossify.commons.helpers.ON_CLICK_CALL_CONTACT
 import org.fossify.commons.helpers.ON_CLICK_VIEW_CONTACT
@@ -56,7 +60,6 @@ import org.fossify.contacts.extensions.tryImportContactsFromFile
 import org.fossify.contacts.helpers.VcfExporter
 import org.fossify.phone.BuildConfig
 import org.fossify.phone.R
-import org.fossify.phone.activities.ManageSpeedDialActivity
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.dialogs.ExportCallHistoryDialog
 import org.fossify.phone.dialogs.FilterContactSourcesDialog
@@ -172,6 +175,7 @@ class TalkSettingsActivity : SimpleActivity() {
         ABOUT -> about()
         ACCOUNTS -> accounts()
         BACKUPS -> backups()
+        SPEED_DIAL -> speedDial()
         ConnectPage.ID -> ConnectPage.page(
             activity = this,
             kinds = listOf(
@@ -192,6 +196,76 @@ class TalkSettingsActivity : SimpleActivity() {
     }
 
     private fun s(id: Int) = getString(id)
+
+    // ------------------------------------------------------------------ speed dial
+
+    /** Hold 1 to 9 on the dial pad to call someone. */
+    private fun speedDial(): SettingsPage {
+        val pc = phoneConfig
+        val values = pc.getSpeedDialValues().sortedBy { it.id }
+        fun save(change: (org.fossify.phone.models.SpeedDial) -> Unit, key: Int) {
+            val all = phoneConfig.getSpeedDialValues()
+            all.firstOrNull { it.id == key }?.let(change)
+            phoneConfig.speedDial = com.google.gson.Gson().toJson(all)
+            screen.draw()
+        }
+        fun set(key: Int, name: String, number: String, type: Int?, label: String?) = save({ it.displayName = name; it.number = number; it.type = type; it.label = label }, key)
+        val rows = values.filter { it.id in 1..9 }.map { d ->
+            SettingsRow.Action(
+                title = s(R.string.ts_speed_dial_key, d.id),
+                value = { if (d.isValid()) d.getName(this).ifEmpty { d.number } else s(R.string.ts_speed_dial_none) },
+            ) { a ->
+                val choices = arrayListOf(s(R.string.ts_speed_dial_pick), s(R.string.ts_speed_dial_type))
+                if (d.isValid()) choices.add(s(R.string.ts_speed_dial_clear))
+                androidx.appcompat.app.AlertDialog.Builder(a).setTitle(s(R.string.ts_speed_dial_key, d.id))
+                    .setItems(choices.toTypedArray()) { _, which ->
+                        when (which) {
+                            0 -> pickSpeedDialContact { name, number, type, label -> set(d.id, name, number, type, label) }
+                            1 -> PlentyDialogs.ask(a, s(R.string.ts_speed_dial_type), s(R.string.ts_block_hint), initial = if (d.displayName.isEmpty()) d.number else "") { n ->
+                                set(d.id, "", n, null, null)
+                            }
+                            else -> set(d.id, "", "", null, null)
+                        }
+                    }.setNegativeButton(org.fossify.commons.R.string.cancel, null).showPlenty(a)
+            }
+        }
+        return SettingsPage(SPEED_DIAL, s(R.string.ts_speed_dial), org.fossify.commons.R.drawable.plenty_ic_call, s(R.string.ts_speed_dial_info), listOf(SettingsSection(null, rows)))
+    }
+
+    /** Picks a contact (and which of their numbers) for speed dial. */
+    private fun pickSpeedDialContact(done: (name: String, number: String, type: Int?, label: String?) -> Unit) {
+        toast(org.fossify.commons.R.string.loading)
+        org.fossify.commons.helpers.ContactsHelper(this).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
+            ensureBackgroundThread {
+                val all = ArrayList(contacts)
+                try {
+                    val cursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+                    all.addAll(org.fossify.commons.helpers.MyContactsContentProvider.getContacts(this, cursor))
+                } catch (_: Exception) {
+                    // private contacts are optional here
+                }
+                all.sort()
+                runOnUiThread {
+                    if (isDestroyed) return@runOnUiThread
+                    if (all.isEmpty()) {
+                        toast(org.fossify.commons.R.string.no_contacts_found)
+                        return@runOnUiThread
+                    }
+                    org.fossify.phone.dialogs.SelectContactDialog(this, all) { c ->
+                        val numbers = c.phoneNumbers
+                        if (numbers.size <= 1) {
+                            numbers.firstOrNull()?.let { done(c.getNameToDisplay(), it.value, null, null) }
+                        } else {
+                            val labels = numbers.map { "${it.value} (${getPhoneNumberTypeText(it.type, it.label)})" }.toTypedArray()
+                            androidx.appcompat.app.AlertDialog.Builder(this).setTitle(c.getNameToDisplay())
+                                .setItems(labels) { _, i -> numbers[i].let { done(c.getNameToDisplay(), it.value, it.type, it.label) } }
+                                .showPlenty(this)
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     // ------------------------------------------------------------------ main
 
@@ -314,7 +388,8 @@ class TalkSettingsActivity : SimpleActivity() {
                 ),
                 SettingsSection(
                     s(R.string.ts_dialpad_label), listOf(
-                        SettingsRow.Action(s(R.string.ts_speed_dial), s(R.string.ts_speed_dial_info)) { startActivity(Intent(this, ManageSpeedDialActivity::class.java)) },
+                        SettingsRow.Page(s(R.string.ts_speed_dial), org.fossify.commons.R.drawable.plenty_ic_call, SPEED_DIAL,
+                            summary = { pc.getSpeedDialValues().count { it.isValid() }.takeIf { it > 0 }?.toString() }),
                         SettingsRow.Toggle(s(R.string.ts_open_dialpad), null, { pc.openDialPadAtLaunch }, { pc.openDialPadAtLaunch = it }),
                         SettingsRow.Toggle(s(R.string.ts_hide_dialpad_numbers), s(R.string.ts_hide_dialpad_numbers_info), { pc.hideDialpadNumbers }, { pc.hideDialpadNumbers = it }),
                         SettingsRow.Toggle(s(R.string.ts_dialpad_vibrate), null, { pc.dialpadVibration }, { pc.dialpadVibration = it }),
@@ -766,6 +841,7 @@ class TalkSettingsActivity : SimpleActivity() {
         const val ABOUT = "about"
         const val ACCOUNTS = "accounts"
         const val BACKUPS = "backups"
+        const val SPEED_DIAL = "speed_dial"
         private const val DAVX_TYPE = "bitfire.at.davdroid"
         private const val DAVX_PACKAGE = "at.bitfire.davdroid"
         private const val REPO = "https://github.com/d-plenty/plenty-talk"
