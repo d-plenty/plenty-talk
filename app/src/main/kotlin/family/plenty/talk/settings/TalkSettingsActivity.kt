@@ -196,6 +196,7 @@ class TalkSettingsActivity : SimpleActivity() {
     }
 
     private fun s(id: Int) = getString(id)
+    private fun s(id: Int, vararg a: Any) = getString(id, *a)
 
     // ------------------------------------------------------------------ speed dial
 
