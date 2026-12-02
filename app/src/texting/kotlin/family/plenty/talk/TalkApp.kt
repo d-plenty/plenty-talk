@@ -11,6 +11,7 @@ class TalkApp : org.fossify.messages.App() {
         // Move your data (Settings > Your data)
         TalkData.register(this)
         family.plenty.talk.bin.CallBin.register()
+        TalkSync.setUp(this)
         family.plenty.bin.PlentyBin.otherBins.add(getString(org.fossify.phone.R.string.talk_deleted_texts) to { a -> family.plenty.talk.texting.Texting.openRecycleBin(a) })
     }
 }
