@@ -103,9 +103,6 @@
 
         <!-- Fossify's own settings screens: Plenty Talk has its own (TalkSettingsActivity), the same as every Plenty
              app. Taken out so they can't be opened at all, by this app or any other. -->
-        <activity android:name="org.fossify.phone.activities.SettingsActivity" tools:node="remove" />
-        <activity android:name="org.fossify.contacts.activities.SettingsActivity" tools:node="remove" />
-        <activity android:name="org.fossify.messages.activities.SettingsActivity" tools:node="remove" />
 
         <activity
             android:name="org.fossify.phone.activities.CallActivity"
