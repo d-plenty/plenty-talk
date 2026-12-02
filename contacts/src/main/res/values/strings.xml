@@ -58,12 +58,12 @@
     <string name="merge_duplicate_contacts">Merge duplicate contacts</string>
 
     <!-- Favorites -->
-    <string name="no_favorites">Seems like you haven\'t added any favorite contacts yet.</string>
-    <string name="toggle_favorite">Toggle favorite</string>
+    <string name="no_favorites">Seems like you haven\'t added any favourite contacts yet.</string>
+    <string name="toggle_favorite">Toggle favourite</string>
 
     <!-- Search -->
     <string name="search_contacts">Search contacts</string>
-    <string name="search_favorites">Search favorites</string>
+    <string name="search_favorites">Search favourites</string>
     <string name="search_groups">Search groups</string>
 
     <!-- Export / Import -->
@@ -88,7 +88,7 @@
     <string name="addresses">Addresses</string>
     <string name="structured_addresses">Structured addresses (edit mode)</string>
     <string name="events">Events (birthdays, anniversaries)</string>
-    <string name="organization">Organization</string>
+    <string name="organization">Organisation</string>
     <string name="websites">Websites</string>
     <string name="groups">Groups</string>
     <string name="contact_source">Contact source</string>
