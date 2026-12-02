@@ -296,8 +296,8 @@ class TalkSettingsActivity : SimpleActivity() {
             syncRows = listOf(
                 SettingsRow.Page(s(R.string.ts_accounts), org.fossify.commons.R.drawable.plenty_ic_person, ACCOUNTS),
                 SettingsRow.Page(s(R.string.tb_backups), org.fossify.commons.R.drawable.plenty_ic_backup, BACKUPS),
-                SettingsRow.Page(s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, DATA),
             ),
+            dataPage = DATA,
             helpUrl = "$REPO#readme",
             aboutPage = ABOUT,
         )
@@ -615,6 +615,7 @@ class TalkSettingsActivity : SimpleActivity() {
         val cc = contactsConfig
         return SettingsPage(
             DATA, s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, s(R.string.ts_data_desc), listOf(
+                family.plenty.settings.SharedPages.moveSection(this),
                 SettingsSection(
                     s(R.string.ts_calls_data_label), listOf(
                         SettingsRow.Action(s(R.string.ts_export_calls), visible = { Flavour.calls }) {
