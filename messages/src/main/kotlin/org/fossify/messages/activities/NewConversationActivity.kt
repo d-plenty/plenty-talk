@@ -1,6 +1,7 @@
 package org.fossify.messages.activities
 
 import android.content.Intent
+import org.fossify.commons.extensions.getProperAccentText
 import android.net.Uri
 import android.os.Bundle
 import android.view.WindowManager
@@ -80,9 +81,9 @@ class NewConversationActivity : SimpleActivity() {
     override fun onResume() {
         super.onResume()
         setupTopAppBar(binding.newConversationAppbar, NavigationIcon.Arrow)
-        binding.noContactsPlaceholder2.setTextColor(getProperPrimaryColor())
+        binding.noContactsPlaceholder2.setTextColor(getProperAccentText())
         binding.noContactsPlaceholder2.underlineText()
-        binding.suggestionsLabel.setTextColor(getProperPrimaryColor())
+        binding.suggestionsLabel.setTextColor(getProperAccentText())
     }
 
     private fun initContacts() {

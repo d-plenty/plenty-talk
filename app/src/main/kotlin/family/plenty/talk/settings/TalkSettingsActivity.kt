@@ -23,7 +23,9 @@ import family.plenty.talk.TalkTab
 import family.plenty.talk.talkConfig
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import org.fossify.commons.activities.ManageBlockedNumbersActivity
+import org.fossify.commons.extensions.addBlockedNumber
+import org.fossify.commons.extensions.deleteBlockedNumber
+import org.fossify.commons.extensions.getBlockedNumbers
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.SecurityDialog
 import org.fossify.commons.extensions.baseConfig
@@ -74,15 +76,30 @@ class TalkSettingsActivity : SimpleActivity() {
     private var sources: List<ContactSource>? = null
     private var ignoredExportContactSources = HashSet<String>()
 
+    /** The password the next exported file is locked with (asked before picking where it goes), or null. */
+    private var exportPassword: CharArray? = null
+
+    /** Asks about a password, then picks where the file goes (named ….locked when it has one). */
+    private fun exportWithPassword(name: String, launch: (String) -> Unit) {
+        family.plenty.share.PlentyProtect.askPassword(this) { pw ->
+            exportPassword = pw
+            launch(if (pw != null) name + family.plenty.share.PlentyProtect.SUFFIX else name)
+        }
+    }
+
     private val importCalls = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            toast(org.fossify.commons.R.string.importing)
-            importCallHistory(uri)
+            family.plenty.share.PlentyProtect.prepareImport(this, uri) {
+                toast(org.fossify.commons.R.string.importing)
+                importCallHistory(uri)
+            }
         }
     }
 
     private val exportCalls = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
+            family.plenty.share.PlentyProtect.expect(uri, exportPassword)
+            exportPassword = null
             toast(org.fossify.commons.R.string.exporting)
             RecentsHelper(this).getRecentCalls(queryLimit = Int.MAX_VALUE) { recents -> exportCallHistory(recents, uri) }
         }
@@ -90,12 +107,14 @@ class TalkSettingsActivity : SimpleActivity() {
 
     private val importMessages = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            Texting.importFrom(this, uri)
+            family.plenty.share.PlentyProtect.prepareImport(this, uri) { Texting.importFrom(this, uri) }
         }
     }
 
     private val exportMessages = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
+            family.plenty.share.PlentyProtect.expect(uri, exportPassword)
+            exportPassword = null
             Texting.exportTo(this, uri)
         }
     }
@@ -277,9 +296,17 @@ class TalkSettingsActivity : SimpleActivity() {
                         SettingsRow.Toggle(s(R.string.ts_full_screen_calls), s(R.string.ts_full_screen_calls_info), { pc.alwaysShowFullscreen }, { pc.alwaysShowFullscreen = it }),
                         SettingsRow.Action(s(R.string.ts_calling_accounts), visible = { canLaunchAccountsConfiguration() }) { launchAccountsConfiguration() },
                         SettingsRow.Action(s(R.string.ts_clear_calls), s(R.string.ts_clear_calls_info), danger = true) {
-                            val text = "${getString(R.string.clear_history_confirmation)}\n\n${getString(R.string.cannot_be_undone)}"
-                            org.fossify.commons.dialogs.ConfirmationDialog(this, text) {
-                                RecentsHelper(this).removeAllRecentCalls(this) { runOnUiThread { toast(R.string.ts_calls_cleared) } }
+                            org.fossify.commons.dialogs.ConfirmationDialog(this, getString(R.string.ts_clear_calls_sure, family.plenty.bin.PlentyBin.DAYS)) {
+                                // the whole history goes to the recycle bin as one entry first, so it can come back
+                                RecentsHelper(this).getRecentCalls(queryLimit = Int.MAX_VALUE) { calls ->
+                                    family.plenty.talk.bin.CallBin.keepAll(this, calls)
+                                    RecentsHelper(this).removeAllRecentCalls(this) {
+                                        runOnUiThread {
+                                            toast(R.string.ts_calls_cleared)
+                                            family.plenty.bin.PlentyBin.tellIfPending(this)
+                                        }
+                                    }
+                                }
                             }
                         },
                     )
@@ -327,17 +354,57 @@ class TalkSettingsActivity : SimpleActivity() {
 
     // ------------------------------------------------------------------ Blocking
 
-    private fun blocking() = SettingsPage(
-        BLOCKING, s(R.string.ts_blocking), org.fossify.commons.R.drawable.plenty_ic_block, s(R.string.ts_blocking_desc), listOf(
-            SettingsSection(
-                null, listOf(
-                    SettingsRow.Action(s(R.string.ts_blocked_numbers), s(R.string.ts_blocked_numbers_info)) {
-                        startActivity(Intent(this, ManageBlockedNumbersActivity::class.java))
-                    },
-                ) + Texting.blockingRows(this)
-            ),
+    /** Blocked numbers come from Android's own list (shared by every app), read in the background. */
+    private var blocked: List<org.fossify.commons.models.BlockedNumber>? = null
+
+    private fun loadBlocked() {
+        org.fossify.commons.helpers.ensureBackgroundThread {
+            val list = try {
+                getBlockedNumbers()
+            } catch (_: Exception) {
+                arrayListOf()
+            }
+            runOnUiThread {
+                blocked = list
+                if (!isDestroyed) screen.draw()
+            }
+        }
+    }
+
+    private fun blocking(): SettingsPage {
+        val list = blocked ?: emptyList<org.fossify.commons.models.BlockedNumber>().also { loadBlocked() }
+        val canBlock = isDefaultDialer() || Texting.isDefaultTexting(this)
+        return SettingsPage(
+            BLOCKING, s(R.string.ts_blocking), org.fossify.commons.R.drawable.plenty_ic_block, s(R.string.ts_blocking_desc), listOfNotNull(
+                SettingsSection(
+                    s(R.string.ts_blocked_numbers), listOf<SettingsRow>(
+                        SettingsRow.Note(s(R.string.ts_blocked_need_default)).takeIf { !canBlock } ?: SettingsRow.Action(
+                            s(R.string.ts_block_number), s(R.string.ts_blocked_numbers_info), icon = org.fossify.commons.R.drawable.plenty_ic_block,
+                        ) { a ->
+                            family.plenty.ui.PlentyDialogs.ask(a, s(R.string.ts_block_number), s(R.string.ts_block_hint)) { number ->
+                                org.fossify.commons.helpers.ensureBackgroundThread {
+                                    addBlockedNumber(number)
+                                    runOnUiThread { loadBlocked() }
+                                }
+                            }
+                        },
+                        SettingsRow.Toggle(s(R.string.ts_block_unknown), s(R.string.ts_block_unknown_info), { baseConfig.blockUnknownNumbers }, { baseConfig.blockUnknownNumbers = it }, visible = { canBlock }),
+                        SettingsRow.Toggle(s(R.string.ts_block_hidden), s(R.string.ts_block_hidden_info), { baseConfig.blockHiddenNumbers }, { baseConfig.blockHiddenNumbers = it }, visible = { canBlock }),
+                    ) + list.map { b ->
+                        SettingsRow.Action(b.contactName?.let { "$it · ${b.number}" } ?: b.number, value = { s(R.string.ts_unblock) }) { a ->
+                            family.plenty.ui.PlentyDialogs.show(a, s(R.string.ts_unblock), getString(R.string.ts_unblock_sure, b.number), s(R.string.ts_unblock), {
+                                org.fossify.commons.helpers.ensureBackgroundThread {
+                                    deleteBlockedNumber(b.number)
+                                    runOnUiThread { loadBlocked() }
+                                }
+                            }, s(org.fossify.commons.R.string.cancel))
+                        }
+                    }
+                ),
+                Texting.blockingSection(this) { screen.draw() },
+            )
         )
-    )
+    }
 
     // ------------------------------------------------------------------ Privacy and security
 
@@ -473,7 +540,7 @@ class TalkSettingsActivity : SimpleActivity() {
                 SettingsSection(
                     s(R.string.ts_calls_data_label), listOf(
                         SettingsRow.Action(s(R.string.ts_export_calls), visible = { Flavour.calls }) {
-                            ExportCallHistoryDialog(this) { name -> exportCalls.launch("$name.json") }
+                            ExportCallHistoryDialog(this) { name -> exportWithPassword("$name.json") { exportCalls.launch(it) } }
                         },
                         SettingsRow.Action(s(R.string.ts_import_calls), visible = { Flavour.calls }) {
                             importCalls.launch(arrayOf("application/json", "application/octet-stream"))
@@ -483,7 +550,7 @@ class TalkSettingsActivity : SimpleActivity() {
             ) + listOfNotNull(
                 Texting.dataSection(
                     this,
-                    launchExport = { name -> exportMessages.launch(name) },
+                    launchExport = { name -> exportWithPassword(name) { exportMessages.launch(it) } },
                     launchImport = { importMessages.launch(arrayOf("application/json", "application/xml", "text/xml", "application/octet-stream")) },
                 ),
             ) + listOf(
@@ -520,7 +587,7 @@ class TalkSettingsActivity : SimpleActivity() {
 
     private fun importCallHistory(uri: Uri) {
         try {
-            val json = contentResolver.openInputStream(uri)!!.use { it.bufferedReader().readText() }
+            val json = family.plenty.share.PlentyProtect.openInput(this, uri).use { it.bufferedReader().readText() }
             val calls = Json.decodeFromString<List<RecentCall>>(json)
             if (calls.isEmpty()) {
                 toast(org.fossify.commons.R.string.no_entries_for_importing)
@@ -544,7 +611,7 @@ class TalkSettingsActivity : SimpleActivity() {
             return
         }
         try {
-            contentResolver.openOutputStream(uri)!!.use { it.write(Json.encodeToString(recents).toByteArray()) }
+            family.plenty.share.PlentyProtect.openOutput(this, uri).use { it.write(Json.encodeToString(recents).toByteArray()) }
             toast(org.fossify.commons.R.string.exporting_successful)
         } catch (e: Exception) {
             showErrorToast(e)
@@ -579,9 +646,9 @@ class TalkSettingsActivity : SimpleActivity() {
         if (isQPlus()) {
             ExportContactsDialog(this, cc.lastExportPath, true) { file, ignoredSources ->
                 ignoredExportContactSources = ignoredSources
-                Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                    type = "text/x-vcard"
-                    putExtra(Intent.EXTRA_TITLE, file.name)
+                exportWithPassword(file.name) { name -> Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    type = if (name.endsWith(family.plenty.share.PlentyProtect.SUFFIX)) "application/octet-stream" else "text/x-vcard"
+                    putExtra(Intent.EXTRA_TITLE, name)
                     addCategory(Intent.CATEGORY_OPENABLE)
                     try {
                         startActivityForResult(this, PICK_EXPORT_FILE_INTENT)
@@ -589,7 +656,7 @@ class TalkSettingsActivity : SimpleActivity() {
                         toast(org.fossify.commons.R.string.no_app_found)
                     } catch (e: Exception) {
                         showErrorToast(e)
-                    }
+                    } }
                 }
             }
         } else {
@@ -609,6 +676,11 @@ class TalkSettingsActivity : SimpleActivity() {
                 toast(org.fossify.commons.R.string.no_entries_for_exporting)
             } else {
                 VcfExporter().exportContacts(context = this, outputStream = outputStream, contacts = contacts, showExportingToast = true) { result ->
+                    // closing it is what writes a password-protected file
+                    try {
+                        outputStream?.close()
+                    } catch (_: Exception) {
+                    }
                     toast(
                         when (result) {
                             VcfExporter.ExportResult.EXPORT_OK -> org.fossify.commons.R.string.exporting_successful
@@ -634,10 +706,12 @@ class TalkSettingsActivity : SimpleActivity() {
             return
         }
         if (requestCode == PICK_IMPORT_SOURCE_INTENT) {
-            tryImportContactsFromFile(uri) {}
+            family.plenty.share.PlentyProtect.prepareImport(this, uri) { tryImportContactsFromFile(uri) {} }
         } else if (requestCode == PICK_EXPORT_FILE_INTENT) {
             try {
-                exportContactsTo(ignoredExportContactSources, contentResolver.openOutputStream(uri))
+                family.plenty.share.PlentyProtect.expect(uri, exportPassword)
+                exportPassword = null
+                exportContactsTo(ignoredExportContactSources, family.plenty.share.PlentyProtect.openOutput(this, uri))
             } catch (e: Exception) {
                 showErrorToast(e)
             }

@@ -153,7 +153,7 @@ class InsertOrEditContactActivity : SimpleActivity(), RefreshContactsListener {
             refreshContacts(getTabsMask())
         }
 
-        binding.selectContactLabel.setTextColor(getProperPrimaryColor())
+        binding.selectContactLabel.setTextColor(getProperAccentText())
         binding.newContactTmb.setImageDrawable(
             resources.getColoredDrawableWithColor(
                 org.fossify.commons.R.drawable.ic_add_person_vector,

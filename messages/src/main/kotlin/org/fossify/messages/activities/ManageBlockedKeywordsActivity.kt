@@ -1,6 +1,7 @@
 package org.fossify.messages.activities
 
 import android.content.ActivityNotFoundException
+import org.fossify.commons.extensions.getProperAccentText
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
@@ -48,7 +49,7 @@ class ManageBlockedKeywordsActivity : SimpleActivity(), RefreshRecyclerViewListe
 
         binding.manageBlockedKeywordsPlaceholder2.apply {
             underlineText()
-            setTextColor(getProperPrimaryColor())
+            setTextColor(getProperAccentText())
             setOnClickListener {
                 addOrEditBlockedKeyword()
             }

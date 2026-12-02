@@ -1,6 +1,7 @@
 package org.fossify.messages.activities
 
 import android.content.Intent
+import org.fossify.commons.extensions.getProperAccentText
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import org.fossify.commons.activities.ManageBlockedNumbersActivity
@@ -137,7 +138,7 @@ class SettingsActivity : SimpleActivity() {
             binding.settingsSecurityLabel,
             binding.settingsMigratingLabel
         ).forEach {
-            it.setTextColor(getProperPrimaryColor())
+            it.setTextColor(getProperAccentText())
         }
     }
 

@@ -99,7 +99,7 @@ class ExportMessagesDialog(
                         return@getMessagesToExport
                     }
                     val json = Json { encodeDefaults = true }
-                    activity.contentResolver.openOutputStream(uri)!!.buffered()
+                    family.plenty.share.PlentyProtect.openOutput(activity, uri).buffered()
                         .use { outputStream ->
                             json.encodeToStream(messagesToExport, outputStream)
                         }
