@@ -48,7 +48,7 @@ Plenty Talk puts your calls, texts and contacts together in one calm, private ap
 - **Contacts**: Every account in one list (this phone, DAVx⁵, Google and more), private contacts and groups.
 - **Recycle bin**: Deleted contacts (with their photos), calls and texts wait 30 days, in one bin shared with Plenty Phone, Messages and Contacts.
 - **Share by QR code**: Show a contact as a QR code any phone's camera can read; bigger things go over Wi-Fi, encrypted.
-- **Plenty Connect**: sync and back up with your household's own server, joined by scanning its QR code, over an encrypted link.
+- **Plenty Connect**: sync and back up with your household's own server, over an encrypted link. Scan its QR code once and every Plenty app on the phone joins; an app installed later says Welcome back and joins with a tap. Syncs every 15 minutes (or as often as you pick, for every Plenty app) and a few seconds after you change something. Family contacts the household keeps on the server show here in a Family group, and change both ways.
 - **Move your data**: back up to a folder you pick, or send it to another phone by QR code over Wi-Fi.
 - **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, date format, light, dark or true black, text size, contrast and more.
 - **Privacy and security**: App lock (fingerprint, PIN or pattern) and Hide from screenshots.
