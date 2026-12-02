@@ -145,16 +145,7 @@ class TalkPins(private val activity: SimpleActivity) {
         private const val SAVE_DELAY = 400L
 
         /** A small vCard (name, numbers, emails) that fits in a QR code. */
-        fun vCard(contact: Contact) = buildString {
-            fun esc(v: String) = v.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
-            append("BEGIN:VCARD\nVERSION:3.0\n")
-            append("N:${esc(contact.surname)};${esc(contact.firstName)};${esc(contact.middleName)};${esc(contact.prefix)};${esc(contact.suffix)}\n")
-            append("FN:${esc(contact.getNameToDisplay())}\n")
-            contact.phoneNumbers.forEach { append("TEL:${it.value}\n") }
-            contact.emails.forEach { append("EMAIL:${it.value}\n") }
-            if (contact.organization.company.isNotEmpty()) append("ORG:${esc(contact.organization.company)}\n")
-            append("END:VCARD")
-        }
+        fun vCard(contact: Contact) = family.plenty.share.PlentyVCard.compact(contact)
     }
 }
 

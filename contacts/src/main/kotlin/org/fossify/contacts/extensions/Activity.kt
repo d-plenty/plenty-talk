@@ -89,7 +89,14 @@ fun BaseSimpleActivity.shareContacts(contacts: ArrayList<Contact>) {
             showExportingToast = false
         ) {
             if (it == VcfExporter.ExportResult.EXPORT_OK) {
-                sharePathIntent(file.absolutePath, packageName)
+                // Plenty: one contact goes as a QR code any phone's camera can read (the full card, photo and all, by
+                // Bluetooth or another app); several go as the .vcf file
+                if (contacts.size == 1) {
+                    val shared = family.plenty.share.PlentyFileProvider.file(this, file.name).apply { writeBytes(file.readBytes()) }
+                    runOnUiThread { family.plenty.share.SendOnce(this, contacts.first().getNameToDisplay(), family.plenty.share.PlentyVCard.compact(contacts.first()), shared, "text/x-vcard") }
+                } else {
+                    sharePathIntent(file.absolutePath, packageName)
+                }
             } else {
                 showErrorToast("$it")
             }

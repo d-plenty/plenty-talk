@@ -1,5 +1,6 @@
 package family.plenty.talk.settings
 
+import family.plenty.ui.ask
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -507,6 +508,7 @@ class TalkSettingsActivity : SimpleActivity() {
                         }
                     },
                     SettingsRow.Toggle(s(R.string.tb_daily), s(R.string.tb_daily_info), { TalkBackup.daily(this) }, { TalkBackup.setDaily(this, it) }),
+                    family.plenty.share.PlentyBackupLock.row(this) { screen.draw() },
                 )
             ),
             SettingsSection(
