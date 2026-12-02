@@ -158,11 +158,13 @@ object TalkBackup {
 
     private fun saveToFolder(context: Context, tree: Uri, name: String, bytes: ByteArray) {
         val dir = DocumentFile.fromTreeUri(context, tree) ?: throw IllegalStateException(context.getString(org.fossify.phone.R.string.tb_folder_gone))
-        val file = dir.createFile("application/zip", name) ?: throw IllegalStateException(context.getString(org.fossify.phone.R.string.tb_folder_gone))
-        context.contentResolver.openOutputStream(file.uri)!!.use { it.write(bytes) }
+        // locked with the backup password, if one is set (Backups, Password for backups)
+        val (out, outName) = family.plenty.share.PlentyBackupLock.apply(context, bytes, name)
+        val file = dir.createFile(if (outName != name) "application/octet-stream" else "application/zip", outName) ?: throw IllegalStateException(context.getString(org.fossify.phone.R.string.tb_folder_gone))
+        context.contentResolver.openOutputStream(file.uri)!!.use { it.write(out) }
         // keep the newest few
         dir.listFiles()
-            .filter { it.name?.startsWith("plenty-" + family.plenty.connect.Connect.appKey(context) + "-") == true && it.name?.endsWith(".zip") == true }
+            .filter { it.name?.startsWith("plenty-" + family.plenty.connect.Connect.appKey(context) + "-") == true && (it.name?.endsWith(".zip") == true || it.name?.endsWith(".zip" + family.plenty.share.PlentyProtect.SUFFIX) == true) }
             .sortedByDescending { it.name }
             .drop(KEEP)
             .forEach {
