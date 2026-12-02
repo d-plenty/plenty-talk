@@ -213,6 +213,7 @@
         <provider
             android:name=".contentproviders.MyContactsContentProvider"
             android:authorities="${applicationId}.contactsprovider"
-            android:exported="true" />
+            android:exported="true"
+            android:permission="family.plenty.permission.FAMILY" />
     </application>
 </manifest>

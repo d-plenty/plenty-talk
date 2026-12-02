@@ -1,6 +1,7 @@
 package org.fossify.phone.activities
 
 import android.content.Intent
+import org.fossify.commons.extensions.getProperAccentText
 import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
@@ -125,7 +126,7 @@ class SettingsActivity : SimpleActivity() {
                 settingsDialpadSectionLabel,
                 settingsMigrationSectionLabel
             ).forEach {
-                it.setTextColor(getProperPrimaryColor())
+                it.setTextColor(getProperAccentText())
             }
         }
     }

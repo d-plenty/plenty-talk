@@ -74,7 +74,7 @@ class SettingsActivity : SimpleActivity() {
             binding.settingsBackupsLabel,
             binding.settingsMigratingLabel
         ).forEach {
-            it.setTextColor(getProperPrimaryColor())
+            it.setTextColor(getProperAccentText())
         }
     }
 

@@ -13,7 +13,6 @@ import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.activities.ArchivedConversationsActivity
-import org.fossify.messages.activities.ManageBlockedKeywordsActivity
 import org.fossify.messages.activities.RecycleBinConversationsActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.dialogs.ExportMessagesDialog
@@ -128,11 +127,32 @@ object Texting {
         SettingsRow.Page(activity.getString(R.string.ts_messages), org.fossify.commons.R.drawable.plenty_ic_message, MESSAGES_PAGE),
     )
 
-    fun blockingRows(activity: SimpleActivity): List<SettingsRow> = listOf(
-        SettingsRow.Action(activity.getString(R.string.ts_blocked_words), activity.getString(R.string.ts_blocked_words_info)) {
-            activity.startActivity(Intent(activity, ManageBlockedKeywordsActivity::class.java))
-        },
-    )
+    /** Texts with these words never show (they still arrive: Android has no way to turn a text away). */
+    fun blockingSection(activity: SimpleActivity, redraw: () -> Unit): SettingsSection {
+        val mc = activity.messagesConfig
+        val s = { id: Int -> activity.getString(id) }
+        return SettingsSection(
+            s(R.string.ts_blocked_words), listOf<SettingsRow>(
+                SettingsRow.Action(s(R.string.ts_block_word), s(R.string.ts_blocked_words_info), icon = org.fossify.commons.R.drawable.plenty_ic_block) { a ->
+                    family.plenty.ui.PlentyDialogs.ask(a, s(R.string.ts_block_word), s(R.string.ts_block_word_hint)) { w ->
+                        mc.addBlockedKeyword(w)
+                        redraw()
+                    }
+                },
+            ) + mc.blockedKeywords.sorted().map { w ->
+                SettingsRow.Action(w, value = { s(R.string.ts_unblock) }) {
+                    mc.removeBlockedKeyword(w)
+                    redraw()
+                }
+            }
+        )
+    }
+
+    fun isDefaultTexting(context: Context) = try {
+        android.provider.Telephony.Sms.getDefaultSmsPackage(context) == context.packageName
+    } catch (_: Exception) {
+        false
+    }
 
     fun privacyRows(activity: SimpleActivity): List<SettingsRow> {
         val mc = activity.messagesConfig

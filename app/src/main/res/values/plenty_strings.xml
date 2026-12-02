@@ -186,7 +186,7 @@
 
     <!-- Blocking -->
     <string name="ts_blocked_numbers">Blocked numbers</string>
-    <string name="ts_blocked_numbers_info">Calls and texts from these numbers are stopped. You can also block hidden and unknown numbers there.</string>
+    <string name="ts_blocked_numbers_info">Calls and texts from this number are stopped. Android keeps the list, so every app on the phone uses it.</string>
     <string name="ts_blocked_words">Blocked words</string>
     <string name="ts_blocked_words_info">Texts with any of these words are stopped. Handy for scam texts.</string>
 
@@ -264,4 +264,21 @@
     <string name="tl_data">Sync and your data</string>
     <string name="tl_help">Help</string>
     <string name="tl_texts">Texts</string>
+    <string name="ts_clear_calls_sure">Clear the whole call history? It goes to the recycle bin for %1$d days, so you can bring it back.</string>
+    <string name="ts_bin_all_calls">The whole call history</string>
+    <plurals name="ts_bin_calls">
+        <item quantity="one">%d call</item>
+        <item quantity="other">%d calls</item>
+    </plurals>
+    <string name="ts_block_number">Block a number</string>
+    <string name="ts_block_hint">The number, like 0412 345 678</string>
+    <string name="ts_unblock">Unblock</string>
+    <string name="ts_unblock_sure">Unblock %1$s? Calls and texts from it come through again.</string>
+    <string name="ts_blocked_need_default">Android only lets the default phone or texting app block numbers. Make this app the default to block numbers here.</string>
+    <string name="ts_block_word">Block a word</string>
+    <string name="ts_block_word_hint">A word or phrase</string>
+    <string name="ts_block_unknown">Block numbers not in contacts</string>
+    <string name="ts_block_unknown_info">Calls from numbers that aren\'t saved as a contact are stopped. Careful: that includes deliveries and the doctor\'s office.</string>
+    <string name="ts_block_hidden">Block hidden numbers</string>
+    <string name="ts_block_hidden_info">Calls with no number showing are stopped.</string>
 </resources>

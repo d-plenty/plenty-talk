@@ -34,6 +34,17 @@ object CallBin {
         }
     }
 
+    /** Clearing the whole call history: every call, as one entry in the bin. */
+    fun keepAll(context: Context, rows: List<RecentCall>) {
+        val calls = rows.flatMap { row -> listOf(row) + (row.groupedCalls ?: emptyList()).filter { it.id != row.id } }.distinctBy { it.id }
+        if (calls.isEmpty()) return
+        val a = JSONArray()
+        calls.forEach {
+            a.put(JSONObject().put("number", it.phoneNumber).put("type", it.type).put("date", it.startTS).put("duration", it.duration).put("name", it.name))
+        }
+        PlentyBin.put(context, KIND, context.getString(org.fossify.phone.R.string.ts_bin_all_calls), context.resources.getQuantityString(org.fossify.phone.R.plurals.ts_bin_calls, calls.size, calls.size), a.toString())
+    }
+
     @SuppressLint("MissingPermission")
     fun restore(context: Context, e: PlentyBin.Entry): Boolean {
         val a = JSONArray(e.data)
