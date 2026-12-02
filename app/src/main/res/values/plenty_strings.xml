@@ -281,4 +281,9 @@
     <string name="ts_block_unknown_info">Calls from numbers that aren\'t saved as a contact are stopped. Careful: that includes deliveries and the doctor\'s office.</string>
     <string name="ts_block_hidden">Block hidden numbers</string>
     <string name="ts_block_hidden_info">Calls with no number showing are stopped.</string>
+    <string name="ts_speed_dial_key">Hold %1$d</string>
+    <string name="ts_speed_dial_none">Not set</string>
+    <string name="ts_speed_dial_pick">Pick a contact</string>
+    <string name="ts_speed_dial_type">Type a number</string>
+    <string name="ts_speed_dial_clear">Clear</string>
 </resources>

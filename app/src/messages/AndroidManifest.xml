@@ -16,7 +16,6 @@
     <uses-permission android:name="android.telecom.action.CONFIGURE_PHONE_ACCOUNT" tools:node="remove" />
 
     <application>
-        <activity android:name="org.fossify.phone.activities.ManageSpeedDialActivity" tools:node="remove" />
         <activity android:name="org.fossify.phone.activities.ConferenceActivity" tools:node="remove" />
         <activity android:name="org.fossify.phone.activities.CallActivity" tools:node="remove" />
         <activity android:name="org.fossify.phone.activities.DialpadActivity" tools:node="remove" />
