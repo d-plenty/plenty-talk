@@ -39,6 +39,15 @@ object TalkSync {
     private const val MAX_TEXTS = 20000
     private val running = AtomicBoolean(false)
 
+    /** At start: background sync at the phone's interval, what to sync for "Welcome back", and forgetting on leaving. */
+    fun setUp(app: android.app.Application) {
+        family.plenty.connect.ConnectSync.register(app) { c, force, done -> maybeSync(c, force, done) }
+        family.plenty.connect.Connect.onLeft = { c -> family.plenty.connect.FamilyContacts.forget(c, Connect.client(c)) }
+        family.plenty.welcome.PlentyWelcome.connectKinds = listOf(CONTACTS to app.getString(org.fossify.phone.R.string.ts_sync_contacts)) +
+            (if (family.plenty.talk.Flavour.calls) listOf(CALLS to app.getString(org.fossify.phone.R.string.ts_sync_calls)) else emptyList()) +
+            (if (family.plenty.talk.texting.Texting.available) listOf(MESSAGES to app.getString(org.fossify.phone.R.string.ts_sync_texts)) else emptyList())
+    }
+
     /** Syncs in the background if it's been a while (or [force]). [done] gets a problem to show, or null. */
     fun maybeSync(context: Context, force: Boolean = false, done: ((String?) -> Unit)? = null) {
         val app = context.applicationContext
@@ -59,7 +68,18 @@ object TalkSync {
         ensureBackgroundThread {
             val problem = try {
                 val push = ConnectPush(app, client)
-                if (Connect.sends(app, CONTACTS) && app.hasPermission(PERMISSION_READ_CONTACTS)) push.push(CONTACTS, contacts(app))
+                if (Connect.sends(app, CONTACTS)) {
+                    // the household's family contacts, two ways, kept as private contacts in a Family group
+                    try {
+                        family.plenty.connect.FamilyContacts.sync(app, client)
+                    } catch (e: Exception) {
+                        if (e is family.plenty.connect.ConnectClient.ConnectException && e.code == "unreachable") throw e
+                    }
+                    if (app.hasPermission(PERMISSION_READ_CONTACTS)) {
+                        val family = family.plenty.connect.FamilyContacts.localIds(app)
+                        push.push(CONTACTS, contacts(app).filterKeys { it.toIntOrNull() !in family })
+                    }
+                }
                 if (family.plenty.talk.Flavour.calls && Connect.sends(app, CALLS) && app.hasPermission(PERMISSION_READ_CALL_LOG)) push.push(CALLS, calls(app))
                 if (family.plenty.talk.texting.Texting.available && Connect.sends(app, MESSAGES) && app.hasPermission(PERMISSION_READ_SMS)) push.push(MESSAGES, texts(app))
                 Connect.setLastSync(app, System.currentTimeMillis())
