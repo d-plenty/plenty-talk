@@ -455,24 +455,12 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
 
     private fun launchSettings() {
         hideKeyboard()
-        startActivity(Intent(applicationContext, SettingsActivity::class.java))
+        // Plenty: one settings screen for Talk, Phone, Messages and Contacts
+        startActivity(Intent().setClassName(packageName, "family.plenty.talk.settings.TalkSettingsActivity"))
     }
 
     private fun launchAbout() {
-        val licenses = LICENSE_JODA or LICENSE_GLIDE or LICENSE_GSON or LICENSE_INDICATOR_FAST_SCROLL or LICENSE_AUTOFITTEXTVIEW
-
-        val faqItems = arrayListOf(
-            FAQItem(R.string.contacts_faq_1_title, R.string.contacts_faq_1_text),
-            FAQItem(org.fossify.commons.R.string.faq_9_title_commons, org.fossify.commons.R.string.faq_9_text_commons)
-        )
-
-        if (resources.getBoolean(org.fossify.commons.R.bool.is_google_play_build)) {
-            faqItems.add(FAQItem(org.fossify.commons.R.string.faq_2_title_commons, org.fossify.commons.R.string.faq_2_text_commons))
-            faqItems.add(FAQItem(org.fossify.commons.R.string.faq_6_title_commons, org.fossify.commons.R.string.faq_6_text_commons))
-            faqItems.add(FAQItem(org.fossify.commons.R.string.faq_7_title_commons, org.fossify.commons.R.string.faq_7_text_commons))
-        }
-
-        startAboutActivity(R.string.app_name, licenses, (packageManager.getPackageInfo(packageName, 0).versionName ?: ""), faqItems, true)
+        startActivity(Intent().setClassName(packageName, "family.plenty.talk.settings.TalkSettingsActivity").putExtra(family.plenty.settings.PlentySettingsScreen.EXTRA_PAGE, "about"))
     }
 
     override fun refreshContacts(refreshTabsMask: Int) {
