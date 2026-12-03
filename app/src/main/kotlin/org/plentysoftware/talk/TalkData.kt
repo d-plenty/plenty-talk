@@ -22,6 +22,12 @@ object TalkData : PlentyDataSource {
     private var appLabel = "Plenty Talk"
     override val kind = "backup"
 
+    /** Where a backup's parts are unpacked (in the app's own cache) before each is brought in. */
+    const val IMPORT_DIR = "plenty-import"
+
+    /** The most one part of a backup can be (a bigger one isn't a Plenty Talk backup, and would run out of memory). */
+    private const val MAX_PART = 256L * 1024 * 1024
+
     fun register(context: Context) {
         appLabel = context.getString(R.string.app_launcher_name)
         org.plentysoftware.share.PlentyData.app = this
@@ -33,7 +39,7 @@ object TalkData : PlentyDataSource {
     }
 
     override fun import(context: Context, bytes: ByteArray, name: String?): String? {
-        val dir = File(context.cacheDir, "plenty-import").apply { deleteRecursively(); mkdirs() }
+        val dir = File(context.cacheDir, IMPORT_DIR).apply { deleteRecursively(); mkdirs() }
         val isZip = bytes.size > 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()
         val parts = ArrayList<File>()
         if (isZip) {
@@ -42,7 +48,19 @@ object TalkData : PlentyDataSource {
                     val entry = zip.nextEntry ?: break
                     val n = entry.name.substringAfterLast('/')
                     if (n in setOf("contacts.vcf", "calls.json", "texts.json")) {
-                        parts.add(File(dir, n).apply { writeBytes(zip.readBytes()) })
+                        val f = File(dir, n)
+                        f.outputStream().use { out ->
+                            val buf = ByteArray(64 * 1024)
+                            var total = 0L
+                            while (true) {
+                                val r = zip.read(buf)
+                                if (r < 0) break
+                                total += r
+                                if (total > MAX_PART) throw IllegalArgumentException(context.getString(R.string.talk_import_unknown))
+                                out.write(buf, 0, r)
+                            }
+                        }
+                        parts.add(f)
                     }
                 }
             }

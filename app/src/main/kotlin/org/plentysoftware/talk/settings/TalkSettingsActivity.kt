@@ -143,7 +143,9 @@ class TalkSettingsActivity : SimpleActivity() {
     }
 
     private fun importParts(paths: Array<String>) {
-        paths.map { java.io.File(it) }.filter { it.exists() }.forEach { file ->
+        // only what Move your data unpacked here (this page can be opened by other apps: they can't hand it a file)
+        val ours = java.io.File(cacheDir, TalkData.IMPORT_DIR).canonicalPath + java.io.File.separator
+        paths.map { java.io.File(it) }.filter { it.exists() && it.canonicalPath.startsWith(ours) }.forEach { file ->
             when (file.name) {
                 "contacts.vcf" -> showImportContactsDialog(file.absolutePath) {}
                 "calls.json" -> if (Flavour.calls) importCallHistory(Uri.fromFile(file))
@@ -700,7 +702,15 @@ class TalkSettingsActivity : SimpleActivity() {
 
     private fun importCallHistory(uri: Uri) {
         try {
-            val json = org.plentysoftware.share.PlentyProtect.openInput(this, uri).use { it.bufferedReader().readText() }
+            // a call history is a few megabytes at most: a huge file is the wrong file (and would run out of memory)
+            val json = org.plentysoftware.share.PlentyProtect.openInput(this, uri).use { input ->
+                val bytes = input.readNBytesCompat(MAX_IMPORT + 1)
+                if (bytes.size > MAX_IMPORT) {
+                    toast(org.fossify.commons.R.string.invalid_file_format)
+                    return
+                }
+                String(bytes, Charsets.UTF_8)
+            }
             val calls = Json.decodeFromString<List<RecentCall>>(json)
             if (calls.isEmpty()) {
                 toast(org.fossify.commons.R.string.no_entries_for_importing)
@@ -814,6 +824,10 @@ class TalkSettingsActivity : SimpleActivity() {
             screen.draw()
             return
         }
+        if (Texting.onDefaultAnswer(this, requestCode)) {
+            screen.draw()
+            return
+        }
         val uri = resultData?.data
         if (resultCode != Activity.RESULT_OK || uri == null) {
             return
@@ -884,5 +898,18 @@ class TalkSettingsActivity : SimpleActivity() {
         private const val REPO = "https://github.com/plentysoftware/plenty-talk"
         private const val PICK_IMPORT_SOURCE_INTENT = 1
         private const val PICK_EXPORT_FILE_INTENT = 2
+        private const val MAX_IMPORT = 64 * 1024 * 1024
+    }
+
+    /** Up to [limit] bytes of the stream (the whole of it if it's shorter). */
+    private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(64 * 1024)
+        while (out.size() < limit) {
+            val n = read(buf, 0, minOf(buf.size, limit - out.size()))
+            if (n < 0) break
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
     }
 }

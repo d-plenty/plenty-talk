@@ -142,6 +142,7 @@
             android:name=".activities.DialerActivity"
             android:configChanges="orientation"
             android:exported="true"
+            android:permission="android.permission.CALL_PHONE"
             android:label="@string/dialer"
             android:theme="@style/Theme.Transparent">
 

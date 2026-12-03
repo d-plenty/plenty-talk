@@ -149,6 +149,38 @@ object Texting {
         )
     }
 
+    /** What [askToBeDefault] asks with: the answer comes back to the settings page (see [onDefaultAnswer]). */
+    const val REQUEST_DEFAULT_TEXTS = 4702
+
+    /** Asks Android to make this the texting app (if it isn't already). */
+    fun askToBeDefault(activity: SimpleActivity) {
+        if (isDefaultTexting(activity)) return
+        val intent = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            val rm = activity.getSystemService(android.app.role.RoleManager::class.java)
+            if (rm?.isRoleAvailable(android.app.role.RoleManager.ROLE_SMS) == true) rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_SMS) else null
+        } else {
+            android.content.Intent(android.provider.Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
+                .putExtra(android.provider.Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, activity.packageName)
+        }
+        try {
+            if (intent != null) {
+                @Suppress("DEPRECATION")
+                activity.startActivityForResult(intent, REQUEST_DEFAULT_TEXTS)
+            } else {
+                activity.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+            }
+        } catch (_: Exception) {
+            org.plentysoftware.ui.DefaultAppGuide.afterAsking(activity, org.plentysoftware.ui.DefaultAppGuide.TEXTS)
+        }
+    }
+
+    /** Android's answer: if it said no, the steps (restricted settings on Android 13 and later). */
+    fun onDefaultAnswer(activity: SimpleActivity, requestCode: Int): Boolean {
+        if (requestCode != REQUEST_DEFAULT_TEXTS) return false
+        org.plentysoftware.ui.DefaultAppGuide.afterAsking(activity, org.plentysoftware.ui.DefaultAppGuide.TEXTS)
+        return true
+    }
+
     fun isDefaultTexting(context: Context) = try {
         android.provider.Telephony.Sms.getDefaultSmsPackage(context) == context.packageName
     } catch (_: Exception) {
@@ -206,6 +238,13 @@ object Texting {
         )
         return SettingsPage(
             MESSAGES_PAGE, s(R.string.ts_messages), org.fossify.commons.R.drawable.plenty_ic_message, s(R.string.ts_messages_desc), listOf(
+                SettingsSection(
+                    s(R.string.ts_default_label), listOf(
+                        SettingsRow.Action(s(R.string.ts_default_texts), s(R.string.ts_default_info), value = {
+                            s(if (isDefaultTexting(activity)) R.string.ts_default_yes else R.string.ts_default_no)
+                        }) { askToBeDefault(activity) },
+                    )
+                ),
                 SettingsSection(
                     s(R.string.ts_sending_label), listOf(
                         SettingsRow.Toggle(s(R.string.ts_char_count), null, { mc.showCharacterCounter }, { mc.showCharacterCounter = it }),

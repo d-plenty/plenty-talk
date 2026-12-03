@@ -1,7 +1,9 @@
 name: Screens
-# Opens the app on an Android emulator and goes through first open, every tab, and every settings page and
-# button, in light and dark, then the icon on the home screen. Screenshots and a report go to the ci-results
-# branch (folder "screens"). Runs on every push to main, or start it by hand.
+# Goes through every screen and button of all four apps (Talk, Phone, Messages and Contacts) on an Android emulator,
+# with the release build (R8 on, signed with a throwaway key), in light and dark, on a standard phone, a small phone
+# with big text, a phone turned sideways and a tablet. Runs on every push to main, or by hand.
+# Each one's screenshots and report go to the ci-results branch: screens/<app>-<setup>/, with a summary of them all
+# in screens/latest.md.
 on:
   workflow_dispatch:
   push:
@@ -12,9 +14,9 @@ concurrency:
 permissions:
   contents: write
 jobs:
-  screens:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -24,11 +26,51 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
-      - name: Build the app
+      - name: A key for this run
+        run: keytool -genkeypair -keystore "$RUNNER_TEMP/ci.jks" -alias ci -keyalg RSA -keysize 2048 -validity 30 -storepass cicicici -keypass cicicici -dname CN=PlentyCI
+      - name: Build the four release APKs
+        env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/ci.jks
+          SIGNING_STORE_PASSWORD: cicicici
+          SIGNING_KEY_ALIAS: ci
+          SIGNING_KEY_PASSWORD: cicicici
         run: |
           set -o pipefail
-          ./gradlew --no-daemon :app:assembleFossTalkDebug 2>&1 | tee build.log
-          cp "$(ls app/build/outputs/apk/fossTalk/debug/*.apk | head -1)" screens.apk
+          ./gradlew --no-daemon :app:assembleFossTalkRelease :app:assembleFossPhoneRelease :app:assembleFossMessagesRelease :app:assembleFossContactsRelease 2>&1 | tee build.log
+          mkdir -p apks
+          for f in talk phone messages contacts; do
+            F="$(tr '[:lower:]' '[:upper:]' <<< "${f:0:1}")${f:1}"
+            cp "$(ls app/build/outputs/apk/foss$F/release/*.apk | head -1)" "apks/$f.apk"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: screens-apks
+          path: apks/*.apk
+          retention-days: 3
+      - name: Save the build log if it failed
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash plenty-apps/tools/publish_ci_result.sh screens failure build.log
+
+  screens:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        app: [talk, phone, messages, contacts]
+        setup: [standard, small-big-text, sideways, tablet]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: screens-apks
+          path: apks
       - name: Let the emulator use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -43,11 +85,65 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: python3 plenty-apps/tools/screens.py screens.apk out 2>&1 | tee -a build.log
-      - name: Save the screenshots and report
+          script: |
+            bash tools/screens_setup.sh ${{ matrix.setup }} 2>&1 | tee -a build.log
+            python3 plenty-apps/tools/screens.py apks/${{ matrix.app }}.apk out 2>&1 | tee -a build.log
+      - name: Keep the result for the report
         if: always()
+        run: |
+          mkdir -p result
+          echo "${{ job.status }}" > result/status
+          cp build.log result/ 2>/dev/null || true
+          [ -f out/report.md ] && cp out/report.md result/ || true
+          [ -d out/shots ] && cp -r out/shots result/ || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: screens-${{ matrix.app }}-${{ matrix.setup }}
+          path: result
+          retention-days: 3
+
+  # one job saves them all, one after another (sixteen checks pushing to ci-results at once would trip over each other)
+  publish:
+    needs: screens
+    if: always() && needs.screens.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: screens-*-*
+          path: results
+      - name: Save the screenshots and reports
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          [ -f out/report.md ] && cp out/report.md report.md
-          bash plenty-apps/tools/publish_ci_result.sh screens "${{ job.status }}" build.log report.md out/shots
+          summary=summary.md
+          {
+            echo "Every app in every setup (release builds). Each one's report: screens/<app>-<setup>/report.md"
+            echo
+            echo "| App and setup | Check | Problems |"
+            echo "|---|---|---|"
+          } > "$summary"
+          failed=0
+          for d in results/screens-*; do
+            name="${d#results/screens-}"
+            status=$(cat "$d/status" 2>/dev/null || echo unknown)
+            problems=$(sed -n '/^## Problems/,/^## /p' "$d/report.md" 2>/dev/null | grep -c '^- ' || true)
+            [ -f "$d/report.md" ] || problems="no report"
+            echo "| $name | $status | $problems |" >> "$summary"
+            [ "$status" = success ] || failed=1
+            mkdir -p "pub/$name"
+            cp -r "$d"/. "pub/$name/"
+            bash plenty-apps/tools/publish_ci_result.sh "screens/$name" "$status" "pub/$name/build.log" "pub/$name/report.md" "pub/$name/shots" || failed=1
+          done
+          cp "$summary" report.md
+          echo "Screens summary" > summary.log
+          # the old single check's screenshots go (an empty folder replaces them), and the branch is kept to one
+          # commit: sixteen sets of screenshots a run would make it grow fast
+          mkdir -p empty/shots
+          CI_RESULTS_FRESH=1 bash plenty-apps/tools/publish_ci_result.sh screens "$([ $failed = 0 ] && echo success || echo failure)" summary.log report.md empty/shots
+          cat "$summary"
+          exit $failed

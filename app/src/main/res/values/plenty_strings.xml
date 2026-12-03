@@ -111,7 +111,7 @@
     <string name="ts_default_texts">Texting app</string>
     <string name="ts_default_yes">This app</string>
     <string name="ts_default_no">Not this app, tap to change</string>
-    <string name="ts_default_info">To make and answer calls, or send and get texts, Android needs this to be the default app for it. If Android says no, the app shows how to allow it (Android 15 asks for one extra step for apps not from an app store).</string>
+    <string name="ts_default_info">To make and answer calls, or send and get texts, Android needs this to be the default app for it. If Android says no, the app shows how to allow it (Android 13 and later ask for one extra step for apps not from an app store).</string>
     <string name="ts_recent_count">Recent items shown</string>
     <string name="ts_pinned_info">Pin up to 8 people with the + at the top of Calls, Messages or Contacts. Hold someone to move or unpin them.</string>
     <string name="ts_pinned">Pinned people</string>

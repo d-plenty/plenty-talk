@@ -1,5 +1,6 @@
 name: Household
-# Joins this app to a test Plenty Connect household on an Android emulator and goes through every screen, joined
+# Plenty Talk (debug and release): joins it to a test Plenty Connect household on an Android emulator and goes through every screen, joined
+# (Phone, Messages and Contacts: household-apps.yml)
 # (the shared workflow and its test household are in plentysoftware/plenty-apps). Runs on every push to main, or by hand.
 # Screenshots and a report go to the ci-results branch (folder "household").
 on:
@@ -17,5 +18,7 @@ jobs:
     with:
       build: ':app:assembleFossTalkDebug'
       apk: 'app/build/outputs/apk/fossTalk/debug'
+      release-build: ':app:assembleFossTalkRelease'
+      release-apk: 'app/build/outputs/apk/fossTalk/release'
       dir: '.'
       shared: 'plenty-apps'

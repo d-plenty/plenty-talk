@@ -356,6 +356,9 @@ class DialpadActivity : SimpleActivity() {
         super.onActivityResult(requestCode, resultCode, resultData)
         if (requestCode == REQUEST_CODE_SET_DEFAULT_DIALER && isDefaultDialer()) {
             dialpadValueChanged(binding.dialpadInput.value)
+        } else if (requestCode == REQUEST_CODE_SET_DEFAULT_DIALER) {
+            // Plenty: the steps for Android's restricted settings, if that's what said no
+            org.plentysoftware.ui.DefaultAppGuide.afterAsking(this, org.plentysoftware.ui.DefaultAppGuide.PHONE)
         }
     }
 

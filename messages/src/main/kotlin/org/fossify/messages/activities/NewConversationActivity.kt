@@ -276,15 +276,19 @@ class NewConversationActivity : SimpleActivity() {
             putExtra(THREAD_TEXT, body.ifEmpty { intent.getStringExtra(Intent.EXTRA_TEXT) })
             putExtra(THREAD_NUMBER, number)
 
+            // Plenty: what another app shares, never this app's own private files (an app could name them to have them
+            // sent); what this app hands out to share (its plentyfiles folder) is fine
+            fun fromOutside(u: Uri?) = u != null && u.scheme == "content" &&
+                (u.authority?.startsWith(packageName) != true || u.authority == "$packageName.plentyfiles")
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
                 val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-                putExtra(THREAD_ATTACHMENT_URI, uri?.toString())
+                if (fromOutside(uri)) putExtra(THREAD_ATTACHMENT_URI, uri.toString())
             } else if (intent.action == Intent.ACTION_SEND_MULTIPLE && intent.extras?.containsKey(
                     Intent.EXTRA_STREAM
                 ) == true
             ) {
-                val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
-                putExtra(THREAD_ATTACHMENT_URIS, uris)
+                val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)?.filter { fromOutside(it) }
+                if (!uris.isNullOrEmpty()) putExtra(THREAD_ATTACHMENT_URIS, ArrayList(uris))
             }
 
             startActivity(this)
