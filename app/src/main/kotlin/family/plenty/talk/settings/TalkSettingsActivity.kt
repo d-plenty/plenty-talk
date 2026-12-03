@@ -566,7 +566,7 @@ class TalkSettingsActivity : SimpleActivity() {
         })
 
         return SettingsPage(
-            ACCOUNTS, s(R.string.ts_accounts), org.fossify.commons.R.drawable.plenty_ic_sync, s(R.string.ts_accounts_desc), listOf(
+            ACCOUNTS, s(R.string.ts_accounts), org.fossify.commons.R.drawable.plenty_ic_person, s(R.string.ts_accounts_desc), listOf(
                 SettingsSection(
                     s(org.fossify.commons.R.string.plenty_connect_recommended), listOf(
                         SettingsRow.Page(
@@ -607,7 +607,7 @@ class TalkSettingsActivity : SimpleActivity() {
                     SettingsRow.Action(s(R.string.tb_back_up_now), value = {
                         TalkBackup.lastProblem(this) ?: TalkBackup.last(this).let {
                             if (it == 0L) s(R.string.tb_never)
-                            else getString(R.string.tb_last, android.text.format.DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS))
+                            else getString(R.string.tb_last, family.plenty.ui.PlentyUi.ago(this@TalkSettingsActivity, it))
                         }
                     }) {
                         toast(R.string.tb_backing_up)
