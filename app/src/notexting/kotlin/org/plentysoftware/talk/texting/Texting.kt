@@ -37,7 +37,7 @@ object Texting {
     fun mainRows(activity: SimpleActivity): List<SettingsRow> = emptyList()
     fun blockingSection(activity: SimpleActivity, redraw: () -> Unit): org.plentysoftware.settings.SettingsSection? = null
     fun isDefaultTexting(context: Context) = false
-    fun privacyRows(activity: SimpleActivity): List<SettingsRow> = emptyList()
+    fun notificationRows(activity: SimpleActivity): List<SettingsRow> = emptyList()
     fun dataSection(activity: SimpleActivity, launchExport: (String) -> Unit, launchImport: () -> Unit): SettingsSection? = null
     fun refreshCounts(context: Context) {}
     fun exportTo(activity: SimpleActivity, uri: Uri) {}

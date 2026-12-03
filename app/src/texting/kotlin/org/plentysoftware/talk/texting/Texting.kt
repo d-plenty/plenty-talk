@@ -155,7 +155,7 @@ object Texting {
         false
     }
 
-    fun privacyRows(activity: SimpleActivity): List<SettingsRow> {
+    fun notificationRows(activity: SimpleActivity): List<SettingsRow> {
         val mc = activity.messagesConfig
         val s = { id: Int -> activity.getString(id) }
         return listOf(

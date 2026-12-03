@@ -316,21 +316,22 @@ class TalkSettingsActivity : SimpleActivity() {
                         SettingsRow.Page(s(R.string.ts_calls), org.fossify.commons.R.drawable.plenty_ic_call, CALLS, visible = { Flavour.calls }),
                     ) + Texting.mainRows(this) + listOf(
                         SettingsRow.Page(s(R.string.ts_contacts), org.fossify.commons.R.drawable.plenty_ic_person, CONTACTS),
-                    )
-                ),
-                SettingsSection(
-                    s(R.string.tl_safety), listOf(
-                        SettingsRow.Action(s(R.string.ts_notifications), value = { s(R.string.ts_notifications_value) }, icon = org.fossify.commons.R.drawable.plenty_ic_bell) { launchCustomizeNotificationsIntent() },
                         SettingsRow.Page(s(R.string.ts_blocking), org.fossify.commons.R.drawable.plenty_ic_block, BLOCKING, visible = { isNougatPlus() }),
-                        SettingsRow.Action(s(R.string.ts_permissions), value = { s(R.string.ts_permissions_value) }, icon = org.fossify.commons.R.drawable.plenty_ic_key) { openAppInfo(it) },
                     )
                 ),
             ),
-            syncRows = listOf(
+            // what texts show on the lock screen (Android's own notification settings come after it)
+            notificationRows = Texting.notificationRows(this),
+            connectRows = listOf(
                 SettingsRow.Page(s(R.string.ts_groups), org.fossify.commons.R.drawable.plenty_ic_person, GROUPS,
                     summary = { org.plentysoftware.talk.ContactGroups.shared(this).size.takeIf { it > 0 }?.toString() }),
                 SettingsRow.Page(s(R.string.ts_accounts), org.fossify.commons.R.drawable.plenty_ic_person, ACCOUNTS),
+            ),
+            backupRows = listOf(
                 SettingsRow.Page(s(R.string.tb_backups), org.fossify.commons.R.drawable.plenty_ic_backup, BACKUPS),
+            ),
+            privacyRows = listOf(
+                SettingsRow.Action(s(R.string.ts_permissions), value = { s(R.string.ts_permissions_value) }, icon = org.fossify.commons.R.drawable.plenty_ic_key) { openAppInfo(it) },
             ),
             dataPage = DATA,
             helpUrl = "$REPO#readme",
@@ -520,9 +521,7 @@ class TalkSettingsActivity : SimpleActivity() {
 
     // ------------------------------------------------------------------ Privacy and security
 
-    private fun privacy(): SettingsPage = SharedPages.privacy(this, redraw = { screen.draw() }, more = listOfNotNull(
-        Texting.privacyRows(this).takeIf { it.isNotEmpty() }?.let { SettingsSection(s(R.string.tl_texts), it) },
-    ))
+    private fun privacy(): SettingsPage = SharedPages.privacy(this, redraw = { screen.draw() })
 
     // ------------------------------------------------------------------ Accounts and sync
 

@@ -71,6 +71,8 @@ object TalkSync {
         ensureBackgroundThread {
             val problem = try {
                 val push = ConnectPush(app, client)
+                // your own contacts, calls and texts from an old install or an old phone, back first (Plenty Connect 0.11)
+                TalkRestore.run(app, client)
                 if (Connect.sends(app, CONTACTS)) {
                     // the household's family contacts, two ways, kept as private contacts in a Family group
                     try {

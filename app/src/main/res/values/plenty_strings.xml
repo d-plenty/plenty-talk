@@ -70,8 +70,6 @@
     <string name="ts_messages_desc">How texts and picture messages are sent, archived and deleted.</string>
     <string name="ts_contacts">Contacts</string>
     <string name="ts_contacts_desc">Which contacts show, how they\'re listed and what happens when you tap one.</string>
-    <string name="ts_notifications">Notifications</string>
-    <string name="ts_notifications_value">Sounds, pop-ups and lock screen</string>
     <string name="ts_language">Language and region</string>
     <string name="ts_language_desc">Language, dates, and how names and numbers are written.</string>
     <string name="ts_blocking">Blocking</string>
@@ -267,10 +265,8 @@
     <string name="talk_send_once">Send once</string>
     <string name="tl_app">The app</string>
     <string name="tl_look">Look and feel</string>
-    <string name="tl_safety">Privacy and safety</string>
     <string name="tl_data">Sync and your data</string>
     <string name="tl_help">Help</string>
-    <string name="tl_texts">Texts</string>
     <string name="ts_clear_calls_sure">Clear the whole call history? It goes to the recycle bin for %1$d days, so you can bring it back.</string>
     <string name="ts_bin_all_calls">The whole call history</string>
     <plurals name="ts_bin_calls">
