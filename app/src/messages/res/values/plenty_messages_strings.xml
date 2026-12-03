@@ -3,6 +3,7 @@
 <resources>
     <string name="app_name">Plenty Messages</string>
     <string name="app_launcher_name">Plenty Messages</string>
+    <string name="app_home_name">Messages</string>
     <string name="talk_settings_desc">Everything Plenty Messages can do, and how it looks.</string>
     <string name="ts_permissions_value">What Plenty Messages is allowed to use</string>
     <string name="ts_help_value">How Plenty Messages works</string>

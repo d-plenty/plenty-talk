@@ -87,25 +87,25 @@ android {
             dimension = "variants"
         }
         // One codebase, two apps: Plenty Talk (calls, texts, contacts) and Plenty Phone (no texting).
-        // Plenty Phone is released from d-plenty/plenty-phone, which builds this "phone" flavour.
+        // Plenty Phone is released from plentysoftware/plenty-phone, which builds this "phone" flavour.
         register("talk") {
             dimension = "app"
         }
         register("phone") {
             dimension = "app"
-            applicationId = "family.plenty.phone"
+            applicationId = "org.plentysoftware.phone"
             versionName = project.property("PHONE_VERSION_NAME").toString()
             versionCode = project.property("PHONE_VERSION_CODE").toString().toInt()
         }
         register("messages") {
             dimension = "app"
-            applicationId = "family.plenty.messages"
+            applicationId = "org.plentysoftware.messages"
             versionName = project.property("MESSAGES_VERSION_NAME").toString()
             versionCode = project.property("MESSAGES_VERSION_CODE").toString().toInt()
         }
         register("contacts") {
             dimension = "app"
-            applicationId = "family.plenty.contacts"
+            applicationId = "org.plentysoftware.contacts"
             versionName = project.property("CONTACTS_VERSION_NAME").toString()
             versionCode = project.property("CONTACTS_VERSION_CODE").toString().toInt()
         }

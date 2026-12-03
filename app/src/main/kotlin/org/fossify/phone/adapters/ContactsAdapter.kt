@@ -295,7 +295,7 @@ class ContactsAdapter(
         org.fossify.commons.helpers.ensureBackgroundThread {
             org.fossify.commons.helpers.ContactsHelper(activity).deleteContacts(ArrayList(contactsToRemove))
             activity.runOnUiThread {
-                family.plenty.bin.PlentyBin.tellIfPending(activity)
+                org.plentysoftware.bin.PlentyBin.tellIfPending(activity)
                 if (contacts.isEmpty()) {
                     refreshItemsListener?.refreshItems()
                     finishActMode()

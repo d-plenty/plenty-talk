@@ -3,6 +3,7 @@
 <resources>
     <string name="app_name">Plenty Contacts</string>
     <string name="app_launcher_name">Plenty Contacts</string>
+    <string name="app_home_name">Contacts</string>
     <string name="talk_settings_desc">Everything Plenty Contacts can do, and how it looks.</string>
     <string name="ts_permissions_value">What Plenty Contacts is allowed to use</string>
     <string name="ts_help_value">How Plenty Contacts works</string>

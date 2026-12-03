@@ -13,4 +13,4 @@ On Android 15 and newer, to make it your default app: Settings, Apps, Plenty Tal
 
 Built on Fossify Phone, Fossify Messages and Fossify Contacts. Thank you to everyone who made them.
 
-Part of Plenty Apps: https://d-plenty.github.io/plenty-fdroid/
+Part of Plenty Apps: https://apps.plentysoftware.org/

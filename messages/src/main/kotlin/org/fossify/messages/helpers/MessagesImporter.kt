@@ -48,7 +48,7 @@ class MessagesImporter(private val activity: SimpleActivity) {
     private fun importJson(uri: Uri) {
         try {
             val deserializedList =
-                family.plenty.share.PlentyProtect.openInput(activity, uri).buffered().use { inputStream ->
+                org.plentysoftware.share.PlentyProtect.openInput(activity, uri).buffered().use { inputStream ->
                     Json.decodeFromStream<List<MessagesBackup>>(inputStream)
                 }
 
@@ -201,7 +201,7 @@ class MessagesImporter(private val activity: SimpleActivity) {
 
     private fun getInputStreamFromUri(uri: Uri): InputStream? {
         return try {
-            family.plenty.share.PlentyProtect.openInput(activity, uri)
+            org.plentysoftware.share.PlentyProtect.openInput(activity, uri)
         } catch (_: Exception) {
             null
         }

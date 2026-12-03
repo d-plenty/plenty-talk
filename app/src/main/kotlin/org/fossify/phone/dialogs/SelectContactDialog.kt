@@ -75,12 +75,12 @@ class SelectContactDialog(val activity: SimpleActivity, val contacts: List<Conta
         // hint and what you type can be read (they were white on pale green)
         val ink = activity.getProperTextColor()
         val page = activity.getProperBackgroundColor()
-        val faint = family.plenty.theme.PlentyTheme.mix(ink, page, 0.45f)
+        val faint = org.plentysoftware.theme.PlentyTheme.mix(ink, page, 0.45f)
         binding.topToolbarSearch.setTextColor(ink)
         binding.topToolbarSearch.setHintTextColor(faint)
         binding.topToolbarSearchIcon.applyColorFilter(faint)
-        binding.toolbarContainer.background = family.plenty.ui.PlentyUi.rounded(activity, family.plenty.ui.PlentyUi.cardColor(activity), 24,
-            stroke = family.plenty.theme.PlentyTheme.mix(ink, page, 0.8f))
+        binding.toolbarContainer.background = org.plentysoftware.ui.PlentyUi.rounded(activity, org.plentysoftware.ui.PlentyUi.cardColor(activity), 24,
+            stroke = org.plentysoftware.theme.PlentyTheme.mix(ink, page, 0.8f))
     }
 
     private fun MySearchMenu.setSearchViewListeners() {

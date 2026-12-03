@@ -35,19 +35,19 @@ import org.fossify.phone.extensions.clearMissedCalls
 import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.handleFullScreenNotificationsPermission
 import org.fossify.phone.extensions.launchCreateNewContactIntent
-import family.plenty.talk.TalkTab
-import family.plenty.talk.settings.TalkSettingsActivity
-import family.plenty.talk.talkConfig
-import family.plenty.talk.home.NeedsYouView
-import family.plenty.talk.home.TalkPins
-import family.plenty.ui.DefaultAppGuide
-import family.plenty.ui.PlentyBottomBar
-import family.plenty.ui.PlentyPins
-import family.plenty.ui.PlentyTopBar
-import family.plenty.ui.PlentyUi
+import org.plentysoftware.talk.TalkTab
+import org.plentysoftware.talk.settings.TalkSettingsActivity
+import org.plentysoftware.talk.talkConfig
+import org.plentysoftware.talk.home.NeedsYouView
+import org.plentysoftware.talk.home.TalkPins
+import org.plentysoftware.ui.DefaultAppGuide
+import org.plentysoftware.ui.PlentyBottomBar
+import org.plentysoftware.ui.PlentyPins
+import org.plentysoftware.ui.PlentyTopBar
+import org.plentysoftware.ui.PlentyUi
 import android.view.View
 import android.widget.LinearLayout
-import family.plenty.talk.texting.Texting
+import org.plentysoftware.talk.texting.Texting
 import org.fossify.phone.fragments.ContactsFragment
 import org.fossify.phone.fragments.FavoritesFragment
 import org.fossify.phone.fragments.MyViewPagerFragment
@@ -85,7 +85,7 @@ class MainActivity : SimpleActivity() {
 
     /** Asks for what the app needs to work: to be the phone app (Talk, Phone) or the contacts permission. */
     private fun firstChecks() {
-        if (!family.plenty.talk.Flavour.calls) {
+        if (!org.plentysoftware.talk.Flavour.calls) {
             // Plenty Messages and Plenty Contacts don't make calls: never ask to be the phone app
             checkContactPermissions()
         } else if (isDefaultDialer()) {
@@ -128,13 +128,13 @@ class MainActivity : SimpleActivity() {
         launchedDialer = savedInstanceState?.getBoolean(OPEN_DIAL_PAD_AT_LAUNCH) ?: false
 
         // The first time: welcome, privacy, backup and server screens first; asking to be the phone app waits.
-        if (family.plenty.welcome.PlentyWelcome.maybeShow(this)) {
+        if (org.plentysoftware.welcome.PlentyWelcome.maybeShow(this)) {
             waitingForWelcome = true
         } else {
             firstChecks()
         }
 
-        if (family.plenty.talk.Flavour.calls && isQPlus() && (config.blockUnknownNumbers || config.blockHiddenNumbers)) {
+        if (org.plentysoftware.talk.Flavour.calls && isQPlus() && (config.blockUnknownNumbers || config.blockHiddenNumbers)) {
             setDefaultCallerIdApp()
         }
 
@@ -145,12 +145,12 @@ class MainActivity : SimpleActivity() {
         super.onResume()
         // Plenty Talk and Plenty Contacts: once, how to make this the app that opens contact cards (Android has no
         // default contacts app setting). Talk only offers it once it's the phone app, so the two don't pile up.
-        if (!waitingForWelcome && family.plenty.welcome.PlentyWelcome.done(this) &&
-            (family.plenty.talk.Flavour.NAME == "contacts" || (family.plenty.talk.Flavour.NAME == "talk" && isDefaultDialer()))
+        if (!waitingForWelcome && org.plentysoftware.welcome.PlentyWelcome.done(this) &&
+            (org.plentysoftware.talk.Flavour.NAME == "contacts" || (org.plentysoftware.talk.Flavour.NAME == "talk" && isDefaultDialer()))
         ) {
-            family.plenty.ui.DefaultAppGuide.offerOnce(this, family.plenty.ui.DefaultAppGuide.CONTACTS)
+            org.plentysoftware.ui.DefaultAppGuide.offerOnce(this, org.plentysoftware.ui.DefaultAppGuide.CONTACTS)
         }
-        if (waitingForWelcome && family.plenty.welcome.PlentyWelcome.done(this)) {
+        if (waitingForWelcome && org.plentysoftware.welcome.PlentyWelcome.done(this)) {
             waitingForWelcome = false
             firstChecks()
         }
@@ -160,8 +160,8 @@ class MainActivity : SimpleActivity() {
             return
         }
         // Plenty Connect: send what changed, at most every 15 minutes
-        family.plenty.talk.TalkSync.maybeSync(this)
-        family.plenty.talk.TalkBackup.maybeDaily(this)
+        org.plentysoftware.talk.TalkSync.maybeSync(this)
+        org.plentysoftware.talk.TalkBackup.maybeDaily(this)
         colourBars()
 
         updateTextColors(binding.mainHolder)
@@ -319,12 +319,12 @@ class MainActivity : SimpleActivity() {
         topBar.colour()
         bottomBar.colour()
         binding.root.setBackgroundColor(getProperBackgroundColor())
-        val bar = family.plenty.theme.PlentyTheme.shownBarColor(this)
+        val bar = org.plentysoftware.theme.PlentyTheme.shownBarColor(this)
         window.setStatusBarAppearance(bar)
         window.setNavigationBarAppearance(if (bottomBar.visibility == View.VISIBLE) bar else getProperBackgroundColor())
-        val button = family.plenty.theme.PlentyTheme.buttonColor(this)
+        val button = org.plentysoftware.theme.PlentyTheme.buttonColor(this)
         binding.mainDialpadButton.backgroundTintList = android.content.res.ColorStateList.valueOf(button)
-        binding.mainDialpadButton.imageTintList = android.content.res.ColorStateList.valueOf(family.plenty.theme.PlentyTheme.onColor(button))
+        binding.mainDialpadButton.imageTintList = android.content.res.ColorStateList.valueOf(org.plentysoftware.theme.PlentyTheme.onColor(button))
         showPins()
     }
 
@@ -355,7 +355,7 @@ class MainActivity : SimpleActivity() {
         val fab = binding.mainDialpadButton
         when (tab) {
             TalkTab.CALLS -> {
-                fab.beVisibleIf(family.plenty.talk.Flavour.calls)
+                fab.beVisibleIf(org.plentysoftware.talk.Flavour.calls)
                 fab.setImageResource(R.drawable.ic_dialpad_vector)
                 fab.contentDescription = getString(R.string.dialpad)
                 fab.setOnClickListener { launchDialpad() }
@@ -370,9 +370,9 @@ class MainActivity : SimpleActivity() {
             }
         }
         // buttons are filled with the accent exactly as chosen, the icon in black or white
-        val buttonColour = family.plenty.theme.PlentyTheme.buttonColor(this)
+        val buttonColour = org.plentysoftware.theme.PlentyTheme.buttonColor(this)
         fab.backgroundTintList = android.content.res.ColorStateList.valueOf(buttonColour)
-        fab.imageTintList = android.content.res.ColorStateList.valueOf(family.plenty.theme.PlentyTheme.onColor(buttonColour))
+        fab.imageTintList = android.content.res.ColorStateList.valueOf(org.plentysoftware.theme.PlentyTheme.onColor(buttonColour))
         if (bottomBar.selected != tab.name) bottomBar.select(tab.name)
         showPins()
     }
@@ -387,7 +387,7 @@ class MainActivity : SimpleActivity() {
     @SuppressLint("NewApi")
     private fun checkShortcuts() {
         val appIconColor = config.appIconColor
-        if (family.plenty.talk.Flavour.calls && isNougatMR1Plus() && config.lastHandledShortcutColor != appIconColor) {
+        if (org.plentysoftware.talk.Flavour.calls && isNougatMR1Plus() && config.lastHandledShortcutColor != appIconColor) {
             val launchDialpad = getLaunchDialpadShortcut(appIconColor)
 
             try {
@@ -446,7 +446,7 @@ class MainActivity : SimpleActivity() {
             }, 100L)
         }
 
-        if (family.plenty.talk.Flavour.calls && config.openDialPadAtLaunch && !launchedDialer) {
+        if (org.plentysoftware.talk.Flavour.calls && config.openDialPadAtLaunch && !launchedDialer) {
             launchDialpad()
             launchedDialer = true
         }

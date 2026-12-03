@@ -456,11 +456,11 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
     private fun launchSettings() {
         hideKeyboard()
         // Plenty: one settings screen for Talk, Phone, Messages and Contacts
-        startActivity(Intent().setClassName(packageName, "family.plenty.talk.settings.TalkSettingsActivity"))
+        startActivity(Intent().setClassName(packageName, "org.plentysoftware.talk.settings.TalkSettingsActivity"))
     }
 
     private fun launchAbout() {
-        startActivity(Intent().setClassName(packageName, "family.plenty.talk.settings.TalkSettingsActivity").putExtra(family.plenty.settings.PlentySettingsScreen.EXTRA_PAGE, "about"))
+        startActivity(Intent().setClassName(packageName, "org.plentysoftware.talk.settings.TalkSettingsActivity").putExtra(org.plentysoftware.settings.PlentySettingsScreen.EXTRA_PAGE, "about"))
     }
 
     override fun refreshContacts(refreshTabsMask: Int) {

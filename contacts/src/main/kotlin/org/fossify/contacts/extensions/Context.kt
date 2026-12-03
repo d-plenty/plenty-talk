@@ -151,7 +151,7 @@ fun Context.backupContacts() {
 
 fun Context.copyUriToTempFile(uri: Uri, name: String): File? {
     val tempFile = getTempFile(name)
-    family.plenty.share.PlentyProtect.openInput(this, uri).use { input ->
+    org.plentysoftware.share.PlentyProtect.openInput(this, uri).use { input ->
         FileOutputStream(tempFile).use { output ->
             input.copyTo(output)
         }

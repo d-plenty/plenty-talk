@@ -150,7 +150,7 @@ class ConversationsView(context: Context, attributeSet: AttributeSet) : Coordina
             askPermissions()
         } else if (requestCode == REQUEST_DEFAULT_SMS) {
             // Android 15 says no to apps not from an app store until restricted settings are allowed
-            activity?.let { family.plenty.ui.DefaultAppGuide.afterAsking(it, family.plenty.ui.DefaultAppGuide.TEXTS) }
+            activity?.let { org.plentysoftware.ui.DefaultAppGuide.afterAsking(it, org.plentysoftware.ui.DefaultAppGuide.TEXTS) }
         }
     }
 

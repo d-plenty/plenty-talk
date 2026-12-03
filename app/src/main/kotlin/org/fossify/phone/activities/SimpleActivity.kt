@@ -3,7 +3,7 @@ package org.fossify.phone.activities
 import org.fossify.phone.R
 
 // Plenty: builds on Messages' and Contacts' screens (Talk) or Contacts' (Phone), see TalkBaseActivity
-open class SimpleActivity : family.plenty.talk.TalkBaseActivity() {
+open class SimpleActivity : org.plentysoftware.talk.TalkBaseActivity() {
     override fun getAppIconIDs() = arrayListOf(
         R.mipmap.ic_launcher_red,
         R.mipmap.ic_launcher_pink,

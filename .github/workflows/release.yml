@@ -1,6 +1,6 @@
 name: Release
 # Tag a version (git tag v0.1.0 && git push origin v0.1.0) to build a signed APK, publish it as a GitHub
-# release (Obtainium reads these). The Plenty F-Droid repo (d-plenty/plenty-fdroid) picks it up within the hour.
+# release (Obtainium reads these). The Plenty F-Droid repo (plentysoftware/plenty-fdroid) picks it up within the hour.
 # Needs these repository secrets: PLENTY_KEYSTORE_B64, PLENTY_KEYSTORE_PASSWORD, PLENTY_KEY_ALIAS (the app key,
 # shared by all Plenty apps).
 # Run it by hand (Actions > Release > Run workflow) to make a signed APK without publishing anything.
@@ -55,15 +55,19 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.PLENTY_KEYSTORE_PASSWORD }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          ./gradlew --no-daemon :app:assembleFossTalkRelease
+          # all four apps from this one codebase: Talk, Phone, Messages and Contacts, each its own APK on the release
+          ./gradlew --no-daemon :app:assembleFossTalkRelease :app:assembleFossPhoneRelease :app:assembleFossMessagesRelease :app:assembleFossContactsRelease
           mkdir -p out
-          cp app/build/outputs/apk/fossTalk/release/*.apk "out/plenty-talk-${TAG#v}.apk"
+          for f in talk phone messages contacts; do
+            F="$(tr '[:lower:]' '[:upper:]' <<< "${f:0:1}")${f:1}"
+            cp app/build/outputs/apk/foss$F/release/*.apk "out/plenty-$f-${TAG#v}.apk"
+          done
           # check it's signed with the Plenty key (fingerprint in the README)
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
           "$APKSIGNER" verify --print-certs out/*.apk | grep -i "SHA-256"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: plenty-talk-release
+          name: plenty-talk-phone-messages-contacts-release
           path: out/*.apk
       - name: GitHub release
         if: steps.version.outputs.publish == 'true'
@@ -74,10 +78,10 @@ jobs:
           v="${TAG#v}"
           # 0.x versions are testing releases: say so on the release page
           if [ "${v%%.*}" = "0" ]; then
-            title="Plenty Talk $v (testing)"
+            title="Plenty Talk, Phone, Messages and Contacts $v (testing)"
             notes="Testing release: it may not have been tried on a phone yet. Please report anything wrong in Issues."
           else
-            title="Plenty Talk $v"
+            title="Plenty Talk, Phone, Messages and Contacts $v"
             notes=""
           fi
           gh release create "$TAG" out/*.apk --target "$GITHUB_SHA" --title "$title" --notes "$notes" --generate-notes

@@ -4,7 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.viewpager.widget.PagerAdapter
-import family.plenty.talk.TalkTab
+import org.plentysoftware.talk.TalkTab
 import org.fossify.phone.activities.MainActivity
 import org.fossify.phone.fragments.MyViewPagerFragment
 
@@ -21,7 +21,7 @@ class ViewPagerAdapter(val activity: MainActivity, private val tabs: List<TalkTa
 
         when (view) {
             is MyViewPagerFragment<*> -> view.setupFragment(activity)
-            else -> family.plenty.talk.texting.Texting.setupTab(activity, view)
+            else -> org.plentysoftware.talk.texting.Texting.setupTab(activity, view)
         }
 
         return page
