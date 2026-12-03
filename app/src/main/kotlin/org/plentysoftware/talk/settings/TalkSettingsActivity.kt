@@ -144,7 +144,7 @@ class TalkSettingsActivity : SimpleActivity() {
 
     private fun importParts(paths: Array<String>) {
         // only what Move your data unpacked here (this page can be opened by other apps: they can't hand it a file)
-        val ours = java.io.File(cacheDir, TalkData.IMPORT_DIR).canonicalPath + java.io.File.separator
+        val ours = java.io.File(cacheDir, org.plentysoftware.talk.TalkData.IMPORT_DIR).canonicalPath + java.io.File.separator
         paths.map { java.io.File(it) }.filter { it.exists() && it.canonicalPath.startsWith(ours) }.forEach { file ->
             when (file.name) {
                 "contacts.vcf" -> showImportContactsDialog(file.absolutePath) {}
