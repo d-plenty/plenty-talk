@@ -158,14 +158,47 @@ class TalkSettingsActivity : SimpleActivity() {
             Texting.refreshCounts(this)
         }
         screen.onResume()
+        ContactsHelper(this).getStoredGroups { all ->
+            val theirs = family.plenty.connect.FamilyContacts.mirrorGroupIds(this)
+            groupNames = all.filter { (it.id ?: -1L) !in theirs }.map { it.title }.distinct()
+            if (!isDestroyed) screen.draw()
+        }
         ContactsHelper(this).getContactSources {
             sources = it.filter { source -> source.type != org.fossify.commons.helpers.SMT_PRIVATE }
             runOnUiThread { if (!isDestroyed) screen.draw() }
         }
     }
 
+    /** Your contact groups (not ones shared with you), as last read. */
+    private var groupNames: List<String> = emptyList()
+
+    /** Where each contact group is kept, and who it's shared with. */
+    private fun groups(): SettingsPage {
+        fun where(g: String) = when (family.plenty.talk.ContactGroups.placeOf(this, g)) {
+            family.plenty.share.ShareSheet.Place.DEVICE -> s(R.string.ts_groups_phone_only)
+            family.plenty.share.ShareSheet.Place.FAMILY -> family.plenty.share.Sharing.label(this, family.plenty.talk.ContactGroups.shareOf(this, g))
+            family.plenty.share.ShareSheet.Place.ACCOUNT -> s(R.string.ts_groups_on_account)
+        }
+        val rows: List<SettingsRow> = groupNames.map { g ->
+            SettingsRow.Action(g, value = { where(g) }, icon = org.fossify.commons.R.drawable.plenty_ic_person) { a ->
+                family.plenty.share.ShareSheet.show(a, g, family.plenty.talk.ContactGroups.shareOf(this, g), family.plenty.talk.ContactGroups.placeOf(this, g)) { share, place ->
+                    family.plenty.talk.ContactGroups.set(this, g, share, place)
+                    screen.draw()
+                    family.plenty.talk.TalkSync.maybeSync(this, force = true)
+                }
+            }
+        }
+        return SettingsPage(
+            GROUPS, s(R.string.ts_groups), org.fossify.commons.R.drawable.plenty_ic_person, s(R.string.ts_groups_desc), listOf(
+                SettingsSection(s(R.string.ts_groups_yours), rows.ifEmpty { listOf(SettingsRow.Note(s(R.string.ts_groups_none))) }),
+                SettingsSection(null, listOf(SettingsRow.Note(s(R.string.ts_groups_note)))),
+            )
+        )
+    }
+
     private fun page(id: String): SettingsPage? = when (id) {
         PlentySettingsScreen.MAIN -> main()
+        GROUPS -> groups()
         HOME -> home()
         CALLS -> calls()
         CONTACTS -> contacts()
@@ -294,6 +327,8 @@ class TalkSettingsActivity : SimpleActivity() {
                 ),
             ),
             syncRows = listOf(
+                SettingsRow.Page(s(R.string.ts_groups), org.fossify.commons.R.drawable.plenty_ic_person, GROUPS,
+                    summary = { family.plenty.talk.ContactGroups.shared(this).size.takeIf { it > 0 }?.toString() }),
                 SettingsRow.Page(s(R.string.ts_accounts), org.fossify.commons.R.drawable.plenty_ic_person, ACCOUNTS),
                 SettingsRow.Page(s(R.string.tb_backups), org.fossify.commons.R.drawable.plenty_ic_backup, BACKUPS),
             ),
@@ -844,6 +879,7 @@ class TalkSettingsActivity : SimpleActivity() {
         const val ACCOUNTS = "accounts"
         const val BACKUPS = "backups"
         const val SPEED_DIAL = "speed_dial"
+        const val GROUPS = "groups"
         private const val DAVX_TYPE = "bitfire.at.davdroid"
         private const val DAVX_PACKAGE = "at.bitfire.davdroid"
         private const val REPO = "https://github.com/d-plenty/plenty-talk"

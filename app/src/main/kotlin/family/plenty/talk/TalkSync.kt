@@ -42,7 +42,10 @@ object TalkSync {
     /** At start: background sync at the phone's interval, what to sync for "Welcome back", and forgetting on leaving. */
     fun setUp(app: android.app.Application) {
         family.plenty.connect.ConnectSync.register(app) { c, force, done -> maybeSync(c, force, done) }
-        family.plenty.connect.Connect.onLeft = { c -> family.plenty.connect.FamilyContacts.forget(c, Connect.client(c)) }
+        family.plenty.connect.Connect.onLeft = { c ->
+            family.plenty.connect.FamilyContacts.forget(c, Connect.client(c))
+            ContactGroups.forget(c)
+        }
         family.plenty.welcome.PlentyWelcome.connectKinds = listOf(CONTACTS to app.getString(org.fossify.phone.R.string.ts_sync_contacts)) +
             (if (family.plenty.talk.Flavour.calls) listOf(CALLS to app.getString(org.fossify.phone.R.string.ts_sync_calls)) else emptyList()) +
             (if (family.plenty.talk.texting.Texting.available) listOf(MESSAGES to app.getString(org.fossify.phone.R.string.ts_sync_texts)) else emptyList())
@@ -76,8 +79,9 @@ object TalkSync {
                         if (e is family.plenty.connect.ConnectClient.ConnectException && e.code == "unreachable") throw e
                     }
                     if (app.hasPermission(PERMISSION_READ_CONTACTS)) {
-                        val family = family.plenty.connect.FamilyContacts.localIds(app)
-                        push.push(CONTACTS, contacts(app).filterKeys { it.toIntOrNull() !in family })
+                        val records = ownContacts(app, client.deviceId?.take(12)?.plus(".") ?: "")
+                        push.push(CONTACTS, records.first) { records.second[it] ?: "private" }
+                        family.plenty.connect.FamilyContacts.sentOwn(app, client, records.first)
                     }
                 }
                 if (family.plenty.talk.Flavour.calls && Connect.sends(app, CALLS) && app.hasPermission(PERMISSION_READ_CALL_LOG)) push.push(CALLS, calls(app))
@@ -96,7 +100,11 @@ object TalkSync {
 
     // ------------------------------------------------------------------ what's sent
 
-    private fun contacts(context: Context): Map<String, JsonObject> {
+    /**
+     * Your own contacts (not the ones shared with you, nor ones in a group kept on this phone only), and the groups
+     * you've shared, first. Each contact is shared the way its groups are. Returns the records and each one's share.
+     */
+    private fun ownContacts(context: Context, prefix: String): Pair<Map<String, JsonObject>, Map<String, String>> {
         var all: List<Contact> = emptyList()
         val latch = CountDownLatch(1)
         ContactsHelper(context).getContacts(getAll = true, showOnlyContactsWithNumbers = false) {
@@ -104,7 +112,29 @@ object TalkSync {
             latch.countDown()
         }
         latch.await(2, TimeUnit.MINUTES)
-        return all.associate { c -> c.id.toString() to contact(c) }
+        val theirs = family.plenty.connect.FamilyContacts.localIds(context)
+        val mirrorGroups = family.plenty.connect.FamilyContacts.mirrorGroupIds(context)
+        val records = LinkedHashMap<String, JsonObject>()
+        val shares = HashMap<String, String>()
+        val sharedGroups = ContactGroups.shared(context)
+        for (g in sharedGroups) {
+            if (ContactGroups.isLocal(context, g)) continue
+            records[ContactGroups.idOf(g)] = buildJsonObject { put("kind", "group"); put("name", g) }
+            shares[ContactGroups.idOf(g)] = ContactGroups.shareOf(context, g)
+        }
+        for (c in all) {
+            if (c.id in theirs || c.groups.any { (it.id ?: -1L) in mirrorGroups }) continue
+            val groups = c.groups.map { it.title }
+            if (groups.any { ContactGroups.isLocal(context, it) }) continue
+            val id = c.id.toString()
+            val inShared = groups.filter { it in sharedGroups }
+            records[id] = buildJsonObject {
+                contact(c).forEach { (k, v) -> put(k, v) }
+                if (inShared.isNotEmpty()) put("groupIds", buildJsonArray { inShared.forEach { add(kotlinx.serialization.json.JsonPrimitive(prefix + ContactGroups.idOf(it))) } })
+            }
+            shares[id] = ContactGroups.shareFor(context, inShared)
+        }
+        return records to shares
     }
 
     private fun contact(c: Contact) = buildJsonObject {
