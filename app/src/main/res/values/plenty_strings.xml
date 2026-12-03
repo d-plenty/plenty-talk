@@ -222,6 +222,13 @@
 
     <!-- Accounts and sync -->
     <string name="ts_accounts">Accounts and sync</string>
+    <string name="ts_groups">Sharing contact groups</string>
+    <string name="ts_groups_desc">Share a contact group (a Family group, or one just for you and Sarah) with the household or just some people. Each person can edit or only view.</string>
+    <string name="ts_groups_yours">Your groups</string>
+    <string name="ts_groups_none">You haven\'t made any contact groups yet. Make one in Contacts, on the Groups tab.</string>
+    <string name="ts_groups_note">Contacts are on your account by default: backed up to your Plenty Connect server and private to you. A contact in a shared group is shared the way the group is. Anyone who can edit a group can add, change and delete its contacts, and it changes for everyone. Groups shared with you show here as their own groups, named after whose they are ("Footy · Sarah"). A group kept on this phone only keeps its contacts off the server.</string>
+    <string name="ts_groups_phone_only">This phone only</string>
+    <string name="ts_groups_on_account">On your account</string>
     <string name="ts_accounts_desc">Where your contacts, calls and texts are kept in step: your own server, DAVx⁵ and other accounts.</string>
     <string name="ts_sync_contacts">Contacts</string>
     <string name="ts_sync_calls">Call history</string>
