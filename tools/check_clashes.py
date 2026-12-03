@@ -4,7 +4,7 @@ When two modules define the same name, only one survives in the built app, so a 
 the other module's screens. Launcher icons and app names are expected (Plenty Talk's are meant to win)."""
 import os, re, sys, xml.etree.ElementTree as ET
 from collections import defaultdict
-EXPECTED = re.compile(r'^(ic_launcher.*|app_name|app_launcher_name)$')
+EXPECTED = re.compile(r'^(ic_launcher.*|app_name|app_launcher_name|app_home_name)$')
 defs = defaultdict(dict)  # (type, name, qualifier) -> {module: content}
 for mod in ('app', 'messages', 'contacts'):
     res = os.path.join(mod, 'src', 'main', 'res')

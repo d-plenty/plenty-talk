@@ -86,8 +86,8 @@ android {
         register("foss") {
             dimension = "variants"
         }
-        // One codebase, two apps: Plenty Talk (calls, texts, contacts) and Plenty Phone (no texting).
-        // Plenty Phone is released from plentysoftware/plenty-phone, which builds this "phone" flavour.
+        // One codebase, four apps, all released from this repo: Plenty Talk (calls, texts and contacts),
+        // Plenty Phone (calls and contacts), Plenty Messages (texts and contacts) and Plenty Contacts.
         register("talk") {
             dimension = "app"
         }
