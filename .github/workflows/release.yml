@@ -64,7 +64,8 @@ jobs:
           done
           # check it's signed with the Plenty key (fingerprint in the README)
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          "$APKSIGNER" verify --print-certs out/*.apk | grep -i "SHA-256"
+          # apksigner checks one APK at a time
+          for apk in out/*.apk; do echo "$apk"; "$APKSIGNER" verify --print-certs "$apk" | grep -i "SHA-256"; done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: plenty-talk-phone-messages-contacts-release
