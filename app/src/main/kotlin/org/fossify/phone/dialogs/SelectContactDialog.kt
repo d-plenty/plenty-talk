@@ -71,6 +71,16 @@ class SelectContactDialog(val activity: SimpleActivity, val contacts: List<Conta
         updateColors()
         setBackgroundColor(Color.TRANSPARENT)
         binding.searchBarContainer.setBackgroundColor(Color.TRANSPARENT)
+        // Plenty: in a dialog the search sits on the page, not the coloured top bar: the page's own colours, so the
+        // hint and what you type can be read (they were white on pale green)
+        val ink = activity.getProperTextColor()
+        val page = activity.getProperBackgroundColor()
+        val faint = family.plenty.theme.PlentyTheme.mix(ink, page, 0.45f)
+        binding.topToolbarSearch.setTextColor(ink)
+        binding.topToolbarSearch.setHintTextColor(faint)
+        binding.topToolbarSearchIcon.applyColorFilter(faint)
+        binding.toolbarContainer.background = family.plenty.ui.PlentyUi.rounded(activity, family.plenty.ui.PlentyUi.cardColor(activity), 24,
+            stroke = family.plenty.theme.PlentyTheme.mix(ink, page, 0.8f))
     }
 
     private fun MySearchMenu.setSearchViewListeners() {
