@@ -1,0 +1,16 @@
+Plenty Talk puts your calls, texts and contacts together in one calm, private app. Everything stays on your phone, and it can sync with your household's own Plenty Connect server.
+
+* Three tabs: Calls, Messages and Contacts, in a coloured bar at the bottom.
+* Pinned people: Up to 8 favourites at the top, one tap to call or text.
+* Needs you: Missed calls and unread texts you haven't got back to yet, first.
+* Calls: A full dialler, speed dial, call back, text, call details and blocking.
+* Messages: Texts and picture messages, archive, recycle bin, scheduled messages and an app lock.
+* Contacts: Every account in one list (this phone, DAVx⁵, Google and more), private contacts and groups.
+
+Free and open source, with no ads, no account and no tracking. It can sync with Plenty Connect, your household's own server, and moves your data to a folder or another phone whenever you like.
+
+On Android 15 and newer, to make it your default app: Settings, Apps, Plenty Talk, the ⋮ menu, Allow restricted settings. Then choose it under Default apps.
+
+Built on Fossify Phone, Fossify Messages and Fossify Contacts. Thank you to everyone who made them.
+
+Part of Plenty Apps: https://d-plenty.github.io/plenty-fdroid/

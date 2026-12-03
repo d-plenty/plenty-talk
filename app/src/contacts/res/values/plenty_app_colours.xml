@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="talk_icon_background">#FFC0265E</color>
+    <color name="plenty_default_bar">#FFC0265E</color>
+    <color name="plenty_default_accent">#FFFFC23D</color>
+</resources>

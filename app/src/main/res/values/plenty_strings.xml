@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plenty Talk's own wording. Plain words, Restock style. -->
+<resources>
+    <!-- Tabs -->
+    <string name="talk_tab_home">Home</string>
+    <string name="talk_tab_calls">Calls</string>
+    <string name="talk_tab_messages">Messages</string>
+    <string name="talk_tab_contacts">Contacts</string>
+    <string name="talk_unread_badge">%1$s, %2$d unread</string>
+
+    <!-- Home -->
+    <string name="talk_good_morning">Good morning</string>
+    <string name="talk_good_afternoon">Good afternoon</string>
+    <string name="talk_good_evening">Good evening</string>
+    <string name="talk_needs_you">Needs you</string>
+    <string name="talk_pinned_count">Pinned · %1$d of %2$d</string>
+    <string name="talk_recent">Recent</string>
+    <string name="talk_nothing_yet">Nothing yet. Your calls and texts will show here.</string>
+    <string name="talk_pin">Pin</string>
+    <string name="talk_pin_someone">Pin someone</string>
+    <string name="talk_pins_full">You can pin up to 8 people. Unpin someone first.</string>
+    <string name="talk_call">Call</string>
+    <string name="talk_pin_description">%1$s, pinned. Hold for more.</string>
+    <string name="talk_add_pin">Pin</string>
+    <string name="talk_add_pin_description">Pin someone</string>
+    <string name="talk_settings_button">Settings</string>
+    <string name="talk_more">More</string>
+    <string name="talk_new_message">New message</string>
+    <string name="talk_new_contact">New contact</string>
+    <string name="talk_sort">Sort</string>
+    <string name="talk_filter">Filter</string>
+    <string name="talk_archived">Archived</string>
+    <string name="talk_recycle_bin">Recycle bin</string>
+    <string name="talk_deleted_texts">Deleted texts</string>
+    <string name="talk_unpin">Unpin</string>
+    <string name="talk_move_left">Move left</string>
+    <string name="talk_move_right">Move right</string>
+    <string name="talk_open_contact">Open contact</string>
+    <string name="talk_call_back">Call back</string>
+    <string name="talk_reply">Reply</string>
+    <string name="talk_missed_calls">%1$d missed calls</string>
+    <string name="talk_missed_call">Missed call</string>
+    <string name="talk_incoming_call">Incoming call</string>
+    <string name="talk_outgoing_call">Outgoing call</string>
+    <string name="talk_unread_text">Unread text</string>
+    <string name="talk_call_with">Call %1$s</string>
+
+    <!-- Calls: expanded call card -->
+    <string name="talk_text">Text</string>
+    <string name="talk_details">Details</string>
+    <string name="talk_block">Block</string>
+    <string name="talk_show_actions">Show options for %1$s</string>
+
+    <!-- Top bar -->
+    <string name="talk_show_archived">Archived chats</string>
+    <string name="talk_show_recycle_bin">Recycle bin</string>
+    <string name="talk_settings">Settings</string>
+    <string name="talk_search_calls">Search calls</string>
+    <string name="talk_search_messages">Search messages</string>
+    <string name="talk_search_contacts">Search contacts</string>
+    <string name="talk_search_everything">Search people</string>
+
+    <!-- Settings: main -->
+    <string name="talk_settings_desc">Everything Plenty Talk can do, and how it looks.</string>
+    <string name="ts_home_tabs">Tabs</string>
+    <string name="ts_home_tabs_desc">Pick which tabs show, where the app opens and what tapping someone does.</string>
+    <string name="ts_calls">Calls and dialpad</string>
+    <string name="ts_calls_desc">How calls look and behave, and the dialpad.</string>
+    <string name="ts_messages">Messages</string>
+    <string name="ts_messages_desc">How texts and picture messages are sent, archived and deleted.</string>
+    <string name="ts_contacts">Contacts</string>
+    <string name="ts_contacts_desc">Which contacts show, how they\'re listed and what happens when you tap one.</string>
+    <string name="ts_notifications">Notifications</string>
+    <string name="ts_notifications_value">Sounds, pop-ups and lock screen</string>
+    <string name="ts_language">Language and region</string>
+    <string name="ts_language_desc">Language, dates, and how names and numbers are written.</string>
+    <string name="ts_blocking">Blocking</string>
+    <string name="ts_blocking_desc">Numbers and words you never want to hear from.</string>
+    <string name="ts_privacy">Privacy and security</string>
+    <string name="ts_privacy_desc">Lock the app, and what shows on your lock screen.</string>
+    <string name="ts_permissions">Permissions</string>
+    <string name="ts_permissions_value">What Plenty Talk is allowed to use</string>
+    <string name="ts_data">Your data</string>
+    <string name="ts_data_desc">Your calls, texts and contacts are yours: copy them, move them, or bring them back.</string>
+    <string name="ts_help">Help</string>
+    <string name="ts_help_value">How Plenty Talk works</string>
+    <string name="ts_feedback">Send feedback</string>
+    <string name="ts_feedback_value">Report a problem or suggest an idea</string>
+    <string name="ts_about">About</string>
+    <string name="ts_about_desc">Version, licence and where Plenty Talk comes from.</string>
+
+    <!-- Home and tabs -->
+    <string name="ts_tabs_label">Tabs</string>
+    <string name="ts_show_calls_tab">Show the Calls tab</string>
+    <string name="ts_show_messages_tab">Show the Messages tab</string>
+    <string name="ts_show_contacts_tab">Show the Contacts tab</string>
+    <string name="ts_tabs_info">Home is always there. Turn a tab off if you use another app for it, for example a different texting app.</string>
+    <string name="ts_open_on">Open the app on</string>
+    <string name="ts_last_used">Where you left off</string>
+    <string name="ts_tap_contact">Tapping a contact</string>
+    <string name="ts_tap_contact_info">What happens when you tap someone on Home or in Contacts. Long-press always shows more options.</string>
+    <string name="ts_tap_call">Calls them</string>
+    <string name="ts_tap_view">Opens their page</string>
+    <string name="ts_home_label">Home</string>
+    <string name="ts_show_needs_you">Show \"Needs you\"</string>
+    <string name="ts_show_needs_you_info">Missed calls you haven\'t returned and texts you haven\'t read, at the top of Calls, each with a Call back or Reply button.</string>
+    <string name="ts_clear_calls">Clear call history</string>
+    <string name="ts_calls_cleared">Call history cleared</string>
+    <string name="talk_import_unknown">That file has no contacts, calls or texts this app can read.</string>
+    <string name="ts_clear_calls_info">Removes every call from the call history on this phone. It can\'t be undone.</string>
+    <string name="ts_default_label">Default app</string>
+    <string name="ts_default_phone">Phone app</string>
+    <string name="ts_default_texts">Texting app</string>
+    <string name="ts_default_yes">This app</string>
+    <string name="ts_default_no">Not this app, tap to change</string>
+    <string name="ts_default_info">To make and answer calls, or send and get texts, Android needs this to be the default app for it. If Android says no, the app shows how to allow it (Android 15 asks for one extra step for apps not from an app store).</string>
+    <string name="ts_recent_count">Recent items shown</string>
+    <string name="ts_pinned_info">Pin up to 8 people with the + in the top bar on Calls (or at the top of Messages and Contacts). Hold someone to move or unpin them.</string>
+    <string name="ts_pinned">Pinned people</string>
+    <string name="ts_pinned_value">%1$d of 10</string>
+
+    <!-- Calls -->
+    <string name="ts_calls_label">Calls</string>
+    <string name="ts_group_calls">Group calls from the same person</string>
+    <string name="ts_group_calls_info">Calls in a row with the same number show as one line with a count.</string>
+    <string name="ts_ask_before_calling">Ask before calling</string>
+    <string name="ts_ask_before_calling_info">Asks \"Call this person?\" first, so a stray tap doesn\'t ring someone.</string>
+    <string name="ts_screen_off_near_ear">Turn the screen off at your ear</string>
+    <string name="ts_screen_off_near_ear_info">During a call the screen goes dark when the phone is against your face, so your cheek can\'t press buttons.</string>
+    <string name="ts_tap_to_answer">Tap to answer</string>
+    <string name="ts_tap_to_answer_info">Answer and decline with a tap instead of a swipe.</string>
+    <string name="ts_full_screen_calls">Incoming calls full screen</string>
+    <string name="ts_full_screen_calls_info">Shows incoming calls on the whole screen even when you\'re using the phone, instead of a banner at the top.</string>
+    <string name="ts_calling_accounts">Calling accounts</string>
+    <string name="ts_dialpad_label">Dialpad</string>
+    <string name="ts_speed_dial">Speed dial</string>
+    <string name="ts_speed_dial_info">Hold a number on the dialpad to call someone straight away.</string>
+    <string name="ts_open_dialpad">Open the dialpad when the app opens</string>
+    <string name="ts_hide_dialpad_numbers">Hide dialpad numbers</string>
+    <string name="ts_hide_dialpad_numbers_info">Shows dots instead of the numbers you type, for when people are looking.</string>
+    <string name="ts_dialpad_vibrate">Vibrate on key press</string>
+    <string name="ts_dialpad_tones">Key tones</string>
+
+    <!-- Messages -->
+    <string name="ts_sending_label">Sending</string>
+    <string name="ts_char_count">Show character count</string>
+    <string name="ts_simple_chars">Use simple characters</string>
+    <string name="ts_simple_chars_info">Swaps letters with accents for plain ones (é becomes e). Texts with special characters can be split into more parts and cost more on some plans.</string>
+    <string name="ts_enter_sends">Enter key sends</string>
+    <string name="ts_delivery_reports">Delivery reports</string>
+    <string name="ts_delivery_reports_info">Shows a tick when a text reaches the other phone. Some carriers don\'t support this.</string>
+    <string name="ts_long_as_mms">Send long texts as MMS</string>
+    <string name="ts_long_as_mms_info">Very long texts go as one picture message instead of several texts. Uses mobile data.</string>
+    <string name="ts_group_as_mms">Send group texts as MMS</string>
+    <string name="ts_group_as_mms_info">Group texts go as one group conversation so everyone sees the replies. Uses mobile data.</string>
+    <string name="ts_mms_limit">Largest MMS picture</string>
+    <string name="ts_mms_limit_info">Bigger pictures are shrunk to this size before sending. Some carriers reject large picture messages.</string>
+    <string name="ts_archive_label">Archive and bin</string>
+    <string name="ts_keep_archived">Keep chats archived</string>
+    <string name="ts_keep_archived_info">An archived chat stays archived when a new text arrives in it.</string>
+    <string name="ts_recycle_bin">Use the recycle bin</string>
+    <string name="ts_recycle_bin_info">Deleted texts go to the recycle bin for 30 days first, so you can get them back.</string>
+    <string name="ts_empty_bin">Empty the recycle bin</string>
+    <string name="ts_bin_count">%1$d texts</string>
+
+    <!-- Contacts -->
+    <string name="ts_which_contacts">Contacts to show</string>
+    <string name="ts_which_contacts_info">Pick which accounts\' contacts show here: this phone, Google, DAVx⁵ accounts and others.</string>
+    <string name="ts_contact_fields">Contact fields shown</string>
+    <string name="ts_merge_duplicates">Merge duplicate contacts</string>
+    <string name="ts_merge_duplicates_info">The same person saved in two accounts shows once.</string>
+    <string name="ts_private_contacts">Show private contacts</string>
+    <string name="ts_private_contacts_info">Contacts saved only inside this app, not in any account.</string>
+    <string name="ts_list_label">The list</string>
+    <string name="ts_only_with_numbers">Only contacts with numbers</string>
+    <string name="ts_contact_photos">Show contact photos</string>
+    <string name="ts_numbers_in_list">Show numbers in the list</string>
+
+    <!-- Language -->
+    <string name="ts_app_language">Language</string>
+    <string name="ts_date_time">Date and time</string>
+    <string name="ts_surname_first">Start names with surname</string>
+    <string name="ts_surname_first_info">Lists and sorts people as \"Smith, Jess\" instead of \"Jess Smith\".</string>
+    <string name="ts_format_numbers">Format phone numbers</string>
+    <string name="ts_format_numbers_info">Adds spaces the way numbers are written where you are, like 0438 221 760.</string>
+
+    <!-- Blocking -->
+    <string name="ts_blocked_numbers">Blocked numbers</string>
+    <string name="ts_blocked_numbers_info">Calls and texts from this number are stopped. Android keeps the list, so every app on the phone uses it.</string>
+    <string name="ts_blocked_words">Blocked words</string>
+    <string name="ts_blocked_words_info">Texts with any of these words are stopped. Handy for scam texts.</string>
+
+    <!-- Privacy -->
+    <string name="ts_lock_app">Lock Plenty Talk</string>
+    <string name="ts_lock_app_info">Asks for your fingerprint, PIN or pattern before showing your calls and texts. Incoming calls still ring through.</string>
+    <string name="ts_lock_screen">On the lock screen</string>
+    <string name="ts_lock_screen_info">What a new text\'s notification shows while the phone is locked.</string>
+
+    <!-- Your data -->
+    <string name="ts_calls_data_label">Call history</string>
+    <string name="ts_messages_data_label">Texts</string>
+    <string name="ts_contacts_data_label">Contacts</string>
+    <string name="ts_export_calls">Export call history</string>
+    <string name="ts_import_calls">Import call history</string>
+    <string name="ts_export_messages">Export texts</string>
+    <string name="ts_export_messages_info">Saves your texts and picture messages to a file you can import on another phone, in Plenty Talk or Fossify Messages.</string>
+    <string name="ts_import_messages">Import texts</string>
+    <string name="ts_export_contacts">Export contacts</string>
+    <string name="ts_import_contacts">Import contacts</string>
+    <string name="ts_auto_backup">Back up contacts automatically</string>
+    <string name="ts_auto_backup_info">Saves a contacts file to a folder on this phone every day.</string>
+    <string name="ts_auto_backup_manage">Contact backup settings</string>
+
+    <!-- About -->
+    <string name="ts_version">Version</string>
+    <string name="ts_licence">Licence</string>
+    <string name="ts_licence_value">GPL-3.0: free and open source</string>
+    <string name="ts_source">Source code</string>
+    <string name="ts_built_on">Built on Fossify</string>
+    <string name="ts_built_on_value">Fossify Phone, Messages and Contacts, by the Fossify team</string>
+    <string name="ts_privacy_note">Plenty Talk has no ads, no tracking and no account. Your calls, texts and contacts stay on your phone unless you set up syncing.</string>
+
+    <!-- Accounts and sync -->
+    <string name="ts_accounts">Accounts and sync</string>
+    <string name="ts_groups">Sharing contact groups</string>
+    <string name="ts_groups_desc">Share a contact group (a Family group, or one just for you and Sarah) with the household or just some people. Each person can edit or only view.</string>
+    <string name="ts_groups_yours">Your groups</string>
+    <string name="ts_groups_none">You haven\'t made any contact groups yet. Make one in Contacts, on the Groups tab.</string>
+    <string name="ts_groups_note">Contacts are on your account by default: backed up to your Plenty Connect server and private to you. A contact in a shared group is shared the way the group is. Anyone who can edit a group can add, change and delete its contacts, and it changes for everyone. Groups shared with you show here as their own groups, named after whose they are ("Footy · Sarah"). A group kept on this phone only keeps its contacts off the server.</string>
+    <string name="ts_groups_phone_only">This phone only</string>
+    <string name="ts_groups_on_account">On your account</string>
+    <string name="ts_accounts_desc">Where your contacts, calls and texts are kept in step: your own server, DAVx⁵ and other accounts.</string>
+    <string name="ts_sync_contacts">Contacts</string>
+    <string name="ts_sync_calls">Call history</string>
+    <string name="ts_sync_texts">Texts</string>
+    <string name="ts_account_contacts">%1$d contacts · shown in Plenty Talk</string>
+    <string name="ts_open_davx">Open DAVx⁵</string>
+    <string name="ts_get_davx">Get DAVx⁵</string>
+    <string name="ts_get_davx_info">DAVx⁵ syncs contacts and calendars with Nextcloud and other CalDAV and CardDAV servers. It\'s free on F-Droid.</string>
+    <string name="ts_other_accounts">Other accounts</string>
+    <string name="ts_add_account">Add an account</string>
+    <string name="ts_add_account_info">Adds a Google, Microsoft or other account to the phone. Its contacts show up here once it\'s synced.</string>
+    <string name="ts_phone_sync_settings">Phone\'s sync settings</string>
+    <string name="ts_accounts_note">Turn an account off to hide its contacts in Plenty Talk. The account itself keeps syncing in its own app.</string>
+
+    <!-- Backups -->
+    <string name="tb_backups">Backups</string>
+    <string name="tb_backups_desc">A copy of your contacts, calls and texts, in a folder you pick and on your server.</string>
+    <string name="tb_back_up_now">Back up now</string>
+    <string name="tb_last">Last backup: %1$s</string>
+    <string name="tb_never">No backups yet</string>
+    <string name="tb_backing_up">Backing up…</string>
+    <string name="tb_done">Backed up</string>
+    <string name="tb_where_label">Where backups go</string>
+    <string name="tb_folder">Folder</string>
+    <string name="tb_folder_info">Any folder on this phone or a cloud folder (Nextcloud, Dropbox, OneDrive and others show up when their app is installed). The newest 10 backups are kept there.</string>
+    <string name="tb_pick_folder">Pick a folder</string>
+    <string name="tb_to_server">Keep a copy on Plenty Connect</string>
+    <string name="tb_to_server_info">Your server keeps the last 10 backups from this phone. Download them from its web page under Backups.</string>
+    <string name="tb_daily">Back up every day</string>
+    <string name="tb_daily_info">When you open Plenty Talk and the last backup is more than a day old, a new one is made in the background.</string>
+    <string name="tb_restore_note">Each backup is a .zip with contacts.vcf, calls.json and texts.json. To put one back, unzip it and use the Import buttons in Your data.</string>
+    <string name="tb_nowhere">Pick a folder or connect to Plenty Connect first.</string>
+    <string name="tb_folder_gone">The backup folder can\'t be opened any more. Pick it again.</string>
+
+    <!-- Send once -->
+    <string name="talk_send_once">Send once</string>
+    <string name="tl_app">The app</string>
+    <string name="tl_look">Look and feel</string>
+    <string name="tl_safety">Privacy and safety</string>
+    <string name="tl_data">Sync and your data</string>
+    <string name="tl_help">Help</string>
+    <string name="tl_texts">Texts</string>
+    <string name="ts_clear_calls_sure">Clear the whole call history? It goes to the recycle bin for %1$d days, so you can bring it back.</string>
+    <string name="ts_bin_all_calls">The whole call history</string>
+    <plurals name="ts_bin_calls">
+        <item quantity="one">%d call</item>
+        <item quantity="other">%d calls</item>
+    </plurals>
+    <string name="ts_block_number">Block a number</string>
+    <string name="ts_block_hint">The number, like 0412 345 678</string>
+    <string name="ts_unblock">Unblock</string>
+    <string name="ts_unblock_sure">Unblock %1$s? Calls and texts from it come through again.</string>
+    <string name="ts_blocked_need_default">Android only lets the default phone or texting app block numbers. Make this app the default to block numbers here.</string>
+    <string name="ts_block_word">Block a word</string>
+    <string name="ts_block_word_hint">A word or phrase</string>
+    <string name="ts_block_unknown">Block numbers not in contacts</string>
+    <string name="ts_block_unknown_info">Calls from numbers that aren\'t saved as a contact are stopped. Careful: that includes deliveries and the doctor\'s office.</string>
+    <string name="ts_block_hidden">Block hidden numbers</string>
+    <string name="ts_block_hidden_info">Calls with no number showing are stopped.</string>
+    <string name="ts_speed_dial_key">Hold %1$d</string>
+    <string name="ts_speed_dial_none">Not set</string>
+    <string name="ts_speed_dial_pick">Pick a contact</string>
+    <string name="ts_speed_dial_type">Type a number</string>
+    <string name="ts_speed_dial_clear">Clear</string>
+</resources>
