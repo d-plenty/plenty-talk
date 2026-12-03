@@ -169,6 +169,8 @@ class MainActivity : SimpleActivity() {
             it?.setupColors(getProperTextColor(), getProperPrimaryColor(), getProperPrimaryColor())
         }
         getConversationsView()?.onResume()
+        // texting may have been turned on or off while away: the Messages tab's buttons follow
+        if (getCurrentTab() == TalkTab.MESSAGES) tabChanged()
 
         val configStartNameWithSurname = config.startNameWithSurname
         if (storedStartNameWithSurname != configStartNameWithSurname) {
@@ -339,11 +341,13 @@ class MainActivity : SimpleActivity() {
         if (tab == TalkTab.CONTACTS) {
             topBar.addAction(org.fossify.commons.R.drawable.plenty_ic_sort, getString(R.string.talk_sort)) { showSortingDialog(showCustomSorting = false) }
         }
-        // Messages: Archive and Recycle bin are buttons of their own, not a menu with one thing in it
-        if (tab == TalkTab.MESSAGES && Texting.archiveAvailable(this)) {
+        // Messages: Archive and Recycle bin are buttons of their own, not a menu with one thing in it, and only while
+        // Talk is the phone's texting app (otherwise the tab only asks to turn texting on, and there's nothing in them)
+        val texting = tab == TalkTab.MESSAGES && Texting.isDefaultTexting(this)
+        if (texting && Texting.archiveAvailable(this)) {
             topBar.addAction(org.fossify.commons.R.drawable.plenty_ic_archive, getString(R.string.talk_archived)) { Texting.openArchived(this) }
         }
-        if (tab == TalkTab.MESSAGES && Texting.recycleBinOn(this)) {
+        if (texting && Texting.recycleBinOn(this)) {
             topBar.addAction(org.fossify.commons.R.drawable.plenty_ic_bin, getString(R.string.talk_recycle_bin)) { Texting.openRecycleBin(this) }
         }
         topBar.addAction(org.fossify.commons.R.drawable.ic_settings_cog_vector, getString(R.string.talk_settings_button)) { launchSettings() }

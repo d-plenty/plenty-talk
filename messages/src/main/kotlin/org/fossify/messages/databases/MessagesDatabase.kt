@@ -30,7 +30,7 @@ import org.fossify.messages.models.RecycleBinMessage
         RecycleBinMessage::class,
         Draft::class
     ],
-    version = 11
+    version = MessagesDatabase.VERSION
 )
 @TypeConverters(Converters::class)
 abstract class MessagesDatabase : RoomDatabase() {
@@ -46,6 +46,9 @@ abstract class MessagesDatabase : RoomDatabase() {
     abstract fun DraftsDao(): DraftsDao
 
     companion object {
+        /** Raise this with a new migration in [MIGRATIONS] whenever an entity changes. */
+        const val VERSION = 11
+
         private var db: MessagesDatabase? = null
 
         fun getInstance(context: Context): MessagesDatabase {
@@ -57,17 +60,10 @@ abstract class MessagesDatabase : RoomDatabase() {
                             klass = MessagesDatabase::class.java,
                             name = "conversations.db"
                         )
-                            .fallbackToDestructiveMigration()
-                            .addMigrations(MIGRATION_1_2)
-                            .addMigrations(MIGRATION_2_3)
-                            .addMigrations(MIGRATION_3_4)
-                            .addMigrations(MIGRATION_4_5)
-                            .addMigrations(MIGRATION_5_6)
-                            .addMigrations(MIGRATION_6_7)
-                            .addMigrations(MIGRATION_7_8)
-                            .addMigrations(MIGRATION_8_9)
-                            .addMigrations(MIGRATION_9_10)
-                            .addMigrations(MIGRATION_10_11)
+                            // never wipe the recycle bin, drafts or archive on an update: every step has a migration (a
+                            // test checks there's one for each version), and only going back to an older version starts afresh
+                            .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
+                            .addMigrations(*MIGRATIONS)
                             .build()
                     }
                 }
@@ -173,6 +169,12 @@ abstract class MessagesDatabase : RoomDatabase() {
                         "ON `messages` (`thread_id`, `date`)"
                 )
             }
+        }
+
+        /** Every step from 1 to [VERSION], in order. */
+        val MIGRATIONS: Array<Migration> by lazy {
+            arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8,
+                MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
         }
     }
 }

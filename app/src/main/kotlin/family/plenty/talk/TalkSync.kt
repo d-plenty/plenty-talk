@@ -79,13 +79,19 @@ object TalkSync {
                         if (e is family.plenty.connect.ConnectClient.ConnectException && e.code == "unreachable") throw e
                     }
                     if (app.hasPermission(PERMISSION_READ_CONTACTS)) {
-                        val records = ownContacts(app, client.deviceId?.take(12)?.plus(".") ?: "")
-                        push.push(CONTACTS, records.first) { records.second[it] ?: "private" }
-                        family.plenty.connect.FamilyContacts.sentOwn(app, client, records.first)
+                        // null: the phone's contacts couldn't be read this time, so nothing is sent (or deleted)
+                        ownContacts(app, client.deviceId?.take(12)?.plus(".") ?: "")?.let { records ->
+                            push.push(CONTACTS, records.first) { records.second[it] ?: "private" }
+                            family.plenty.connect.FamilyContacts.sentOwn(app, client, records.first)
+                        }
                     }
                 }
-                if (family.plenty.talk.Flavour.calls && Connect.sends(app, CALLS) && app.hasPermission(PERMISSION_READ_CALL_LOG)) push.push(CALLS, calls(app))
-                if (family.plenty.talk.texting.Texting.available && Connect.sends(app, MESSAGES) && app.hasPermission(PERMISSION_READ_SMS)) push.push(MESSAGES, texts(app))
+                if (family.plenty.talk.Flavour.calls && Connect.sends(app, CALLS) && app.hasPermission(PERMISSION_READ_CALL_LOG)) {
+                    calls(app)?.let { push.push(CALLS, it.records, it.older) { "private" } }
+                }
+                if (family.plenty.talk.texting.Texting.available && Connect.sends(app, MESSAGES) && app.hasPermission(PERMISSION_READ_SMS)) {
+                    texts(app)?.let { push.push(MESSAGES, it.records, it.older) { "private" } }
+                }
                 Connect.setLastSync(app, System.currentTimeMillis())
                 null
             } catch (e: Exception) {
@@ -104,14 +110,15 @@ object TalkSync {
      * Your own contacts (not the ones shared with you, nor ones in a group kept on this phone only), and the groups
      * you've shared, first. Each contact is shared the way its groups are. Returns the records and each one's share.
      */
-    private fun ownContacts(context: Context, prefix: String): Pair<Map<String, JsonObject>, Map<String, String>> {
+    private fun ownContacts(context: Context, prefix: String): Pair<Map<String, JsonObject>, Map<String, String>>? {
         var all: List<Contact> = emptyList()
         val latch = CountDownLatch(1)
         ContactsHelper(context).getContacts(getAll = true, showOnlyContactsWithNumbers = false) {
             all = ArrayList(it)
             latch.countDown()
         }
-        latch.await(2, TimeUnit.MINUTES)
+        // still reading after two minutes: try again next time rather than send a half list
+        if (!latch.await(2, TimeUnit.MINUTES)) return null
         val theirs = family.plenty.connect.FamilyContacts.localIds(context)
         val mirrorGroups = family.plenty.connect.FamilyContacts.mirrorGroupIds(context)
         val records = LinkedHashMap<String, JsonObject>()
@@ -149,7 +156,7 @@ object TalkSync {
         put("phones", buildJsonArray {
             c.phoneNumbers.forEach { p ->
                 add(buildJsonObject {
-                    put("type", phoneType(p.type, p.label))
+                    put("type", TalkRecords.phoneType(p.type, p.label))
                     put("number", p.value)
                 })
             }
@@ -157,7 +164,7 @@ object TalkSync {
         put("emails", buildJsonArray {
             c.emails.forEach { e ->
                 add(buildJsonObject {
-                    put("type", kindType(e.type, e.label))
+                    put("type", TalkRecords.kindType(e.type, e.label))
                     put("address", e.value)
                 })
             }
@@ -165,7 +172,7 @@ object TalkSync {
         put("addresses", buildJsonArray {
             c.addresses.forEach { a ->
                 add(buildJsonObject {
-                    put("type", kindType(a.type, a.label))
+                    put("type", TalkRecords.kindType(a.type, a.label))
                     put("street", a.street.ifEmpty { a.value })
                     put("city", a.city)
                     put("region", a.region)
@@ -182,36 +189,24 @@ object TalkSync {
         put("source", c.source)
     }
 
-    private fun phoneType(type: Int, label: String) = when (type) {
-        CommonDataKinds.Phone.TYPE_MOBILE -> "mobile"
-        CommonDataKinds.Phone.TYPE_HOME -> "home"
-        CommonDataKinds.Phone.TYPE_WORK, CommonDataKinds.Phone.TYPE_WORK_MOBILE -> "work"
-        CommonDataKinds.Phone.TYPE_MAIN -> "main"
-        CommonDataKinds.Phone.TYPE_CUSTOM -> label.ifEmpty { "other" }
-        else -> "other"
-    }
+    /** What's read from the phone: the newest [records], and the ids of the [older] ones past the limit (kept as they are). */
+    class Read(val records: Map<String, JsonObject>, val older: Set<String>)
 
-    private fun kindType(type: Int, label: String) = when (type) {
-        1 -> "home"
-        2 -> "work"
-        0 -> label.ifEmpty { "other" }
-        else -> "other"
-    }
-
-    private fun calls(context: Context): Map<String, JsonObject> {
+    /** The call history, newest first, or null if the phone wouldn't say (nothing is sent or deleted then). */
+    private fun calls(context: Context): Read? {
         val out = LinkedHashMap<String, JsonObject>()
+        val older = HashSet<String>()
         val projection = arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION, CallLog.Calls.PHONE_ACCOUNT_ID)
-        context.contentResolver.query(CallLog.Calls.CONTENT_URI, projection, null, null, "${CallLog.Calls.DATE} DESC")?.use { cursor ->
-            while (cursor.moveToNext() && out.size < MAX_CALLS) {
-                val type = when (cursor.getIntValue(CallLog.Calls.TYPE)) {
-                    CallLog.Calls.INCOMING_TYPE, CallLog.Calls.ANSWERED_EXTERNALLY_TYPE -> "incoming"
-                    CallLog.Calls.OUTGOING_TYPE -> "outgoing"
-                    CallLog.Calls.MISSED_TYPE -> "missed"
-                    CallLog.Calls.REJECTED_TYPE -> "rejected"
-                    CallLog.Calls.BLOCKED_TYPE -> "blocked"
-                    else -> "incoming"
+        val cursor = context.contentResolver.query(CallLog.Calls.CONTENT_URI, projection, null, null, "${CallLog.Calls.DATE} DESC") ?: return null
+        cursor.use {
+            while (cursor.moveToNext()) {
+                val id = cursor.getLongValue(CallLog.Calls._ID).toString()
+                if (out.size >= MAX_CALLS) {
+                    older.add(id)
+                    continue
                 }
-                out[cursor.getLongValue(CallLog.Calls._ID).toString()] = buildJsonObject {
+                val type = TalkRecords.callType(cursor.getIntValue(CallLog.Calls.TYPE))
+                out[id] = buildJsonObject {
                     put("number", cursor.getStringValue(CallLog.Calls.NUMBER) ?: "")
                     put("name", cursor.getStringValue(CallLog.Calls.CACHED_NAME) ?: "")
                     put("type", type)
@@ -221,16 +216,24 @@ object TalkSync {
                 }
             }
         }
-        return out
+        return Read(out, older)
     }
 
-    private fun texts(context: Context): Map<String, JsonObject> {
+    /** The texts, newest first, or null if the phone wouldn't say (nothing is sent or deleted then). */
+    private fun texts(context: Context): Read? {
         val out = LinkedHashMap<String, JsonObject>()
+        val older = HashSet<String>()
         val projection = arrayOf(Telephony.Sms._ID, Telephony.Sms.THREAD_ID, Telephony.Sms.ADDRESS, Telephony.Sms.TYPE, Telephony.Sms.BODY, Telephony.Sms.DATE, Telephony.Sms.READ, Telephony.Sms.SUBSCRIPTION_ID)
-        context.contentResolver.query(Telephony.Sms.CONTENT_URI, projection, null, null, "${Telephony.Sms.DATE} DESC")?.use { cursor ->
-            while (cursor.moveToNext() && out.size < MAX_TEXTS) {
+        val cursor = context.contentResolver.query(Telephony.Sms.CONTENT_URI, projection, null, null, "${Telephony.Sms.DATE} DESC") ?: return null
+        cursor.use {
+            while (cursor.moveToNext()) {
+                val id = "sms" + cursor.getLongValue(Telephony.Sms._ID)
+                if (out.size >= MAX_TEXTS) {
+                    older.add(id)
+                    continue
+                }
                 val sent = cursor.getIntValue(Telephony.Sms.TYPE) != Telephony.Sms.MESSAGE_TYPE_INBOX
-                out["sms" + cursor.getLongValue(Telephony.Sms._ID)] = buildJsonObject {
+                out[id] = buildJsonObject {
                     put("thread", cursor.getLongValue(Telephony.Sms.THREAD_ID).toString())
                     put("addresses", buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive(cursor.getStringValue(Telephony.Sms.ADDRESS) ?: "")) })
                     put("type", if (sent) "out" else "in")
@@ -242,6 +245,6 @@ object TalkSync {
                 }
             }
         }
-        return out
+        return Read(out, older)
     }
 }
