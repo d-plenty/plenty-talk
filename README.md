@@ -34,6 +34,12 @@
 </p>
 
 
+<p align="center">
+  <img src="https://apps.plentysoftware.org/talk/shots/1.webp" width="200" alt="Plenty Talk: main screen">
+  <img src="https://apps.plentysoftware.org/talk/shots/2.webp" width="200" alt="Plenty Talk: Messages, tab 2 of 3">
+  <img src="https://apps.plentysoftware.org/talk/shots/3.webp" width="200" alt="Plenty Talk: Contacts, tab 3 of 3">
+</p>
+
 Plenty Talk puts your calls, texts and contacts together in one calm, private app. Everything stays on your phone, and it can sync with your household's own Plenty Connect server.
 
 > **Testing.** Plenty Talk is in testing (versions 0.x; the badge above shows the newest). It works, but expect rough edges, and back up anything important. Releases marked "(testing)" may not have been tried on a phone yet.
@@ -92,6 +98,16 @@ cd plenty-talk
 ## Credits
 
 Built on [Fossify Phone](https://github.com/FossifyOrg/Phone), [Fossify Messages](https://github.com/FossifyOrg/Messages) and [Fossify Contacts](https://github.com/FossifyOrg/Contacts) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
+
+| Also uses | Licence |
+|---|---|
+| [libphonenumber](https://github.com/google/libphonenumber) | Apache-2.0 |
+| [EventBus](https://github.com/greenrobot/EventBus) | Apache-2.0 |
+| [Fossify MMS library](https://github.com/FossifyOrg/mmslib) | Apache-2.0 |
+| [IndicatorFastScroll](https://github.com/FossifyOrg/IndicatorFastScroll) | Apache-2.0 |
+| [AutoFitTextView](https://github.com/grantland/android-autofittextview) | Apache-2.0 |
+
+And the libraries in every Plenty app (Android Jetpack, Material Components, Glide, ZXing and more): [every one, with its licence](https://apps.plentysoftware.org/credits/).
 
 ## Privacy
 
