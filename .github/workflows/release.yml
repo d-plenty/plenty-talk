@@ -31,7 +31,8 @@ jobs:
           else
             v=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
             echo "tag=v$v" >> "$GITHUB_OUTPUT"
-            if [ "$GITHUB_EVENT_NAME" = push ] && ! gh release view "v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # a draft left by a failed run doesn't count as released
+            if [ "$GITHUB_EVENT_NAME" = push ] && [ "$(gh release view "v$v" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" != false ]; then
               echo "publish=true" >> "$GITHUB_OUTPUT"
             else
               echo "publish=false" >> "$GITHUB_OUTPUT"
@@ -103,4 +104,13 @@ jobs:
           fi
           # a note for this release only (.github/release-note.md), when there is one
           if [ -f .github/release-note.md ]; then notes="$notes"$'\n\n'"$(cat .github/release-note.md)"; fi
-          gh release create "$TAG" out/*.apk --target "$GITHUB_SHA" --title "$title" --notes "$notes" --generate-notes
+          # try up to 3 times: a hiccup uploading an APK can leave a half-made draft, so clear that before trying again
+          for try in 1 2 3; do
+            if gh release create "$TAG" out/*.apk --target "$GITHUB_SHA" --title "$title" --notes "$notes" --generate-notes; then exit 0; fi
+            echo "::warning::Publishing $TAG didn't work (try $try of 3)"
+            gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id" | while read -r id; do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+            done
+            sleep 30
+          done
+          exit 1
