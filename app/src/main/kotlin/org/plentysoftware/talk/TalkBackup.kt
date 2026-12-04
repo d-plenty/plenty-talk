@@ -104,8 +104,10 @@ object TalkBackup {
         }
     }
 
-    fun make(context: Context): ByteArray {
-        val out = ByteArrayOutputStream()
+    fun make(context: Context): ByteArray = ByteArrayOutputStream().also { writeTo(context, it) }.toByteArray()
+
+    /** The backup .zip written straight to [out] (Export everything: never the whole zip in memory). */
+    fun writeTo(context: Context, out: java.io.OutputStream) {
         ZipOutputStream(out).use { zip ->
             if (context.hasPermission(PERMISSION_READ_CONTACTS)) {
                 zip.putNextEntry(ZipEntry("contacts.vcf"))
@@ -124,7 +126,6 @@ object TalkBackup {
                 zip.closeEntry()
             }
         }
-        return out.toByteArray()
     }
 
     private fun contactsVcf(context: Context): ByteArray {

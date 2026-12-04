@@ -1,8 +1,10 @@
 name: Household
-# Plenty Talk (debug and release): joins it to a test Plenty Connect household on an Android emulator and goes through every screen, joined
-# (Phone, Messages and Contacts: household-apps.yml)
-# (the shared workflow and its test household are in plentysoftware/plenty-apps). Runs on every push to main, or by hand.
-# Screenshots and a report go to the ci-results branch (folder "household").
+# All four apps from this codebase, debug and release: each joins a test Plenty Connect household on an Android
+# emulator (the Plenty Connect app joined first), goes through every screen joined, then the scenarios (old phone's
+# things coming back, reinstall, leave and join again) are checked on the test server. The shared workflow and its
+# test household are in plentysoftware/plenty-apps. Runs on every push to main, or by hand.
+# Results on the ci-results branch: household/ and household-release/ (Talk), household-phone/, household-messages/
+# and household-contacts/ (each with -release/).
 on:
   workflow_dispatch:
   push:
@@ -13,7 +15,7 @@ concurrency:
 permissions:
   contents: write
 jobs:
-  household:
+  talk:
     uses: plentysoftware/plenty-apps/.github/workflows/household.yml@main
     with:
       build: ':app:assembleFossTalkDebug'
@@ -21,4 +23,35 @@ jobs:
       release-build: ':app:assembleFossTalkRelease'
       release-apk: 'app/build/outputs/apk/fossTalk/release'
       dir: '.'
+      name: 'household'
+      shared: 'plenty-apps'
+  phone:
+    uses: plentysoftware/plenty-apps/.github/workflows/household.yml@main
+    with:
+      build: ':app:assembleFossPhoneDebug'
+      apk: 'app/build/outputs/apk/fossPhone/debug'
+      release-build: ':app:assembleFossPhoneRelease'
+      release-apk: 'app/build/outputs/apk/fossPhone/release'
+      dir: '.'
+      name: 'household-phone'
+      shared: 'plenty-apps'
+  messages:
+    uses: plentysoftware/plenty-apps/.github/workflows/household.yml@main
+    with:
+      build: ':app:assembleFossMessagesDebug'
+      apk: 'app/build/outputs/apk/fossMessages/debug'
+      release-build: ':app:assembleFossMessagesRelease'
+      release-apk: 'app/build/outputs/apk/fossMessages/release'
+      dir: '.'
+      name: 'household-messages'
+      shared: 'plenty-apps'
+  contacts:
+    uses: plentysoftware/plenty-apps/.github/workflows/household.yml@main
+    with:
+      build: ':app:assembleFossContactsDebug'
+      apk: 'app/build/outputs/apk/fossContacts/debug'
+      release-build: ':app:assembleFossContactsRelease'
+      release-apk: 'app/build/outputs/apk/fossContacts/release'
+      dir: '.'
+      name: 'household-contacts'
       shared: 'plenty-apps'

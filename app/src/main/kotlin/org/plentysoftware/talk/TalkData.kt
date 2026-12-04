@@ -35,44 +35,46 @@ object TalkData : PlentyDataSource {
 
     override fun export(context: Context): PlentyExport {
         val name = "plenty-${Flavour.NAME}-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date()) + ".zip"
-        return PlentyExport(name, "application/zip", TalkBackup.make(context))
+        val file = org.plentysoftware.share.PlentyFiles.temp(context, ".zip")
+        file.outputStream().use { TalkBackup.writeTo(context, it) }
+        return PlentyExport(name, "application/zip", file)
     }
 
-    override fun import(context: Context, bytes: ByteArray, name: String?): String? {
+    override fun import(context: Context, bytes: ByteArray, name: String?): String? =
+        bring(context, name) { bytes.inputStream() }
+
+    /** Any size: read from the shared code's copy a piece at a time. */
+    override fun importFile(context: Context, file: File, name: String?): String? =
+        bring(context, name) { file.inputStream() }
+
+    private fun bring(context: Context, name: String?, open: () -> java.io.InputStream): String? {
         val dir = File(context.cacheDir, IMPORT_DIR).apply { deleteRecursively(); mkdirs() }
-        val isZip = bytes.size > 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()
+        val head = open().use { input -> ByteArray(256).let { b -> b.copyOf(input.read(b).coerceAtLeast(0)) } }
+        val isZip = head.size > 4 && head[0] == 0x50.toByte() && head[1] == 0x4B.toByte()
         val parts = ArrayList<File>()
         if (isZip) {
-            ZipInputStream(bytes.inputStream()).use { zip ->
+            ZipInputStream(open()).use { zip ->
                 while (true) {
                     val entry = zip.nextEntry ?: break
                     val n = entry.name.substringAfterLast('/')
                     if (n in setOf("contacts.vcf", "calls.json", "texts.json")) {
-                        val f = File(dir, n)
-                        f.outputStream().use { out ->
-                            val buf = ByteArray(64 * 1024)
-                            var total = 0L
-                            while (true) {
-                                val r = zip.read(buf)
-                                if (r < 0) break
-                                total += r
-                                if (total > MAX_PART) throw IllegalArgumentException(context.getString(R.string.talk_import_unknown))
-                                out.write(buf, 0, r)
-                            }
-                        }
+                        val f = org.plentysoftware.security.PlentyZip.target(dir, n) ?: continue
+                        copy(context, zip, f)
                         parts.add(f)
                     }
                 }
             }
         } else {
-            val text = bytes.toString(Charsets.UTF_8).trimStart()
+            val text = head.toString(Charsets.UTF_8).trimStart('\uFEFF', ' ', '\n', '\r', '\t')
             val n = when {
                 text.startsWith("BEGIN:VCARD") -> "contacts.vcf"
                 name?.contains("call", true) == true -> "calls.json"
                 text.startsWith("[") || text.startsWith("<") -> "texts.json"
                 else -> null
             } ?: throw IllegalArgumentException(context.getString(R.string.talk_import_unknown))
-            parts.add(File(dir, n).apply { writeBytes(bytes) })
+            val f = File(dir, n)
+            open().use { copy(context, it, f) }
+            parts.add(f)
         }
         if (parts.isEmpty()) throw IllegalArgumentException(context.getString(R.string.talk_import_unknown))
         context.startActivity(
@@ -81,6 +83,21 @@ object TalkData : PlentyDataSource {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
         return null
+    }
+
+    /** One part to [to], a piece at a time, up to [MAX_PART]. */
+    private fun copy(context: Context, input: java.io.InputStream, to: File) {
+        to.outputStream().use { out ->
+            val buf = ByteArray(64 * 1024)
+            var total = 0L
+            while (true) {
+                val r = input.read(buf)
+                if (r < 0) break
+                total += r
+                if (total > MAX_PART) throw IllegalArgumentException(context.getString(R.string.talk_import_unknown))
+                out.write(buf, 0, r)
+            }
+        }
     }
 
     override fun importText(context: Context, text: String): String? {

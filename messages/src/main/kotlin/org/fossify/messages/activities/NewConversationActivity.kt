@@ -278,8 +278,8 @@ class NewConversationActivity : SimpleActivity() {
 
             // Plenty: what another app shares, never this app's own private files (an app could name them to have them
             // sent); what this app hands out to share (its plentyfiles folder) is fine
-            fun fromOutside(u: Uri?) = u != null && u.scheme == "content" &&
-                (u.authority?.startsWith(packageName) != true || u.authority == "$packageName.plentyfiles")
+            fun fromOutside(u: Uri?) = u != null && (u.authority == "$packageName.plentyfiles" ||
+                (u.scheme == "content" && org.plentysoftware.security.PlentyInbound.allowed(this@NewConversationActivity, u)))
             if (intent.action == Intent.ACTION_SEND && intent.extras?.containsKey(Intent.EXTRA_STREAM) == true) {
                 val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
                 if (fromOutside(uri)) putExtra(THREAD_ATTACHMENT_URI, uri.toString())

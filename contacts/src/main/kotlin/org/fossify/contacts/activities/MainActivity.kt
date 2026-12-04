@@ -384,6 +384,11 @@ class MainActivity : SimpleActivity(), RefreshContactsListener {
             else -> null
         }
 
+        // Plenty: a contact card another app shares, never one of this app's own files
+        if (uri != null && !org.plentysoftware.security.PlentyInbound.allowed(this, uri)) {
+            intent.action = null
+            return
+        }
         if (uri != null) {
             tryImportContactsFromFile(uri) { success ->
                 if (success) {

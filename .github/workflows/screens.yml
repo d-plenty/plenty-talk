@@ -1,9 +1,10 @@
 name: Screens
 # Goes through every screen and button of all four apps (Talk, Phone, Messages and Contacts) on an Android emulator,
-# with the release build (R8 on, signed with a throwaway key), in light and dark, on a standard phone, a small phone
-# with big text, a phone turned sideways and a tablet. Runs on every push to main, or by hand.
-# Each one's screenshots and report go to the ci-results branch: screens/<app>-<setup>/, with a summary of them all
-# in screens/latest.md.
+# with the release build (R8 on, signed with a throwaway key), on each of the shared screen check's variants
+# (screens.py, PLENTY_SCREEN_VARIANT): normal (light, then dark), large text, a small phone, a tablet, sideways and dim
+# dark. Like plenty-apps' shared screens.yml, but for four apps from one codebase, with release builds.
+# Each one's screenshots and report go to the ci-results branch: screens/<app>-<variant>/, with a summary of them all
+# in screens/report.md. Runs on every push to main, or by hand.
 on:
   workflow_dispatch:
   push:
@@ -62,7 +63,7 @@ jobs:
       max-parallel: 8
       matrix:
         app: [talk, phone, messages, contacts]
-        setup: [standard, small-big-text, sideways, tablet]
+        variant: [normal, large-text, small-phone, tablet, sideways, dim-dark]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -77,6 +78,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Go through every screen
+        env:
+          PLENTY_SCREEN_VARIANT: ${{ matrix.variant }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
@@ -86,7 +89,6 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
-            bash tools/screens_setup.sh ${{ matrix.setup }} 2>&1 | tee -a build.log
             python3 plenty-apps/tools/screens.py apks/${{ matrix.app }}.apk out 2>&1 | tee -a build.log
       - name: Keep the result for the report
         if: always()
@@ -99,11 +101,11 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: screens-${{ matrix.app }}-${{ matrix.setup }}
+          name: screens-${{ matrix.app }}-${{ matrix.variant }}
           path: result
           retention-days: 3
 
-  # one job saves them all, one after another (sixteen checks pushing to ci-results at once would trip over each other)
+  # one job saves them all, one after another (24 checks pushing to ci-results at once would trip over each other)
   publish:
     needs: screens
     if: always() && needs.screens.result != 'skipped'
@@ -122,9 +124,9 @@ jobs:
         run: |
           summary=summary.md
           {
-            echo "Every app in every setup (release builds). Each one's report: screens/<app>-<setup>/report.md"
+            echo "Every app on every screen variant (release builds). Each one's report: screens/<app>-<variant>/report.md"
             echo
-            echo "| App and setup | Check | Problems |"
+            echo "| App and variant | Check | Problems |"
             echo "|---|---|---|"
           } > "$summary"
           failed=0
@@ -142,7 +144,7 @@ jobs:
           cp "$summary" report.md
           echo "Screens summary" > summary.log
           # the old single check's screenshots go (an empty folder replaces them), and the branch is kept to one
-          # commit: sixteen sets of screenshots a run would make it grow fast
+          # commit: 24 sets of screenshots a run would make it grow fast
           mkdir -p empty/shots
           CI_RESULTS_FRESH=1 bash plenty-apps/tools/publish_ci_result.sh screens "$([ $failed = 0 ] && echo success || echo failure)" summary.log report.md empty/shots
           cat "$summary"
