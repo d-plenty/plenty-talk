@@ -37,6 +37,22 @@ jobs:
               echo "publish=false" >> "$GITHUB_OUTPUT"
             fi
           fi
+      - name: Every app's build number went up
+        # each of the four apps has its own VERSION_CODE: one left as it was means app stores don't offer that update
+        if: steps.version.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')
+          [ -n "$prev" ] || exit 0
+          git fetch -q --depth=1 origin "refs/tags/$prev:refs/tags/$prev"
+          bad=0
+          for k in VERSION_CODE PHONE_VERSION_CODE MESSAGES_VERSION_CODE CONTACTS_VERSION_CODE; do
+            now=$(grep "^$k=" gradle.properties | cut -d= -f2)
+            was=$(git show "$prev:gradle.properties" | grep "^$k=" | cut -d= -f2)
+            if [ -n "$was" ] && [ "$now" -le "$was" ]; then echo "::error::$k is $now, but $prev had $was: raise it, or app stores won't offer this update"; bad=1; fi
+          done
+          exit $bad
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
