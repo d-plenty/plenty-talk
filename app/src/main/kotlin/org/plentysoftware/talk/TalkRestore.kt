@@ -208,7 +208,9 @@ object TalkRestore {
             if (given.isBlank() && family.isBlank() && phones.isEmpty() && emails.isEmpty()) return null
             val k = key(given, family, phones, emails)
             here[k]?.let { return it }
-            val id = make(d, given, family) ?: return null
+            // made, but its id not found that way: read the phone again (it's never left made but not moved, or
+            // the next sync would send it again under a new name)
+            val id = make(d, given, family) ?: read().let { fresh -> here.putAll(fresh); ids.addAll(fresh.values); fresh[k] } ?: return null
             here[k] = id
             made.add(id)
             return id
@@ -286,14 +288,26 @@ object TalkRestore {
                 notes = d.str("notes")
                 this.starred = starred
             }
+            val newest = newestRawId()
             if (!ContactsHelper(context).insertContact(c)) return null
-            // the raw contact just made in that account: the newest one there
+            // the raw contact just made: the newest one in that account (the phone's own storage has no account name)
             return context.contentResolver.query(
-                ContactsContract.RawContacts.CONTENT_URI, arrayOf(ContactsContract.RawContacts._ID),
-                "${ContactsContract.RawContacts.ACCOUNT_NAME} = ? AND ${ContactsContract.RawContacts.DELETED} = 0", arrayOf(source),
+                ContactsContract.RawContacts.CONTENT_URI, arrayOf(ContactsContract.RawContacts._ID, ContactsContract.RawContacts.ACCOUNT_NAME),
+                "${ContactsContract.RawContacts._ID} > ? AND ${ContactsContract.RawContacts.DELETED} = 0", arrayOf(newest.toString()),
                 "${ContactsContract.RawContacts._ID} DESC",
-            )?.use { if (it.moveToFirst()) it.getLong(0).toString() else null }
+            )?.use { cur ->
+                while (cur.moveToNext()) {
+                    if ((cur.getString(1) ?: "") == source) return@use cur.getLong(0).toString()
+                }
+                null
+            }
         }
+
+        /** The newest raw contact on the phone now (0 if there are none). */
+        private fun newestRawId(): Long = context.contentResolver.query(
+            ContactsContract.RawContacts.CONTENT_URI, arrayOf(ContactsContract.RawContacts._ID), null, null,
+            "${ContactsContract.RawContacts._ID} DESC",
+        )?.use { if (it.moveToFirst()) it.getLong(0) else 0L } ?: 0L
 
         /** Another phone took it first: only what was made here goes (never a contact that was already on the phone). */
         override fun discard(change: ConnectPull.Change, localId: String) {
