@@ -1,133 +1,133 @@
-# household-phone-release: success
+# household-phone-release: cancelled
 
-- commit: b1c5051931170223024f38703a97553534905fb0
+- commit: 12d980123ad25312166800e78152ae42249c7f9e
 - ref: main
-- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47540994329
-- time: 2026-12-05T17:06:43Z
+- run: https://github.com/plentysoftware/plenty-talk/actions/runs/47551409997
+- time: 2026-12-05T18:04:50Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:145:28 'static field PROTOCOL_SKYPE: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:146:25 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:146:28 'static field PROTOCOL_GOOGLE_TALK: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:147:25 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:147:28 'static field PROTOCOL_QQ: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:148:25 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:148:28 'static field PROTOCOL_JABBER: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:171:66 'static fun getBitmap(p0: ContentResolver!, p1: Uri!): Bitmap!' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/interfaces/ItemMoveCallback.kt:23:40 'val adapterPosition: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/interfaces/ItemMoveCallback.kt:23:64 'val adapterPosition: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/models/SimpleContact.kt:68:38 'static fun compare(p0: String!, p1: String!): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/models/SimpleContact.kt:88:38 'static fun compare(p0: String!, p1: String!): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/models/contacts/Contact.kt:242:34 'static fun compare(p0: String!, p1: String!): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/models/contacts/Contact.kt:261:38 'static fun compare(p0: String!, p1: String!): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/FingerprintTab.kt:22:35 'constructor(): Handler' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/MyRecyclerView.kt:20:37 'constructor(): Handler' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/MyRecyclerView.kt:232:23 'val adapterPosition: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/RenamePatternTab.kt:135:24 Java type mismatch: inferred type is 'Date?', but 'Date' was expected.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/bottomactionmenu/BottomActionMenuItemPopup.kt:124:35 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/bottomactionmenu/BottomActionMenuItemPopup.kt:124:50 'val width: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/bottomactionmenu/BottomActionMenuView.kt:144:35 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/fossify/commons/views/bottomactionmenu/BottomActionMenuView.kt:144:50 'val width: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/connect/ConnectJoinActivity.kt:222:32 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/connect/ConnectJoinActivity.kt:235:32 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/connect/FamilyContacts.kt:301:24 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonObject'.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/settings/ColourDialog.kt:54:13 'lateinit' is unnecessary: definitely initialized in constructors.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/settings/ColourDialog.kt:55:13 'lateinit' is unnecessary: definitely initialized in constructors.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/settings/ColourDialog.kt:56:13 'lateinit' is unnecessary: definitely initialized in constructors.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/settings/ColourDialog.kt:57:13 'lateinit' is unnecessary: definitely initialized in constructors.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/settings/PlentySettingsScreen.kt:433:30 'var isChecked: Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/ui/PlentyUi.kt:356:30 'var isChecked: Boolean' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/welcome/PlentyWelcome.kt:155:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/welcome/PlentyWelcome.kt:156:16 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/welcome/PlentyWelcome.kt:344:20 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/welcome/PlentyWelcome.kt:366:32 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/plenty-apps/commons/src/main/kotlin/org/plentysoftware/welcome/PlentyWelcome.kt:426:32 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+Type-safe project accessors is an incubating feature.
 
-> Task :plenty-apps:commons:compileReleaseJavaWithJavac
-> Task :plenty-apps:commons:mergeReleaseGeneratedProguardFiles
-> Task :plenty-apps:commons:exportReleaseConsumerProguardFiles
-> Task :plenty-apps:commons:compressReleaseJavaRes
-> Task :plenty-apps:commons:bundleLibRuntimeToJarRelease
-> Task :plenty-apps:commons:bundleLibCompileToJarRelease
+> Configure project :app
+WARNING: The option setting 'android.enableJetifier=true' is deprecated.
+The current default is 'false'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+Warning: No signing config found. Build will be unsigned.
 
-> Task :app:compileFossReleaseKotlin
-w: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/app/src/main/kotlin/org/plentysoftware/connect/app/SignInActivity.kt:35:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+> Configure project :plenty-apps:commons
+WARNING: The option setting 'android.enableJetifier=true' is deprecated.
+The current default is 'false'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
 
-> Task :app:compileFossReleaseJavaWithJavac
-> Task :app:mergeFossReleaseGeneratedProguardFiles
-> Task :app:compressFossReleaseJavaRes
-> Task :app:mergeFossReleaseJavaResource
-> Task :app:expandFossReleaseArtProfileWildcards
-> Task :app:minifyFossReleaseWithR8
-> Task :app:compileFossReleaseArtProfile
-> Task :app:convertShrunkResourcesToBinaryFossRelease
-> Task :app:optimizeFossReleaseResources
-> Task :app:packageFossRelease
-> Task :app:createFossReleaseApkListingFileRedirect
-> Task :app:assembleFossRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1796489375082.json
+> Task :app:preBuild UP-TO-DATE
+> Task :plenty-apps:commons:preBuild UP-TO-DATE
+> Task :app:preFossPhoneReleaseBuild UP-TO-DATE
+> Task :plenty-apps:commons:preReleaseBuild UP-TO-DATE
+> Task :plenty-apps:commons:mergeReleaseJniLibFolders
+> Task :app:mergeFossPhoneReleaseJniLibFolders
+> Task :contacts:preBuild UP-TO-DATE
+> Task :contacts:preReleaseBuild UP-TO-DATE
+> Task :plenty-apps:commons:mergeReleaseNativeLibs NO-SOURCE
+> Task :contacts:mergeReleaseJniLibFolders
+> Task :contacts:mergeReleaseNativeLibs NO-SOURCE
+> Task :contacts:copyReleaseJniLibsProjectOnly
+> Task :plenty-apps:commons:copyReleaseJniLibsProjectOnly
+> Task :contacts:dataBindingMergeDependencyArtifactsRelease
+> Task :plenty-apps:commons:dataBindingMergeDependencyArtifactsRelease
+> Task :contacts:generateReleaseResources
+> Task :plenty-apps:commons:generateReleaseResources
+> Task :app:mergeFossPhoneReleaseNativeLibs
+> Task :contacts:packageReleaseResources
+> Task :contacts:generateReleaseBuildConfig
+> Task :contacts:processReleaseNavigationResources
 
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-talk/plenty-talk/.household/plenty-connect/android/build/reports/problems/problems-report.html
+> Task :app:stripFossPhoneReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+> Task :plenty-apps:commons:packageReleaseResources
+> Task :plenty-apps:commons:processReleaseNavigationResources
+> Task :app:extractFossPhoneReleaseNativeSymbolTables
+> Task :app:mergeFossPhoneReleaseNativeDebugMetadata NO-SOURCE
+> Task :contacts:javaPreCompileRelease
+> Task :contacts:parseReleaseLocalResources
+> Task :app:checkFossPhoneReleaseDuplicateClasses
+> Task :plenty-apps:commons:extractReleaseSupportedLocales
+> Task :plenty-apps:commons:prepareReleaseArtProfile
+> Task :app:dataBindingMergeDependencyArtifactsFossPhoneRelease
+> Task :plenty-apps:commons:javaPreCompileRelease
+> Task :plenty-apps:commons:writeReleaseAarMetadata
+> Task :plenty-apps:commons:extractDeepLinksRelease
+> Task :app:extractFossPhoneReleaseSupportedLocales
+> Task :plenty-apps:commons:mapReleaseSourceSetPaths
+> Task :app:mapFossPhoneReleaseSourceSetPaths
+> Task :contacts:extractReleaseSupportedLocales
+> Task :plenty-apps:commons:generateReleaseAssets UP-TO-DATE
+> Task :app:generateFossPhoneReleaseLocaleConfig
+> Task :plenty-apps:commons:mergeReleaseAssets
+> Task :app:generateFossPhoneReleaseResources
 
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+> Task :plenty-apps:commons:processReleaseManifest
+/home/runner/work/plenty-talk/plenty-talk/plenty-apps/commons/src/main/AndroidManifest.xml:55:5-57:31 Warning:
+	uses-permission#android.permission.USE_BIOMETRIC was tagged at AndroidManifest.xml:55 to remove other declarations but no other declaration present
+/home/runner/work/plenty-talk/plenty-talk/plenty-apps/commons/src/main/AndroidManifest.xml:59:5-61:31 Warning:
+	uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION was tagged at AndroidManifest.xml:59 to remove other declarations but no other declaration present
+/home/runner/work/plenty-talk/plenty-talk/plenty-apps/commons/src/main/AndroidManifest.xml:64:5-66:31 Warning:
+	uses-permission#com.samsung.android.providers.context.permission.WRITE_USE_APP_FEATURE_SURVEY was tagged at AndroidManifest.xml:64 to remove other declarations but no other declaration present
+/home/runner/work/plenty-talk/plenty-talk/plenty-apps/commons/src/main/AndroidManifest.xml:93:9-96:57 Warning:
+	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:93 to replace other declarations but no other declaration present
 
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+> Task :plenty-apps:commons:parseReleaseLocalResources
+> Task :plenty-apps:commons:compileReleaseLibraryResources
+> Task :plenty-apps:commons:dataBindingGenBaseClassesRelease
+> Task :plenty-apps:commons:generateReleaseRFile
+> Task :contacts:dataBindingGenBaseClassesRelease
+> Task :contacts:generateReleaseRFile
+> Task :app:generateFossPhoneReleaseBuildConfig
+> Task :app:packageFossPhoneReleaseResources
+> Task :app:processFossPhoneReleaseNavigationResources
+> Task :app:mergeFossPhoneReleaseResources
+> Task :app:javaPreCompileFossPhoneRelease
+> Task :contacts:prepareReleaseArtProfile
+> Task :app:parseFossPhoneReleaseLocalResources
+> Task :app:dataBindingGenBaseClassesFossPhoneRelease
+> Task :app:mergeFossPhoneReleaseArtProfile
+> Task :contacts:writeReleaseAarMetadata
+> Task :app:compileFossPhoneReleaseNavigationResources
+> Task :app:generateFossPhoneReleaseRFile
+> Task :app:createFossPhoneReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksFossPhoneRelease
+> Task :contacts:extractDeepLinksRelease
+> Task :app:checkFossPhoneReleaseAarMetadata
+> Task :contacts:mapReleaseSourceSetPaths
+> Task :app:extractProguardFiles
+> Task :app:mergeFossPhoneReleaseStartupProfile
+> Task :app:generateFossPhoneReleaseAssets UP-TO-DATE
+> Task :contacts:generateReleaseAssets UP-TO-DATE
+> Task :contacts:mergeReleaseAssets
+> Task :contacts:compileReleaseLibraryResources
 
-BUILD SUCCESSFUL in 3m 56s
-69 actionable tasks: 69 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-/home/runner/work/plenty-talk/plenty-talk/.household/plenty-apps/tools/screens.py:505: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  n = find(name, clickable_only=True) or n
-/home/runner/work/plenty-talk/plenty-talk/.household/plenty-apps/tools/screens.py:505: DeprecationWarning: Testing an element's truth value will always return True in future versions.  Use specific 'len(elem)' or 'elem is not None' test instead.
-  n = find(name, clickable_only=True) or n
-Screen: normal, 1080x2400
+> Task :contacts:processReleaseManifest
+/home/runner/work/plenty-talk/plenty-talk/contacts/src/main/AndroidManifest.xml:18:5-20:31 Warning:
+	uses-permission#android.permission.USE_FINGERPRINT was tagged at AndroidManifest.xml:18 to remove other declarations but no other declaration present
 
-## Plenty Connect app first
+> Task :app:mergeFossPhoneReleaseAssets
 
-- the Plenty Connect app joined the test household
+> Task :app:processFossPhoneReleaseMainManifest
+/home/runner/work/plenty-talk/plenty-talk/app/src/main/AndroidManifest.xml Warning:
+	uses-permission#com.samsung.android.providers.context.permission.WRITE_USE_APP_FEATURE_SURVEY was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
 
-## light
-
-- light: main screen: opened Pin
-- light: main screen: opened 0400 000 221
-- light: tab Calls, tab 1 of 2: opened Pin
-- light: tab Contacts, tab 2 of 2: opened Pin
-- Settings > Plenty Connect: opened a new screen or dialog
-- Settings > Sharing contact groups: opened a new screen or dialog
-- Settings > Accounts and sync: opened a new screen or dialog
-- Settings > Tabs: opened a new screen or dialog
-- Settings > Calls and dialpad: opened a new screen or dialog
-- Settings > Contacts: opened a new screen or dialog
-- Settings > Blocking: opened a new screen or dialog
-- Settings > Make it yours: opened a new screen or dialog
-- Settings > Accessibility: opened a new screen or dialog
-- Settings > Language and region: opened a new screen or dialog
-- Settings > Notifications: opened a new screen or dialog
-- Settings > Phone app, This app: opened another app (com.google.android.permissioncontroller)
-- Settings > About Phone app: opened a new screen or dialog
-- Settings > Set as default: opened a new screen or dialog
-- Settings > About Set as default: opened a new screen or dialog
-- Settings > App permissions: opened another app (com.android.settings)
-- Settings > About App permissions: opened a new screen or dialog
-- Settings > Your data: opened a new screen or dialog
-- Settings > Backups: opened a new screen or dialog
-- Settings > Recycle bin: opened a new screen or dialog
-- Settings > About Recycle bin: opened a new screen or dialog
-- Settings > Privacy and security: opened a new screen or dialog
-- Settings > Advanced: opened a new screen or dialog
-- Settings > Help: opened another app (com.android.chrome)
-- Settings > About: opened a new screen or dialog
-
-## Scenarios (checked on the server)
-
-- first install, after the Plenty Connect app: {"devices": [["Old Pixel", "dev_DMxMjHBG.", "removed", null], ["Work phone", "dev_tcaRbINu.", "on", null], ["Google sdk_gphone64_x86_64", "dev_kw3ukJp0.", "on", null]], "records": {"calls": {"dev_2O9w71M9.": 1, "dev_g5lvmIJQ.": 1, "dev_kw3ukJp0.": 1, "dev_tcaRbINu.": 1}}}
-- uninstalled and installed again: {"devices": [["Old Pixel", "dev_DMxMjHBG.", "removed", null], ["Work phone", "dev_tcaRbINu.", "on", null], ["Google sdk_gphone64_x86_64", "dev_kw3ukJp0.", "removed", "dev_m-P9y2d-_dgd"], ["Google sdk_gphone64_x86_64", "dev_m-P9y2d-.", "on", null]], "records": {"calls": {"dev_2O9w71M9.": 1, "dev_g5lvmIJQ.": 1, "dev_m-P9y2d-.": 1, "dev_tcaRbINu.": 1}}}
-- left and joined again: {"devices": [["Old Pixel", "dev_DMxMjHBG.", "removed", null], ["Work phone", "dev_tcaRbINu.", "on", null], ["Google sdk_gphone64_x86_64", "dev_kw3ukJp0.", "removed", "dev_m-P9y2d-_dgd"], ["Google sdk_gphone64_x86_64", "dev_m-P9y2d-.", "on", null]], "records": {"calls": {"dev_2O9w71M9.": 1, "dev_g5lvmIJQ.": 1, "dev_m-P9y2d-.": 1, "dev_tcaRbINu.": 1}}}
-0 problems
+> Task :app:processFossPhoneReleaseManifest
+> Task :app:compressFossPhoneReleaseAssets
+> Task :app:extractFossPhoneReleaseVersionControlInfo
+> Task :app:processFossPhoneReleaseManifestForPackage
+> Task :app:writeFossPhoneReleaseAppMetadata
+> Task :app:writeFossPhoneReleaseSigningConfigVersions
+> Task :app:processFossPhoneReleaseResources
+> Task :plenty-apps:commons:kspReleaseKotlin
 ```
