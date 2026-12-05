@@ -50,17 +50,19 @@ Plenty Talk puts your calls, texts and contacts together in one calm, private ap
 - **Three tabs**: Calls, Messages and Contacts, in a coloured bar at the bottom.
 - **Pinned people**: Up to 8 favourites at the top, one tap to call or text.
 - **Needs you**: Missed calls and unread texts you haven't got back to yet, first.
-- **Calls**: A full dialler, speed dial, call back, text, call details and blocking.
-- **Messages**: Texts and picture messages, archive, recycle bin, scheduled messages and an app lock.
-- **Contacts**: Every account in one list (this phone, DAVx⁵, Google and more), private contacts and groups.
+- **Calls**: A full dialler, speed dial, call back, text, call details and blocking, a note on any call, and Silence unknown callers (they still reach voicemail and your history).
+- **Voicemail**: call it, open its settings, and (where your carrier sends visual voicemail) play each message, or turn it into words on the phone itself.
+- **Messages**: Texts and picture messages, archive, recycle bin, scheduled messages and an app lock. Mute a conversation for 1 to 24 hours or until you unmute it, quick replies (in the conversation and on the notification), a Copy button for one-time codes (and an option to tidy them away after a day), a sound of its own for a person or a whole contact group, reactions from iPhones and Google Messages shown on the right message, and picture messages as big as your carrier allows.
+- **Contacts**: Every account in one list (this phone, DAVx⁵, Google and more), private contacts and groups. Emergency contacts with a red ✱, Find duplicates (merge into one, the rest go to the bin), every call and text with someone in one timeline, and birthdays in Plenty Calendar.
 - **Family contacts**: The household's contacts from Plenty Connect, in a Family group, kept in step both ways.
 - **Recycle bin**: Deleted contacts (with their photos), calls and texts wait 30 days, in one bin shared with Plenty Phone, Messages and Contacts.
 - **Share by QR code**: Show a contact as a QR code any phone's camera can read; bigger things go over Wi-Fi, encrypted.
 - **Plenty Connect**: sync and back up with your household's own server, over an encrypted link. Scan its QR code once and every Plenty app on the phone can join; an app installed later says Welcome back and joins with a tap. Syncs every 15 minutes (or as often as you pick) and a few seconds after you change something.
-- **Move your data**: back up to a folder you pick, or send it to another phone by QR code over Wi-Fi.
+- **Your data**: Choose what to export or import with a tick box each for call history, texts, contacts and settings. **Move your data** is a full copy of everything for a new phone: save it to a folder, or send it to another phone by QR code over Wi-Fi.
 - **Make it yours** and **Accessibility**: its own colours or the Plenty Apps family colours, any colour from a wheel, corners, spacing, date format, light, dark or true black, text size, contrast and more.
 - **Privacy and security**: App lock (fingerprint, PIN or pattern) and Hide from screenshots.
-- **For tinkerers**: save your settings as a readable JSON file, bring them into another phone, and see exactly what the app stores.
+- **Send feedback**: email Plenty Software (no account needed) or report it on GitHub; the app and phone details go in only if you tick them.
+- **For tinkerers**: export just your settings (a readable JSON file inside), bring them into another phone, and see exactly what the app stores.
 
 ### Making it your default app
 

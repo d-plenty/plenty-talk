@@ -885,6 +885,14 @@ class TalkSettingsActivity : SimpleActivity() {
                     SettingsRow.Action(s(R.string.ts_built_on), value = { s(R.string.ts_built_on_value) }) { openLink(it, "https://fossify.org") },
                 )
             ),
+            SettingsSection(
+                s(R.string.ts_made_by_label), listOf(
+                    SettingsRow.Action(s(R.string.ts_made_by), value = { "Plenty Software" }) { openLink(it, "https://apps.plentysoftware.org") },
+                    SettingsRow.Action(s(R.string.ts_website), value = { "apps.plentysoftware.org" }) { openLink(it, "https://apps.plentysoftware.org") },
+                    SettingsRow.Action(s(R.string.ts_support_email), value = { SharedPages.SUPPORT_EMAIL }) { SharedPages.sendFeedback(it) },
+                    SettingsRow.Action(s(R.string.ts_privacy_policy), value = { s(R.string.ts_privacy_policy_value) }) { openLink(it, "$REPO/blob/main/SECURITY.md") },
+                )
+            ),
             SettingsSection(null, listOf(SettingsRow.Note(s(R.string.ts_privacy_note)))),
         )
     )

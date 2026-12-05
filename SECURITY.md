@@ -21,8 +21,18 @@ can check it against the code.
   salted PBKDF2-SHA256 hash, not the PIN itself.
 - **Hide from screenshots**: keeps the app out of screenshots, screen recordings and the recent-apps preview.
 - **Only the permissions it needs**, each explained when it's asked for.
-- **Settings files never hold secrets**: saving your settings to a file leaves out PINs, keys, tokens, passwords
-  and server addresses.
+- **Settings files never hold secrets**: exporting your settings (Your data, Choose what to export, Settings) leaves
+  out PINs, keys, tokens and passwords. *Move your data* is a full copy of everything, and says so before it goes;
+  it offers a password, and sending it to a phone nearby is encrypted with a one-time key.
+- **One-time codes** are copied to the clipboard only when you tap Copy, and marked sensitive so Android 13 and later
+  keep them out of the clipboard preview. "Tidy away codes after a day" moves them to the recycle bin on the phone.
+- **Voicemail transcription happens on the phone**: the audio is decoded in the app and handed to Android's on-device
+  speech recogniser. Nothing is uploaded. The app only reads voicemails while it's your phone app (Android grants
+  the voicemail permission to the default phone app only).
+- **Send feedback adds nothing about you.** The email opens in your own email app; the app version, phone model and
+  Android version go in only if you tick the box, and you see exactly what's added first.
+- **Reactions, mute, quick replies, sounds, call notes and emergency contacts** are worked out and kept on the phone
+  (emergency contacts are a contact group, so they sync wherever your contacts already do).
 
 ## What it can't protect against
 

@@ -387,4 +387,10 @@
     <string name="ts_timeline_missed">Missed call</string>
     <string name="ts_timeline_call">Call</string>
     <string name="ts_timeline_you">You:</string>
+    <string name="ts_made_by_label">Made by</string>
+    <string name="ts_made_by">Made by</string>
+    <string name="ts_website">Website</string>
+    <string name="ts_support_email">Support</string>
+    <string name="ts_privacy_policy">Privacy and security</string>
+    <string name="ts_privacy_policy_value">How your data is kept</string>
 </resources>
