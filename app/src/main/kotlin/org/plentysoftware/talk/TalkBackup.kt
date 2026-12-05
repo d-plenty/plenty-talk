@@ -107,19 +107,22 @@ object TalkBackup {
     fun make(context: Context): ByteArray = ByteArrayOutputStream().also { writeTo(context, it) }.toByteArray()
 
     /** The backup .zip written straight to [out] (Export everything: never the whole zip in memory). */
-    fun writeTo(context: Context, out: java.io.OutputStream) {
+    /** Every part this flavour has. */
+    val ALL_PARTS get() = listOfNotNull(TalkData.CONTACTS, if (Flavour.calls) TalkData.CALLS else null, if (Texting.available) TalkData.TEXTS else null).toSet()
+
+    fun writeTo(context: Context, out: java.io.OutputStream, parts: Set<String> = ALL_PARTS) {
         ZipOutputStream(out).use { zip ->
-            if (context.hasPermission(PERMISSION_READ_CONTACTS)) {
+            if (TalkData.CONTACTS in parts && context.hasPermission(PERMISSION_READ_CONTACTS)) {
                 zip.putNextEntry(ZipEntry("contacts.vcf"))
                 zip.write(contactsVcf(context))
                 zip.closeEntry()
             }
-            if (Flavour.calls && context.hasPermission(PERMISSION_READ_CALL_LOG)) {
+            if (TalkData.CALLS in parts && Flavour.calls && context.hasPermission(PERMISSION_READ_CALL_LOG)) {
                 zip.putNextEntry(ZipEntry("calls.json"))
                 zip.write(Json.encodeToString(calls(context)).toByteArray())
                 zip.closeEntry()
             }
-            val texts = if (Texting.available && context.hasPermission(PERMISSION_READ_SMS)) Texting.backupTexts(context) else null
+            val texts = if (TalkData.TEXTS in parts && Texting.available && context.hasPermission(PERMISSION_READ_SMS)) Texting.backupTexts(context) else null
             if (texts != null) {
                 zip.putNextEntry(ZipEntry("texts.json"))
                 zip.write(texts)

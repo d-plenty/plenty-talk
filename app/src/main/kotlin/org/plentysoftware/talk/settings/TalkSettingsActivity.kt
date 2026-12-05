@@ -207,6 +207,8 @@ class TalkSettingsActivity : SimpleActivity() {
         BLOCKING -> blocking()
         PRIVACY -> privacy()
         DATA -> data()
+        NOTIFICATIONS -> notifications()
+        VOICEMAIL -> org.plentysoftware.talk.calls.Voicemail.page(this) { screen.draw() }
         ABOUT -> about()
         ACCOUNTS -> accounts()
         BACKUPS -> backups()
@@ -322,8 +324,10 @@ class TalkSettingsActivity : SimpleActivity() {
                     )
                 ),
             ),
-            // what texts show on the lock screen (Android's own notification settings come after it)
-            notificationRows = Texting.notificationRows(this),
+            // one Notifications row: what texts show on the lock screen, sounds for people and groups, muted
+            // conversations, then Android's own notification settings (agreed 6 Dec 2026)
+            notificationsPage = NOTIFICATIONS,
+            permissionRows = permissionRows(),
             connectRows = listOf(
                 SettingsRow.Page(s(R.string.ts_groups), org.fossify.commons.R.drawable.plenty_ic_person, GROUPS,
                     summary = { org.plentysoftware.talk.ContactGroups.shared(this).size.takeIf { it > 0 }?.toString() }),
@@ -331,9 +335,6 @@ class TalkSettingsActivity : SimpleActivity() {
             ),
             backupRows = listOf(
                 SettingsRow.Page(s(R.string.tb_backups), org.fossify.commons.R.drawable.plenty_ic_backup, BACKUPS),
-            ),
-            privacyRows = listOf(
-                SettingsRow.Action(s(R.string.ts_permissions), value = { s(R.string.ts_permissions_value) }, icon = org.fossify.commons.R.drawable.plenty_ic_key) { openAppInfo(it) },
             ),
             dataPage = DATA,
             helpUrl = "$REPO#readme",
@@ -402,6 +403,7 @@ class TalkSettingsActivity : SimpleActivity() {
                 ),
                 SettingsSection(
                     s(R.string.ts_calls_label), listOf(
+                        SettingsRow.Page(s(R.string.ts_voicemail), org.fossify.commons.R.drawable.plenty_ic_call, VOICEMAIL),
                         SettingsRow.Toggle(s(R.string.ts_show_needs_you), s(R.string.ts_show_needs_you_info), { talkConfig.showNeedsYou }, { talkConfig.showNeedsYou = it }),
                         SettingsRow.Toggle(s(R.string.ts_group_calls), s(R.string.ts_group_calls_info), { pc.groupSubsequentCalls }, { pc.groupSubsequentCalls = it }),
                         SettingsRow.Toggle(s(R.string.ts_ask_before_calling), s(R.string.ts_ask_before_calling_info), { pc.showCallConfirmation }, { pc.showCallConfirmation = it }),
@@ -435,6 +437,7 @@ class TalkSettingsActivity : SimpleActivity() {
                         SettingsRow.Toggle(s(R.string.ts_dialpad_tones), null, { pc.dialpadBeeps }, { pc.dialpadBeeps = it }),
                     )
                 ),
+                SettingsSection(null, listOf(SettingsRow.Note(s(R.string.ts_no_recording)), SettingsRow.Note(s(R.string.ts_call_note_tip)))),
             )
         )
     }
@@ -453,7 +456,19 @@ class TalkSettingsActivity : SimpleActivity() {
                         SettingsRow.Toggle(s(R.string.ts_private_contacts), s(R.string.ts_private_contacts_info), { cc.showPrivateContacts }, { cc.showPrivateContacts = it }),
                         SettingsRow.Toggle(s(R.string.ts_surname_first), s(R.string.ts_surname_first_info), { baseConfig.startNameWithSurname }, { baseConfig.startNameWithSurname = it }),
                         SettingsRow.Toggle(s(R.string.ts_format_numbers), s(R.string.ts_format_numbers_info), { baseConfig.formatPhoneNumbers }, { baseConfig.formatPhoneNumbers = it }),
-                        org.plentysoftware.ui.DefaultAppGuide.row(this@TalkSettingsActivity, org.plentysoftware.ui.DefaultAppGuide.CONTACTS),
+                    )
+                ),
+                SettingsSection(
+                    s(R.string.ts_people_label), listOf(
+                        SettingsRow.Action(s(R.string.ts_emergency), s(R.string.ts_emergency_info), icon = org.fossify.commons.R.drawable.plenty_ic_person) {
+                            org.plentysoftware.talk.contacts.Emergency.open(it)
+                        },
+                        SettingsRow.Action(s(R.string.ts_birthdays), s(R.string.ts_birthdays_info), icon = org.fossify.commons.R.drawable.plenty_ic_person) {
+                            org.plentysoftware.talk.contacts.Birthdays.showInCalendar(it)
+                        },
+                        SettingsRow.Action(s(R.string.ts_find_duplicates), s(R.string.ts_find_duplicates_info), icon = org.fossify.commons.R.drawable.plenty_ic_person) {
+                            org.plentysoftware.talk.contacts.Duplicates.open(it)
+                        },
                     )
                 ),
                 SettingsSection(
@@ -505,6 +520,11 @@ class TalkSettingsActivity : SimpleActivity() {
                         },
                         SettingsRow.Toggle(s(R.string.ts_block_unknown), s(R.string.ts_block_unknown_info), { baseConfig.blockUnknownNumbers }, { baseConfig.blockUnknownNumbers = it }, visible = { canBlock }),
                         SettingsRow.Toggle(s(R.string.ts_block_hidden), s(R.string.ts_block_hidden_info), { baseConfig.blockHiddenNumbers }, { baseConfig.blockHiddenNumbers = it }, visible = { canBlock }),
+                        SettingsRow.Toggle(
+                            s(R.string.ts_silence_unknown), s(R.string.ts_silence_unknown_info),
+                            { org.plentysoftware.talk.calls.CallExtras.silenceUnknown(this) }, { org.plentysoftware.talk.calls.CallExtras.setSilenceUnknown(this, it) },
+                            visible = { Flavour.calls && isDefaultDialer() && isQPlus() },
+                        ),
                     ) + list.map { b ->
                         SettingsRow.Action(b.contactName?.let { "$it · ${b.number}" } ?: b.number, value = { s(R.string.ts_unblock) }) { a ->
                             org.plentysoftware.ui.PlentyDialogs.show(a, s(R.string.ts_unblock), getString(R.string.ts_unblock_sure, b.number), s(R.string.ts_unblock), {
@@ -647,32 +667,18 @@ class TalkSettingsActivity : SimpleActivity() {
 
     // ------------------------------------------------------------------ Your data
 
+    /**
+     * Your data (agreed 6 Dec 2026): Choose what to export / import with a tick box each for call history, texts,
+     * contacts and settings (the settings file lives here now, not in Advanced), Move your data with its warning,
+     * then the contacts' own automatic copy.
+     */
     private fun data(): SettingsPage {
         val cc = contactsConfig
         return SettingsPage(
-            DATA, s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, s(R.string.ts_data_desc), listOf(
-                org.plentysoftware.settings.SharedPages.moveSection(this),
+            DATA, s(R.string.ts_data), org.fossify.commons.R.drawable.plenty_ic_data, s(R.string.ts_data_desc),
+            SharedPages.dataSections(this) + listOf(
                 SettingsSection(
-                    s(R.string.ts_calls_data_label), listOf(
-                        SettingsRow.Action(s(R.string.ts_export_calls), visible = { Flavour.calls }) {
-                            ExportCallHistoryDialog(this) { name -> exportWithPassword("$name.json") { exportCalls.launch(it) } }
-                        },
-                        SettingsRow.Action(s(R.string.ts_import_calls), visible = { Flavour.calls }) {
-                            importCalls.launch(arrayOf("application/json", "application/octet-stream"))
-                        },
-                    )
-                ),
-            ) + listOfNotNull(
-                Texting.dataSection(
-                    this,
-                    launchExport = { name -> exportWithPassword(name) { exportMessages.launch(it) } },
-                    launchImport = { importMessages.launch(arrayOf("application/json", "application/xml", "text/xml", "application/octet-stream")) },
-                ),
-            ) + listOf(
-                SettingsSection(
-                    s(R.string.ts_contacts_data_label), listOf(
-                        SettingsRow.Action(s(R.string.ts_export_contacts)) { tryExportContacts() },
-                        SettingsRow.Action(s(R.string.ts_import_contacts)) { tryImportContacts() },
+                    s(R.string.ts_contacts_copy_label), listOf(
                         SettingsRow.Toggle(
                             title = s(R.string.ts_auto_backup),
                             info = s(R.string.ts_auto_backup_info),
@@ -694,11 +700,32 @@ class TalkSettingsActivity : SimpleActivity() {
                         SettingsRow.Action(s(R.string.ts_auto_backup_manage), visible = { isRPlus() && cc.autoBackup }) {
                             ManageAutoBackupsDialog(activity = this, onSuccess = { scheduleNextAutomaticBackup() })
                         },
+                        SettingsRow.Note(s(R.string.ts_contacts_copy_note)),
                     )
                 ),
             )
         )
     }
+
+    // ------------------------------------------------------------------ Notifications and permissions
+
+    private fun notifications(): SettingsPage = SharedPages.notifications(
+        this, NOTIFICATIONS, s(R.string.ts_notifications_desc),
+        listOfNotNull(Texting.notificationSection(this) { screen.draw() }) + listOfNotNull(
+            if (Flavour.calls) SettingsSection(
+                s(R.string.ts_calls), listOf(SettingsRow.Note(s(R.string.ts_ringtone_note)))
+            ) else null,
+        )
+    )
+
+    /** Default apps and what Android lets this app use, together (agreed 6 Dec 2026: its own section, never in Notifications). */
+    private fun permissionRows(): List<SettingsRow> = listOfNotNull(
+        if (Flavour.calls) SettingsRow.Action(s(R.string.ts_default_phone), s(R.string.ts_default_info), value = {
+            s(if (isDefaultDialer()) R.string.ts_default_yes else R.string.ts_default_no)
+        }, icon = org.fossify.commons.R.drawable.plenty_ic_call) { if (!isDefaultDialer()) launchSetDefaultDialerIntent() } else null,
+        Texting.defaultRow(this),
+        org.plentysoftware.ui.DefaultAppGuide.row(this@TalkSettingsActivity, org.plentysoftware.ui.DefaultAppGuide.CONTACTS),
+    )
 
     private fun importCallHistory(uri: Uri) {
         try {
@@ -828,6 +855,7 @@ class TalkSettingsActivity : SimpleActivity() {
             screen.draw()
             return
         }
+        if (Texting.onResult(this, requestCode, resultCode, resultData) { screen.draw() }) return
         val uri = resultData?.data
         if (resultCode != Activity.RESULT_OK || uri == null) {
             return
@@ -893,6 +921,8 @@ class TalkSettingsActivity : SimpleActivity() {
         const val BACKUPS = "backups"
         const val SPEED_DIAL = "speed_dial"
         const val GROUPS = "groups"
+        const val NOTIFICATIONS = "notifications"
+        const val VOICEMAIL = "voicemail"
         private const val DAVX_TYPE = "bitfire.at.davdroid"
         private const val DAVX_PACKAGE = "at.bitfire.davdroid"
         private const val REPO = "https://github.com/plentysoftware/plenty-talk"

@@ -38,6 +38,9 @@ object Texting {
     fun blockingSection(activity: SimpleActivity, redraw: () -> Unit): org.plentysoftware.settings.SettingsSection? = null
     fun isDefaultTexting(context: Context) = false
     fun notificationRows(activity: SimpleActivity): List<SettingsRow> = emptyList()
+    fun notificationSection(activity: SimpleActivity, redraw: () -> Unit): SettingsSection? = null
+    fun defaultRow(activity: SimpleActivity): SettingsRow? = null
+    fun onResult(activity: SimpleActivity, requestCode: Int, resultCode: Int, data: android.content.Intent?, redraw: () -> Unit): Boolean = false
     fun onDefaultAnswer(activity: SimpleActivity, requestCode: Int): Boolean = false
     fun dataSection(activity: SimpleActivity, launchExport: (String) -> Unit, launchImport: () -> Unit): SettingsSection? = null
     fun refreshCounts(context: Context) {}

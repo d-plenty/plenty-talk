@@ -48,10 +48,18 @@ class NotificationHelper(private val context: Context) {
     ) {
         val hasCustomNotifications =
             context.config.customNotifications.contains(threadId.toString())
-        val notificationChannelId =
-            if (hasCustomNotifications) threadId.toString() else NOTIFICATION_CHANNEL_ID
-        if (!hasCustomNotifications) {
-            createChannel(notificationChannelId, context.getString(R.string.channel_received_sms))
+        // Plenty: a muted conversation still shows its texts, but quietly; a person or group with their own sound
+        // gets it (a channel per sound, since Android 8 keeps the sound on the channel)
+        val muted = org.fossify.messages.plenty.MessageExtras.isMuted(context, threadId)
+        val ownSound = if (hasCustomNotifications || muted) null else org.fossify.messages.plenty.MessageExtras.soundFor(context, address)
+        val notificationChannelId = when {
+            hasCustomNotifications -> threadId.toString()
+            muted -> MUTED_CHANNEL_ID
+            ownSound != null -> soundChannel(ownSound)
+            else -> NOTIFICATION_CHANNEL_ID
+        }
+        if (!hasCustomNotifications && ownSound == null) {
+            if (muted) createMutedChannel() else createChannel(notificationChannelId, context.getString(R.string.channel_received_sms))
         }
 
         val notificationId = threadId.hashCode()
@@ -95,8 +103,10 @@ class NotificationHelper(private val context: Context) {
         val isNoReplySms = isShortCodeWithLetters(address)
         if (!isNoReplySms) {
             val replyLabel = context.getString(R.string.reply)
+            // your quick replies are offered as one-tap choices (Plenty)
             val remoteInput = RemoteInput.Builder(REPLY)
                 .setLabel(replyLabel)
+                .setChoices(org.fossify.messages.plenty.MessageExtras.quickReplies(context).take(5).toTypedArray())
                 .build()
 
             val replyIntent = Intent(context, DirectReplyReceiver::class.java).apply {
@@ -149,8 +159,17 @@ class NotificationHelper(private val context: Context) {
             setDefaults(Notification.DEFAULT_LIGHTS)
             setCategory(Notification.CATEGORY_MESSAGE)
             setAutoCancel(true)
-            setOnlyAlertOnce(alertOnlyOnce)
-            setSound(soundUri, AudioManager.STREAM_NOTIFICATION)
+            setOnlyAlertOnce(alertOnlyOnce || muted)
+            if (muted) setSilent(true) else setSound(ownSound?.uri?.let { android.net.Uri.parse(it) } ?: soundUri, AudioManager.STREAM_NOTIFICATION)
+        }
+
+        // a one-time code: a button that copies it, even from the lock screen's notification (Plenty)
+        val code = if (org.fossify.messages.plenty.MessageExtras.copyCodes(context)) org.fossify.messages.plenty.MessageExtras.codeIn(body) else null
+        if (code != null) {
+            val copyIntent = Intent(context, org.fossify.messages.plenty.CopyCodeReceiver::class.java)
+                .putExtra(org.fossify.messages.plenty.CopyCodeReceiver.EXTRA_CODE, code)
+            val copyPending = PendingIntent.getBroadcast(context, notificationId + 1, copyIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            builder.addAction(org.fossify.commons.R.drawable.ic_copy_vector, context.getString(R.string.plenty_copy_code, code), copyPending)
         }
 
         if (replyAction != null && context.config.lockScreenVisibilitySetting == LOCK_SCREEN_SENDER_MESSAGE) {
@@ -227,6 +246,33 @@ class NotificationHelper(private val context: Context) {
             .setChannelId(notificationChannelId)
 
         notificationManager.notify(notificationId, builder.build())
+    }
+
+    /** Muted conversations: shown, never heard. */
+    private fun createMutedChannel() {
+        NotificationChannel(MUTED_CHANNEL_ID, context.getString(R.string.plenty_muted_channel), android.app.NotificationManager.IMPORTANCE_LOW).apply {
+            setSound(null, null)
+            enableVibration(false)
+            notificationManager.createNotificationChannel(this)
+        }
+    }
+
+    /** A channel with one person's or group's sound (made the first time it's needed; named after who it's for). */
+    private fun soundChannel(sound: org.fossify.messages.plenty.MessageExtras.Sound): String {
+        val id = "plenty_sound_" + (sound.uri ?: "silent").hashCode().toUInt().toString(16)
+        if (notificationManager.getNotificationChannel(id) == null) {
+            val audioAttributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            NotificationChannel(id, context.getString(R.string.plenty_sound_channel, sound.label), IMPORTANCE_HIGH).apply {
+                enableLights(true)
+                setSound(sound.uri?.let { android.net.Uri.parse(it) }, audioAttributes)
+                enableVibration(true)
+                notificationManager.createNotificationChannel(this)
+            }
+        }
+        return id
     }
 
     private fun createChannel(id: String, name: String) {

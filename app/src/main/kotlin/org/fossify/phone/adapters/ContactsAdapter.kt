@@ -401,6 +401,10 @@ class ContactsAdapter(
                     }
                 }
             }
+            // Plenty: emergency contacts carry a red asterisk
+            if (org.fossify.contacts.plenty.EmergencyGroup.isIn(contact)) {
+                itemContactName.text = org.fossify.contacts.plenty.EmergencyGroup.mark(itemContactName.text)
+            }
 
             if (enableDrag && textToHighlight.isEmpty()) {
                 dragHandleIcon.apply {

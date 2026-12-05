@@ -136,6 +136,9 @@ class SmsReceiver : BroadcastReceiver() {
         )
 
         context.messagesDB.insertOrUpdate(message)
+        // a one-time code goes in a day, if that's on; and any whose day is up go now (Plenty)
+        org.fossify.messages.plenty.MessageExtras.codeArrived(context, newMessageId, body)
+        org.fossify.messages.plenty.MessageExtras.sweep(context)
 
         if (context.shouldUnarchive()) {
             context.updateConversationArchivedStatus(threadId, false)

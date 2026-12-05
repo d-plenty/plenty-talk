@@ -371,6 +371,8 @@ class ThreadActivity : SimpleActivity() {
                 participants.size == 1 && !isSpecialNumber() && !isRecycleBin
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
+            findItem(R.id.plenty_mute).isVisible = !isRecycleBin
+            findItem(R.id.plenty_mute).title = org.fossify.messages.plenty.MessageExtras.muteTitle(this@ThreadActivity, threadId)
 
             // allow saving number in cases when we don't have it stored yet
             findItem(R.id.add_number_to_contact).isVisible =
@@ -401,6 +403,7 @@ class ThreadActivity : SimpleActivity() {
             R.id.dial_number -> dialNumber()
             R.id.manage_people -> managePeople()
             R.id.mark_as_unread -> markAsUnread()
+            R.id.plenty_mute -> org.fossify.messages.plenty.MessageExtras.askMute(this, threadId) { refreshMenuItems() }
             else -> return false
         }
 
@@ -582,6 +585,10 @@ class ThreadActivity : SimpleActivity() {
         return messages.hashCode() == cachedMessagesCode
     }
 
+    /** Reactions that came as texts, by the message they're about (worked out with the thread's items). */
+    @Volatile
+    private var reactionMap: Map<Long, List<String>> = emptyMap()
+
     private fun getOrCreateThreadAdapter(): ThreadAdapter {
         var currAdapter = binding.threadMessagesList.adapter
         if (currAdapter == null) {
@@ -599,6 +606,7 @@ class ThreadActivity : SimpleActivity() {
                 }
             )
 
+            currAdapter.reactionsOf = { reactionMap[it] }
             binding.threadMessagesList.adapter = currAdapter
         }
         return currAdapter as ThreadAdapter
@@ -690,6 +698,10 @@ class ThreadActivity : SimpleActivity() {
     private fun handleItemClick(any: Any) {
         when {
             any is Message && any.isScheduled -> showScheduledMessageInfo(any)
+            // a one-time code: one tap copies it
+            any is Message && any.isReceivedMessage() && org.fossify.messages.plenty.MessageExtras.copyCodes(this) &&
+                org.fossify.messages.plenty.MessageExtras.codeIn(any.body) != null ->
+                org.fossify.messages.plenty.MessageExtras.copyCode(this, org.fossify.messages.plenty.MessageExtras.codeIn(any.body)!!)
             any is ThreadError -> {
                 binding.messageHolder.threadTypeMessage.setText(any.messageText)
                 messageToResend = any.messageId
@@ -1338,6 +1350,13 @@ class ThreadActivity : SimpleActivity() {
 
         val messageSnapshot = messages.toSortedMessages()
         val items = ArrayList<ThreadItem>()
+        // reactions sent as texts ("Loved “see you soon”") go on the message they're about, not in a bubble of their own
+        val reacted = org.fossify.messages.plenty.Reactions.collect(messageSnapshot)
+        if (reacted.onMessage != reactionMap) {
+            reactionMap = reacted.onMessage
+            // the message a reaction is about doesn't change itself: draw it again
+            runOnUiThread { (binding.threadMessagesList.adapter as? ThreadAdapter)?.notifyDataSetChanged() }
+        }
 
         val subscriptionIdToSimId = HashMap<Int, String>()
         subscriptionIdToSimId[-1] = "?"
@@ -1351,6 +1370,13 @@ class ThreadActivity : SimpleActivity() {
         val cnt = messageSnapshot.size
         for (i in 0 until cnt) {
             val message = messageSnapshot.getOrNull(i) ?: continue
+            if (message.id in reacted.hidden) {
+                if (!message.read) {
+                    hadUnreadItems = true
+                    markMessageRead(message.id, message.isMMS)
+                }
+                continue
+            }
             // do not show the date/time above every message, only if the difference between the 2 messages is at least MIN_DATE_TIME_DIFF_SECS,
             // or if the message is sent from a different SIM
             if (shouldShowThreadDateTime(message, prevDateTime, prevSIMId)) {
@@ -2078,7 +2104,8 @@ class ThreadActivity : SimpleActivity() {
             org.fossify.commons.R.color.md_teal_500,
             org.fossify.commons.R.color.md_green_500,
             org.fossify.commons.R.color.md_indigo_500,
-            org.fossify.commons.R.color.md_blue_500
+            org.fossify.commons.R.color.md_blue_500,
+            org.fossify.commons.R.color.md_orange_700
         ).map { ResourcesCompat.getColor(resources, it, theme) }
         arrayOf(
             choosePhotoIcon,
@@ -2088,7 +2115,8 @@ class ThreadActivity : SimpleActivity() {
             recordAudioIcon,
             pickFileIcon,
             pickContactIcon,
-            scheduleMessageIcon
+            scheduleMessageIcon,
+            quickReplyIcon
         ).forEachIndexed { index, icon ->
             val iconColor = buttonColors[index]
             icon.background.applyColorFilter(iconColor)
@@ -2104,7 +2132,8 @@ class ThreadActivity : SimpleActivity() {
             recordAudioText,
             pickFileText,
             pickContactText,
-            scheduleMessageText
+            scheduleMessageText,
+            quickReplyText
         ).forEach { it.setTextColor(textColor) }
 
         choosePhoto.setOnClickListener {
@@ -2127,6 +2156,16 @@ class ThreadActivity : SimpleActivity() {
         }
         pickContact.setOnClickListener {
             launchPickContactIntent()
+        }
+        quickReply.setOnClickListener {
+            org.fossify.messages.plenty.MessageExtras.pickQuickReply(this@ThreadActivity) { reply ->
+                val field = binding.messageHolder.threadTypeMessage
+                val now = field.text?.toString().orEmpty()
+                field.setText(if (now.isBlank()) reply else "$now $reply")
+                field.setSelection(field.text?.length ?: 0)
+                hideAttachmentPicker()
+                field.requestFocus()
+            }
         }
         scheduleMessage.setOnClickListener {
             if (isScheduledMessage) {

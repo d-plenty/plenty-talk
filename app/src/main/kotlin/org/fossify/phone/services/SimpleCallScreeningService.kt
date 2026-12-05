@@ -27,6 +27,18 @@ class SimpleCallScreeningService : CallScreeningService() {
                 respondToCall(callDetails, isBlocked = true)
             }
 
+            // Plenty: callers who aren't in your contacts get through and show in your history, but don't ring
+            number != null && org.plentysoftware.talk.calls.CallExtras.silenceUnknown(this) &&
+                android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q -> {
+                val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+                val unknown = SimpleContactsHelper(this).existsSync(number, privateCursor) == ContactLookupResult.NotFound
+                if (unknown) {
+                    respondToCall(callDetails, CallResponse.Builder().setSilenceCall(true).build())
+                } else {
+                    respondToCall(callDetails, isBlocked = false)
+                }
+            }
+
             else -> {
                 respondToCall(callDetails, isBlocked = false)
             }

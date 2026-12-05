@@ -116,6 +116,28 @@ class ViewContactActivity : ContactActivity() {
                 true
             }
 
+            findItem(R.id.plenty_timeline).setOnMenuItemClickListener {
+                contact?.let { org.fossify.contacts.plenty.EmergencyGroup.openTimeline(this@ViewContactActivity, it) }
+                true
+            }
+
+            findItem(R.id.plenty_emergency).setOnMenuItemClickListener {
+                val c = contact ?: return@setOnMenuItemClickListener true
+                val on = !org.fossify.contacts.plenty.EmergencyGroup.isIn(c)
+                org.fossify.contacts.plenty.EmergencyGroup.set(this@ViewContactActivity, c, on) { ok ->
+                    runOnUiThread {
+                        if (ok) {
+                            toast(if (on) R.string.plenty_emergency_added else R.string.plenty_emergency_removed)
+                            if (on) org.fossify.contacts.plenty.EmergencyGroup.offerPhoneInfo(this@ViewContactActivity)
+                        } else {
+                            toast(org.fossify.commons.R.string.unknown_error_occurred)
+                        }
+                        recreate()
+                    }
+                }
+                true
+            }
+
             findItem(R.id.manage_visible_fields).setOnMenuItemClickListener {
                 ManageVisibleFieldsDialog(this@ViewContactActivity) {
                     showFields = config.showContactFields
@@ -242,6 +264,9 @@ class ViewContactActivity : ContactActivity() {
 
         updateTextColors(binding.contactScrollview)
         binding.contactToolbar.menu.findItem(R.id.open_with).isVisible = contact?.isPrivate() == false
+        binding.contactToolbar.menu.findItem(R.id.plenty_emergency).title = getString(
+            if (contact?.let { org.fossify.contacts.plenty.EmergencyGroup.isIn(it) } == true) R.string.plenty_emergency_remove else R.string.plenty_emergency_add
+        )
     }
 
     private fun setupViewContact() {
@@ -332,7 +357,7 @@ class ViewContactActivity : ContactActivity() {
         val showNameFields = showFields and SHOW_PREFIX_FIELD != 0 || showFields and SHOW_FIRST_NAME_FIELD != 0 || showFields and SHOW_MIDDLE_NAME_FIELD != 0 ||
             showFields and SHOW_SURNAME_FIELD != 0 || showFields and SHOW_SUFFIX_FIELD != 0
 
-        binding.contactName.text = displayName
+        binding.contactName.text = if (org.fossify.contacts.plenty.EmergencyGroup.isIn(contact!!)) org.fossify.contacts.plenty.EmergencyGroup.mark(displayName) else displayName
         binding.contactName.copyOnLongClick(displayName)
         binding.contactName.beVisibleIf(displayName.isNotEmpty() && !contact!!.isABusinessContact() && showNameFields)
         binding.contactNameImage.beInvisibleIf(binding.contactName.isGone())

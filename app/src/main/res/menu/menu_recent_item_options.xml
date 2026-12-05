@@ -28,6 +28,9 @@
         android:id="@+id/cab_copy_number"
         android:title="@string/copy_number_to_clipboard" />
     <item
+        android:id="@+id/plenty_call_note"
+        android:title="@string/ts_call_note" />
+    <item
         android:id="@+id/cab_show_call_details"
         android:icon="@drawable/ic_info_vector"
         android:title="@string/show_call_details" />

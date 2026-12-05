@@ -54,7 +54,10 @@ class Config(context: Context) : BaseConfig(context) {
             .putInt(LOCK_SCREEN_VISIBILITY, lockScreenVisibilitySetting).apply()
 
     var mmsFileSizeLimit: Long
-        get() = prefs.getLong(MMS_FILE_SIZE_LIMIT, FILE_SIZE_200_KB)
+        // "As big as my carrier allows" (Plenty, on by default): the carrier's own limit, less a little room for the
+        // message around the picture; otherwise the size picked in settings
+        get() = org.fossify.messages.plenty.MessageExtras.takeIf { it.carrierMax(context) }?.carrierMaxBytes(context)?.let { it * 9 / 10 }
+            ?: prefs.getLong(MMS_FILE_SIZE_LIMIT, FILE_SIZE_200_KB)
         set(mmsFileSizeLimit) = prefs.edit().putLong(MMS_FILE_SIZE_LIMIT, mmsFileSizeLimit).apply()
 
     var pinnedConversations: Set<String>

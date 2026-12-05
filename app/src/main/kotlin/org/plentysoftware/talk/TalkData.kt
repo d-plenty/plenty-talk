@@ -5,6 +5,7 @@ import android.content.Intent
 import org.plentysoftware.share.PlentyDataSource
 import org.plentysoftware.share.PlentyExport
 import org.plentysoftware.talk.settings.TalkSettingsActivity
+import org.plentysoftware.talk.texting.Texting
 import org.fossify.phone.R
 import java.io.File
 import java.text.SimpleDateFormat
@@ -21,6 +22,28 @@ object TalkData : PlentyDataSource {
     override val appName get() = appLabel
     private var appLabel = "Plenty Talk"
     override val kind = "backup"
+
+    /** The kinds of data, each its own tick box in Your data (and the file names inside a backup). */
+    const val CALLS = "calls"
+    const val TEXTS = "texts"
+    const val CONTACTS = "contacts"
+    private val FILE_OF = mapOf(CALLS to "calls.json", TEXTS to "texts.json", CONTACTS to "contacts.vcf")
+
+    override fun parts(context: Context): List<Pair<String, String>> = listOfNotNull(
+        if (Flavour.calls) CALLS to context.getString(R.string.ts_calls_data_label) else null,
+        if (Texting.available) TEXTS to context.getString(R.string.ts_messages_data_label) else null,
+        CONTACTS to context.getString(R.string.ts_contacts_data_label),
+    )
+
+    override fun export(context: Context, parts: Set<String>): PlentyExport {
+        val name = "plenty-${Flavour.NAME}-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date()) + ".zip"
+        val file = org.plentysoftware.share.PlentyFiles.temp(context, ".zip")
+        file.outputStream().use { TalkBackup.writeTo(context, it, parts) }
+        return PlentyExport(name, "application/zip", file)
+    }
+
+    override fun importFile(context: Context, file: File, name: String?, parts: Set<String>): String? =
+        bring(context, name, parts.mapNotNull { FILE_OF[it] }.toSet()) { file.inputStream() }
 
     /** Where a backup's parts are unpacked (in the app's own cache) before each is brought in. */
     const val IMPORT_DIR = "plenty-import"
@@ -47,7 +70,7 @@ object TalkData : PlentyDataSource {
     override fun importFile(context: Context, file: File, name: String?): String? =
         bring(context, name) { file.inputStream() }
 
-    private fun bring(context: Context, name: String?, open: () -> java.io.InputStream): String? {
+    private fun bring(context: Context, name: String?, wanted: Set<String> = FILE_OF.values.toSet(), open: () -> java.io.InputStream): String? {
         val dir = File(context.cacheDir, IMPORT_DIR).apply { deleteRecursively(); mkdirs() }
         val head = open().use { input -> ByteArray(256).let { b -> b.copyOf(input.read(b).coerceAtLeast(0)) } }
         val isZip = head.size > 4 && head[0] == 0x50.toByte() && head[1] == 0x4B.toByte()
@@ -57,7 +80,7 @@ object TalkData : PlentyDataSource {
                 while (true) {
                     val entry = zip.nextEntry ?: break
                     val n = entry.name.substringAfterLast('/')
-                    if (n in setOf("contacts.vcf", "calls.json", "texts.json")) {
+                    if (n in wanted) {
                         val f = org.plentysoftware.security.PlentyZip.target(dir, n) ?: continue
                         copy(context, zip, f)
                         parts.add(f)

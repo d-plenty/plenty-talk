@@ -19,6 +19,16 @@
         android:title="@string/delete"
         app:showAsAction="always" />
     <item
+        android:id="@+id/plenty_timeline"
+        android:showAsAction="never"
+        android:title="@string/plenty_timeline"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/plenty_emergency"
+        android:showAsAction="never"
+        android:title="@string/plenty_emergency_add"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/open_with"
         android:showAsAction="never"
         android:title="@string/open_with"

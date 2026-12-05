@@ -386,6 +386,9 @@ class RecentCallsAdapter(
                 findItem(R.id.cab_add_number).isVisible = !call.isUnknownNumber
                 findItem(R.id.cab_copy_number).isVisible = !call.isUnknownNumber
                 findItem(R.id.cab_show_call_details).isVisible = !call.isUnknownNumber
+                findItem(R.id.plenty_call_note).title = activity.getString(
+                    if (org.plentysoftware.talk.calls.CallExtras.note(activity, call.id, call.startTS) == null) R.string.ts_call_note_add else R.string.ts_call_note_edit
+                )
                 findItem(R.id.cab_block_number).title = activity.getString(R.string.block_number)
                 findItem(R.id.cab_block_number).isVisible = isNougatPlus() && !call.isUnknownNumber
                 findItem(R.id.cab_remove_default_sim).isVisible = (activity.config.getCustomSIM(selectedNumber) ?: "") != "" && !call.isUnknownNumber
@@ -439,6 +442,10 @@ class RecentCallsAdapter(
                     R.id.cab_block_number -> {
                         selectedKeys.add(callId)
                         askConfirmBlock()
+                    }
+
+                    R.id.plenty_call_note -> org.plentysoftware.talk.calls.CallExtras.editNote(activity, call.id, call.startTS) {
+                        notifyDataSetChanged()
                     }
 
                     R.id.cab_remove -> {
@@ -510,6 +517,11 @@ class RecentCallsAdapter(
 
                 if (call.groupedCalls != null) {
                     nameToShow = SpannableString("$nameToShow (${call.groupedCalls.size})")
+                }
+
+                // Plenty: a note on the call shows after the name
+                org.plentysoftware.talk.calls.CallExtras.note(activity, call.id, call.startTS)?.let { note ->
+                    nameToShow = SpannableString("$nameToShow  ·  📝 ${note.lineSequence().first().take(60)}")
                 }
 
                 if (textToHighlight.isNotEmpty() && nameToShow.contains(textToHighlight, true)) {

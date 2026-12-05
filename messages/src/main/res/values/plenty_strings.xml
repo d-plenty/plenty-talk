@@ -5,4 +5,33 @@
     <string name="plenty_messages_not_default_text">To send and get texts here, Android needs Plenty Talk set as your messaging app. You can change it back any time in your phone\'s settings.</string>
     <string name="plenty_messages_not_default_button">Use Plenty Talk for texts</string>
     <string name="plenty_messages_permission_text">Plenty Talk needs permission to read and send texts to show your messages.</string>
+
+    <!-- 6 Dec 2026: mute, quick replies, one-time codes, sounds -->
+    <string name="plenty_mute">Mute</string>
+    <string name="plenty_unmute">Unmute</string>
+    <string name="plenty_unmute_until">Unmute (muted until %1$s)</string>
+    <string name="plenty_muted">Muted</string>
+    <string name="plenty_unmuted">Unmuted</string>
+    <string name="plenty_mute_explain">New texts in this conversation still arrive and show in your notifications, without a sound or buzz.</string>
+    <plurals name="plenty_mute_hours">
+        <item quantity="one">For %d hour</item>
+        <item quantity="other">For %d hours</item>
+    </plurals>
+    <string name="plenty_mute_forever">Until I turn it back on</string>
+    <string name="plenty_mute_forever_info">Unmute any time from this conversation\'s menu.</string>
+    <string name="plenty_muted_channel">Muted conversations</string>
+    <string name="plenty_sound_channel">Texts from %1$s</string>
+    <string name="plenty_quick_reply">Quick reply</string>
+    <string name="plenty_quick_reply_pick">Tap one to put it in your message. Change them in Settings, then Messages.</string>
+    <string name="plenty_no_quick_replies">No quick replies yet. Add some in Settings, then Messages.</string>
+    <string name="plenty_code">One-time code</string>
+    <string name="plenty_code_copied">Copied %1$s</string>
+    <string name="plenty_copy_code">Copy %1$s</string>
+    <string-array name="plenty_default_quick_replies">
+        <item>On my way</item>
+        <item>Running late, be there soon</item>
+        <item>Can\'t talk now, I\'ll call you back</item>
+        <item>Sounds good</item>
+        <item>Thanks!</item>
+    </string-array>
 </resources>
