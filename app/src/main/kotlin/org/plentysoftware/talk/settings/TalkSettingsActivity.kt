@@ -398,7 +398,7 @@ class TalkSettingsActivity : SimpleActivity() {
                     s(R.string.ts_default_label), listOf(
                         SettingsRow.Action(s(R.string.ts_default_phone), s(R.string.ts_default_info), value = {
                             s(if (isDefaultDialer()) R.string.ts_default_yes else R.string.ts_default_no)
-                        }) { if (!isDefaultDialer()) launchSetDefaultDialerIntent() },
+                        }) { if (!isDefaultDialer()) launchSetDefaultDialerIntent() else openDefaultApps() },
                     )
                 ),
                 SettingsSection(
@@ -722,7 +722,7 @@ class TalkSettingsActivity : SimpleActivity() {
     private fun permissionRows(): List<SettingsRow> = listOfNotNull(
         if (Flavour.calls) SettingsRow.Action(s(R.string.ts_default_phone), s(R.string.ts_default_info), value = {
             s(if (isDefaultDialer()) R.string.ts_default_yes else R.string.ts_default_no)
-        }, icon = org.fossify.commons.R.drawable.plenty_ic_call) { if (!isDefaultDialer()) launchSetDefaultDialerIntent() } else null,
+        }, icon = org.fossify.commons.R.drawable.plenty_ic_call) { if (!isDefaultDialer()) launchSetDefaultDialerIntent() else openDefaultApps() } else null,
         Texting.defaultRow(this),
         org.plentysoftware.ui.DefaultAppGuide.row(this@TalkSettingsActivity, org.plentysoftware.ui.DefaultAppGuide.CONTACTS),
     )
@@ -904,6 +904,14 @@ class TalkSettingsActivity : SimpleActivity() {
             activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: Exception) {
             activity.toast(org.fossify.commons.R.string.no_app_found)
+        }
+    }
+
+    /** Android's default apps page (the phone app row when Talk already is it: a tap always does something). */
+    private fun openDefaultApps() {
+        try {
+            startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+        } catch (_: Exception) {
         }
     }
 

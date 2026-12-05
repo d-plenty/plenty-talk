@@ -157,7 +157,8 @@ object Texting {
 
     /** Asks Android to make this the texting app (if it isn't already). */
     fun askToBeDefault(activity: SimpleActivity) {
-        if (isDefaultTexting(activity)) return
+        // already the texting app: open Android's default apps, where it can be changed (a tap always does something)
+        if (isDefaultTexting(activity)) return openDefaultApps(activity)
         val intent = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             val rm = activity.getSystemService(android.app.role.RoleManager::class.java)
             if (rm?.isRoleAvailable(android.app.role.RoleManager.ROLE_SMS) == true) rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_SMS) else null
@@ -174,6 +175,13 @@ object Texting {
             }
         } catch (_: Exception) {
             org.plentysoftware.ui.DefaultAppGuide.afterAsking(activity, org.plentysoftware.ui.DefaultAppGuide.TEXTS)
+        }
+    }
+
+    fun openDefaultApps(activity: Activity) {
+        try {
+            activity.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+        } catch (_: Exception) {
         }
     }
 
