@@ -46,8 +46,13 @@ What it changes, for every app:
 Other app chats that asked for the same and can drop their own copies: Gallery, Clock, Weather, Warranty, Recipes,
 Notes, Wallet, Calculator ("Send direct" is still theirs to sort out) and Calendar.
 
-Still open from the earlier list: **the search bar's hint text is hard to read in many Plenty apps**. It's not on
-the branch: it's in the search bar styling.
+Still open, both in the shared settings screen:
+- **The search bar's hint text is hard to read in many Plenty apps** (Declan's report). It's not on the branch: it's
+  in the search bar styling.
+- **Tablets: the last rows of a settings page sit under Android's taskbar.** Taps on them land on the taskbar
+  instead. The screen check's tablet runs show it in every app (for example "About App permissions: nothing
+  happened"). `PlentySettingsScreen` needs the navigation-bar inset (the taskbar counts as one) as bottom padding on
+  its list. This was already happening before 0.9.0 (it showed up as "Advanced" on main's earlier tablet run).
 
 ## 2. Server work (Declan's go first: these are proposals)
 

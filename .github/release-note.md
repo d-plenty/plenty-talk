@@ -1,8 +1,30 @@
 **What's new in Talk, Phone, Messages and Contacts**
 
-- **No more Fossify wording.** The private contacts setting in Contacts now says Plenty Talk, Phone, Messages and Calendar, and the theme and About screens say Plenty apps.
-- **No pop-ups asking for money.** Fossify's "donate" and "rate us" prompts, which could appear after 10 days, are gone. Plenty apps are free, with nothing to buy.
+- **Settings, tidied.**
+  - Plenty Connect is at the top.
+  - **Notifications** is one page: what texts show on the lock screen, sounds for people and groups, muted conversations, and Android's own settings.
+  - A new **Permissions** section holds your default phone and texting apps and the app's permissions.
+- **Your data, all together.** **Choose what to export** and **Choose what to import** have a tick box each for call history, texts, contacts and settings (the settings file has moved here from Advanced). **Move your data** is a full copy of everything for a new phone, and now says so plainly before it goes.
+- **Send feedback** lets you email Plenty Software (no account needed) or report it on GitHub. The app and phone details go in only if you tick them.
+- **Messages:**
+  - **Mute** a conversation for 1, 2, 6, 12 or 24 hours, or until you turn it back on.
+  - **Quick replies** in the conversation (the + button) and as one-tap answers on a text's notification.
+  - A **Copy button for one-time codes**, and an option to tidy codes away after a day.
+  - **A sound of its own** for a person or a whole contact group (say, one for Family and another for Work).
+  - **Reactions** sent from iPhones and Google Messages ("Loved …") now show as an emoji on the right message.
+  - **Picture messages as big as your carrier allows.**
+- **Calls:**
+  - **Silence unknown callers.** They still reach voicemail and show in your history.
+  - **A note on any call.**
+  - **Voicemail**: call it, open its settings and, where your carrier sends visual voicemail, play messages or turn them into words on the phone itself.
+- **Contacts:**
+  - **Emergency contacts** with a red ✱, with a shortcut to your phone's own emergency information.
+  - **Find duplicates**: merge into one, and the extras go to the recycle bin.
+  - **Calls and texts** with someone in one timeline, from their contact page.
+  - **Birthdays in Plenty Calendar.**
 
-- **Phone, Messages and Contacts update properly.** 0.8.3 of those three had the same build number as 0.8.2, so app stores didn't offer it. 0.8.4 fixes that, with the same changes.
+**What this does to your data.** Nothing changes on its own:
+- New settings start off, except the code Copy button and full-size picture messages.
+- A Move your data file now also carries your settings and Plenty Connect details. Everything else stays as it was.
 
-**What this does to your data.** Nothing: this update only changes words and removes a pop-up.
+Not possible: recording calls (Android 10 and later lets only built-in phone apps hear the other person) and RCS chat (Google keeps it to Google Messages).
